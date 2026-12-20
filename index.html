@@ -173,6 +173,16 @@
   #exList .extext { max-width: 420px; white-space: normal; }
   #exList input.exNote { width: 190px; }
   #exMap select { max-width: 280px; }
+  #vrList td { vertical-align: top; }
+  #vrList .exnote { display: block; margin-top: 3px; }
+  #vrList .exnote.fail { color: var(--err-ink); }
+  #vrList details summary { cursor: pointer; }
+  #vrList .extext { max-width: 420px; white-space: normal; }
+  #vrList .vrdesc { max-width: 260px; white-space: normal; }
+  #vrList input.vrNote { width: 190px; }
+  #vrList input.vrVal { width: 90px; }
+  #vrList select.vrTo { max-width: 300px; }
+  #vrMap select { max-width: 280px; }
   #decList td, #decLog td { white-space: normal; vertical-align: top; }
   #decList input.decReason { width: 100%; min-width: 220px; }
   #decList .decWho { display: block; margin-top: 3px; }
@@ -477,6 +487,25 @@
             <p class="small muted" id="exNote"></p>
             <div class="scroll exscroll"><table class="small" id="exList"></table></div>
             <div class="row"><button type="button" id="exCsv" class="quiet">Download the checks (CSV, opens in Excel)</button></div>
+          </div>
+          <div class="card" id="vrCard" hidden>
+            <div class="card-head"><h2>Valuation ruling checks</h2><span class="pill" id="vrPill"></span></div>
+            <p class="muted small">Each item whose HS code is listed in a valuation ruling of the Yusr VR Library is compared with the rulings in force on its GD date (GDs from 1 July 2022, FY 2022-23, onwards). The assessed unit price (Unit_Price) is compared with every ruling value that could apply in the same unit. An item is <strong>Below the ruling</strong> only when its price is below all of them. The HS codes in a ruling are illustrative, so whether the goods are the ruling's goods is yours to confirm: pick the row that applies and record it. Nothing is changed in your file.</p>
+            <p class="small muted" id="vrSource"></p>
+            <h3>1. What each quantity unit in your file means</h3>
+            <p class="muted small">Your file writes the quantity unit in its own code (for example u or KG). Say once which unit each code is. Items stay "To check" until you do. Your choice is remembered in this browser and saved with the audit.</p>
+            <div class="scroll"><table class="small" id="vrMap"></table></div>
+            <h3>2. Items</h3>
+            <div id="vrSummary"></div>
+            <div class="decbar">
+              <label>Your name (written in the log) <input type="text" id="vrOfficer" size="26" maxlength="60" autocomplete="name"></label>
+              <label>Show <select id="vrFilter"><option value="active">Below, not applied or to check</option><option value="all">All items</option><option value="notapplied">Ruling not applied</option><option value="below">Below the ruling</option><option value="check">To check</option><option value="clear">No shortfall</option><option value="nocover">No ruling for the date</option><option value="open">Not recorded</option></select></label>
+              <label>Find GD, importer, HS code or words <input type="search" id="vrSearch" size="24"></label>
+            </div>
+            <div id="vrMsg" role="status" aria-live="polite"></div>
+            <p class="small muted" id="vrNote"></p>
+            <div class="scroll exscroll"><table class="small" id="vrList"></table></div>
+            <div class="row"><button type="button" id="vrCsv" class="quiet">Download the checks (CSV, opens in Excel)</button></div>
           </div>
           <div class="card">
             <div class="card-head"><h2>Retained data</h2><span class="pill">Preview</span></div>
@@ -889,6 +918,8 @@
 <script src="audit-decisions.js"></script>
 <script src="schedule-data.js"></script>
 <script src="audit-exemptions.js"></script>
+<script src="vr-data.js"></script>
+<script src="audit-valuation.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1088,6 +1119,7 @@
     $('#checks').innerHTML = checks;
     renderDataChecks(r.checks);
     exRefresh();
+    vrRefresh();
 
     // totals
     const core = ['CD', 'ACD', 'RD', 'FED', 'ADD', 'ST', 'AST', 'IT', 'GST'];
@@ -2622,13 +2654,15 @@
     $('#decNote').textContent = notes.join(' ');
     const opt = (st, cur) => '<option value="' + st + '"' + (st === cur ? ' selected' : '') + '>' + DEC.LABEL[st] + '</option>';
     const exG = exView ? AuditExemptions.byGd(exView) : null;
-    $('#decList').innerHTML = !decFind.length ? '' : '<tr><th>GD No.</th><th>Importer</th><th class="num">Difference (Rs)</th><th>Decision</th><th>Reason</th><th></th>' + (exG ? '<th>Exemption checks</th>' : '') + '</tr>' +
+    const vrG = vrView ? AuditValuation.byGd(vrView) : null;
+    $('#decList').innerHTML = !decFind.length ? '' : '<tr><th>GD No.</th><th>Importer</th><th class="num">Difference (Rs)</th><th>Decision</th><th>Reason</th><th></th>' + (exG ? '<th>Exemption checks</th>' : '') + (vrG ? '<th>Valuation rulings</th>' : '') + '</tr>' +
       list.map((r) => '<tr data-key="' + esc(r.key) + '"><td>' + esc(r.gd) + '</td><td>' + esc(r.importer) + '</td><td class="num">' + fmt(r.ev) +
         (r.changed ? '<br><span class="lvl warn" title="The difference was Rs ' + fmt(r.decidedEv) + ' when this was decided">was ' + fmt(r.decidedEv) + '</span>' : '') + '</td>' +
         '<td><span class="dec ' + r.status + '">' + DEC.LABEL[r.status] + '</span>' + (r.by ? '<span class="small muted decWho">' + esc(r.by) + ', ' + esc(decWhen(r.at)) + '</span>' : '') + '</td>' +
         '<td><select class="decTo" aria-label="Decision for GD ' + esc(r.gd) + '">' + DEC.STATUSES.map((st) => opt(st, r.status)).join('') + '</select> ' +
         '<input type="text" class="decReason" maxlength="300" aria-label="Reason for GD ' + esc(r.gd) + '" value="' + esc(r.reason) + '"></td>' +
-        '<td><button type="button" class="quiet decSave">Record</button></td>' + (exG ? '<td>' + esc(AuditExemptions.gdSummary(exG.get(r.key)) || 'none claimed') + '</td>' : '') + '</tr>').join('');
+        '<td><button type="button" class="quiet decSave">Record</button></td>' + (exG ? '<td>' + esc(AuditExemptions.gdSummary(exG.get(r.key)) || 'none claimed') + '</td>' : '') +
+        (vrG ? '<td>' + esc(AuditValuation.gdSummary(vrG.get(r.key)) || 'no item under a ruling') + '</td>' : '') + '</tr>').join('');
     $('#decBulk').hidden = !shown.some((r) => r.status === 'open');
     const log = decState.log.slice().reverse();
     $('#decLogTitle').textContent = 'Change log (' + fmt(log.length) + ' entr' + (log.length === 1 ? 'y' : 'ies') + ')';
@@ -2777,6 +2811,144 @@
     });
   }
 
+  /* ---------- valuation ruling checks (audit-valuation.js, ruling data from the Yusr VR Library) ---------- */
+  const VRM = window.AuditValuation, UNIT_MAP_KEY = 'yusrUnitMap';
+  const VR_DATA = VRM ? VRM.prepare(window.YUSR_VR_DATA) : null;
+  function vrLoadMap() { try { return VRM.normalizeUnitMap(JSON.parse(localStorage.getItem(UNIT_MAP_KEY) || '{}')); } catch (e) { return {}; } }
+  let vrMap = VRM ? vrLoadMap() : {}, vrCol = null, vrView = null;
+  const vrSay = (text, kind) => { $('#vrMsg').innerHTML = text ? '<div class="msg ' + (kind || 'warn') + '">' + esc(text) + '</div>' : ''; };
+  const VR_CLS = { notapplied: 'error', below: 'error', check: 'warn', clear: 'info', nocover: 'info' };
+  const vrPill = (k) => '<span class="' + (k === 'clear' ? 'dec accepted' : 'lvl ' + VR_CLS[k]) + '">' + esc(VRM.FINAL_LABEL[k]) + '</span>';
+  const vrItemText = (g) => (g.item ? 'item ' + g.item + ', ' : '') + 'Excel row ' + g.row + ', HS ' + g.hs;
+  const n4 = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('en-US', { maximumFractionDigits: 4 }) : '-');
+
+  // worked out again when a file is read, the unit mapping changes or the officer records a result
+  function vrRefresh() {
+    if (!VRM || !result) { $('#vrCard').hidden = true; vrCol = vrView = null; return; }
+    vrCol = VRM.collect(result, VR_DATA);
+    $('#vrCard').hidden = false;
+    vrView = VRM.run(vrCol, VR_DATA, vrMap, decState.valuation);
+    renderValuation();
+  }
+  function renderValuation() {
+    if (!vrCol) return;
+    if (!VR_DATA) {
+      $('#vrSource').innerHTML = '<span class="lvl error">No ruling data</span> vr-data.js was not found beside index.html, so no item can be checked. Keep it in the same folder.';
+      $('#vrPill').textContent = ''; $('#vrMap').innerHTML = ''; $('#vrList').innerHTML = ''; $('#vrSummary').innerHTML = ''; $('#vrNote').textContent = ''; $('#vrCsv').disabled = true;
+      return;
+    }
+    const c = vrView.counts, none = !vrCol.items.length;
+    $('#vrMap').closest('.scroll').hidden = none; $('#vrList').closest('.scroll').hidden = none; $('#vrCsv').closest('.row').hidden = none;
+    $('#vrPill').textContent = fmt(c.items) + ' item(s): ' + fmt(c.notapplied) + ' ruling not applied, ' + fmt(c.below) + ' below the ruling, ' + fmt(c.check) + ' to check';
+    $('#vrSource').textContent = 'Ruling data built ' + VR_DATA.built + ' from ' + VR_DATA.from + ': ' + fmt(VR_DATA.rulings) + ' rulings dated ' + VRM.dmy(VR_DATA.first) + ' to ' + VRM.dmy(VR_DATA.last) +
+      '. A GD dated before a ruling, or under a ruling that is not in the library, cannot be checked here.' + (VR_DATA.unread.length ? ' ' + fmt(VR_DATA.unread.length) + ' ruling rows have no PCT and cannot be matched by HS code.' : '');
+    // 1. the quantity units
+    const opt = (v, cur) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(VRM.UNIT_LABEL[v]) + '</option>';
+    $('#vrMap').innerHTML = '<tr><th>Quantity unit as written in your file</th><th class="num">Items under a ruling</th><th>Means</th></tr>' +
+      vrCol.units.map((u) => '<tr data-key="' + esc(u.key) + '"><td>' + esc(u.value) + '</td><td class="num">' + fmt(u.count) + '</td>' +
+        '<td><select class="vrMapSel" aria-label="Unit for ' + esc(u.value) + '">' + VRM.UNIT_CHOICES.map((k) => opt(k, vrMap[u.key] || '')).join('') + '</select></td></tr>').join('');
+    const unset = vrCol.units.filter((u) => !vrMap[u.key]).length, sum = [];
+    if (vrCol.missing.length) sum.push('<div class="msg warn">These columns were not found, so prices cannot be compared: ' + esc(vrCol.missing.join(', ')) + '.</div>');
+    if (unset) sum.push('<div class="msg warn">' + unset + ' quantity unit(s) above are not set yet. Their items are not compared until you say which unit they are.</div>');
+    if (none) sum.push('<p>No item of this file' + (vrCol.before ? ' dated 1 July 2022 or later' : '') + ' has an HS code that a ruling of the library lists.</p>');
+    if (vrCol.before) sum.push('<p class="small muted">' + fmt(vrCol.before) + ' item(s) under a ruling\'s HS code have a GD date before 1 July 2022 and are not checked.</p>');
+    $('#vrSummary').innerHTML = sum.join('');
+    // 2. the items
+    const f = $('#vrFilter').value, q = $('#vrSearch').value.trim().toLowerCase();
+    const shown = vrView.items.filter((g) => (f === 'all' || (f === 'active' ? ['notapplied', 'below', 'check'].indexOf(g.final) >= 0 : f === 'open' ? g.officer === 'open' : g.final === f)) &&
+      (!q || [g.gd, g.importer, g.hs, g.desc, g.origin].some((x) => String(x).toLowerCase().includes(q))));
+    const order = { notapplied: 0, below: 1, check: 2, clear: 3, nocover: 4 };
+    shown.sort((a, b) => order[a.final] - order[b.final] || a.gd.localeCompare(b.gd) || a.row - b.row);
+    const list = shown.slice(0, 300);
+    $('#vrNote').textContent = shown.length > list.length ? 'The first ' + list.length + ' of ' + fmt(shown.length) + ' are shown. Use Show or Find to narrow the list, or download the CSV.' : '';
+    const ro = (o, cur) => '<option value="' + o + '"' + (o === cur ? ' selected' : '') + '>' + esc(VRM.OFFICER_LABEL[o]) + '</option>';
+    $('#vrList').innerHTML = !list.length ? '<tr><td>Nothing to show.</td></tr>' :
+      '<tr><th>Result</th><th>GD No. and importer</th><th>Item</th><th>Price</th><th>What the tool found</th><th>Your result</th><th></th></tr>' +
+      list.map((g) => {
+        const rows = g.comp.length ? g.comp : g.cands;
+        const vals = rows.slice().sort((a, b) => a.value - b.value).map((x) => '<div class="extext small">' + esc(VRM.rowText(x)) + (x.desc ? ' <span class="muted">' + esc(x.desc.slice(0, 140)) + '</span>' : '') + '</div>');
+        const found = g.notes.map((n) => '<span class="exnote' + (n.level === 'check' ? ' fail' : '') + '">' + esc(n.text) + '</span>').join('') +
+          (g.auto === 'below' ? '<span class="exnote fail">The assessed price is below every ruling value that could apply (' + esc(VRM.usd(g.low)) + (g.high !== g.low ? ' to ' + esc(VRM.usd(g.high)) : '') + ' per ' + esc(g.comp[0].unit) + '). Confirm that the goods are the ruling\'s goods.</span>' : '') +
+          (g.auto === 'ok' ? '<span class="exnote">The assessed price is not below any ruling value that could apply.</span>' : '') +
+          (g.finalNote ? '<span class="exnote fail">' + esc(g.finalNote) + '</span>' : '') +
+          (g.final === 'notapplied' ? '<span class="exnote fail">Shortfall ' + esc(VRM.usd(g.short)) + ' per unit' + (g.shortTotal != null ? ', ' + esc(VRM.usd(g.shortTotal)) + ' on ' + n4(g.qty) + ' unit(s)' : '') + ' (value used ' + esc(VRM.usd(g.used)) + ').</span>' : '') +
+          (vals.length ? '<details><summary>Ruling rows in force for ' + esc(g.hs) + ' (' + vals.length + ')</summary>' + vals.slice(0, 60).join('') + (vals.length > 60 ? '<div class="small muted">... and ' + (vals.length - 60) + ' more (pick from the list on the right)</div>' : '') + '</details>' : '');
+        const canPick = g.auto !== 'nocover' && VRM.choices(g, vrMap).length;
+        return '<tr data-key="' + esc(g.key) + '"><td>' + vrPill(g.final) + '<span class="exnote small muted">Tool: ' + esc(VRM.AUTO_LABEL[g.auto]) + '</span></td>' +
+          '<td>' + esc(g.gd) + '<span class="exnote small muted">' + esc(g.importer) + (g.day ? ', ' + esc(VRM.dmy(g.day)) : '') + '</span></td>' +
+          '<td class="vrdesc">' + esc(g.hs) + (g.item ? ', item ' + esc(g.item) : '') + '<span class="exnote small muted">' + esc(g.desc.slice(0, 160)) + (g.desc.length > 160 ? ' ...' : '') + '</span>' +
+            '<span class="exnote small muted">' + (g.origin ? 'Origin ' + esc(g.origin) + ', ' : '') + n4(g.qty) + ' ' + esc(g.unitRaw) + '</span></td>' +
+          '<td>' + esc(g.currency) + ' ' + n4(g.price) + '<span class="exnote small muted">assessed per unit' + (g.declPrice != null ? '; declared ' + n4(g.declPrice) : '') + '</span></td>' +
+          '<td class="extext">' + found + '</td>' +
+          '<td>' + (canPick || g.officer !== 'open' ? '<select class="vrTo" aria-label="Your result for this item"><option value="open"' + (g.officer === 'open' ? ' selected' : '') + '>' + esc(VRM.OFFICER_LABEL.open) + '</option>' +
+              (g.officer === 'applies' ? '<option value="row:' + esc(g.officerRow) + '" selected>Applies: ' + esc(g.officerRowText) + '</option>' : '') + (canPick ? '<option value="pick" disabled>Applies: (open the list to pick the row)</option>' : '') +
+              ro('notapply', g.officer) + '</select> ' +
+            '<input type="number" class="vrVal" step="any" min="0" placeholder="US$ to use" title="Optional: a value per unit to use instead of the row\'s printed value (for example after an adjustment the ruling gives)" aria-label="Value to use, US$ per unit" value="' + (g.officerValue != null ? esc(String(g.officerValue)) : '') + '"> ' +
+            '<input type="text" class="vrNote" maxlength="300" placeholder="What you checked" aria-label="What you checked" value="' + esc(g.officerNote) + '">' +
+            (g.officerBy ? '<span class="exnote small muted">' + esc(g.officerBy) + ', ' + esc(decWhen(g.officerAt)) + '</span>' : '') : '<span class="muted">Nothing to pick</span>') + '</td>' +
+          '<td>' + (canPick || g.officer !== 'open' ? '<button type="button" class="quiet vrSave">Record</button>' : '') + '</td></tr>';
+      }).join('');
+    $('#vrCsv').disabled = !vrView.items.length;
+  }
+  if (VRM) {
+    $('#vrMap').addEventListener('change', (e) => {
+      const sel = e.target.closest ? e.target.closest('.vrMapSel') : null; if (!sel) return;
+      const key = sel.closest('tr').dataset.key;
+      if (sel.value) vrMap[key] = sel.value; else delete vrMap[key];
+      try { const all = vrLoadMap(); if (sel.value) all[key] = sel.value; else delete all[key]; localStorage.setItem(UNIT_MAP_KEY, JSON.stringify(all)); } catch (er) { /* storage may be unavailable */ }
+      vrSay('');
+      vrRefresh(); renderDecisions(); saveSoon();
+    });
+    // the list of ruling rows is filled when the officer opens it, so a long list does not slow the page
+    const vrFill = (e) => {
+      const sel = e.target.closest ? e.target.closest('.vrTo') : null; if (!sel || sel.dataset.filled) return;
+      const g = vrView && vrView.items.find((x) => x.key === sel.closest('tr').dataset.key); if (!g) return;
+      const cur = sel.value, pick = sel.querySelector('option[value="pick"]'), have = new Set([...sel.options].map((o) => o.value));
+      const before = pick || sel.querySelector('option[value="notapply"]');
+      VRM.choices(g, vrMap).forEach((x) => {
+        if (have.has('row:' + x.id)) return;
+        const o = document.createElement('option'); o.value = 'row:' + x.id; o.textContent = 'Applies: ' + VRM.rowText(x);
+        sel.insertBefore(o, before);
+      });
+      if (pick) pick.remove();
+      sel.value = cur; sel.dataset.filled = '1';
+    };
+    $('#vrList').addEventListener('focusin', vrFill);
+    $('#vrList').addEventListener('mousedown', vrFill);
+    $('#vrList').addEventListener('click', (e) => {
+      const b = e.target.closest ? e.target.closest('.vrSave') : null; if (!b) return;
+      const tr = b.closest('tr'), g = vrView && vrView.items.find((x) => x.key === tr.dataset.key); if (!g) return;
+      const v = tr.querySelector('.vrTo').value, isRow = v.indexOf('row:') === 0, rowId = isRow ? v.slice(4) : '';
+      const row = isRow ? VR_DATA.byId.get(rowId) : null;
+      const r = DEC.recordValuation(decState, { key: g.key, gd: g.gd, importer: g.importer, item: vrItemText(g) },
+        { to: isRow ? 'applies' : v, row: rowId, rowText: row ? VRM.rowText(row) : (rowId === g.officerRow ? g.officerRowText : ''), value: tr.querySelector('.vrVal').value,
+          note: tr.querySelector('.vrNote').value, by: $('#vrOfficer').value.trim() });
+      if (!r.ok) { vrSay(r.error, 'err'); if (/name/.test(r.error)) $('#vrOfficer').focus(); return; }
+      vrRefresh(); renderDecisions();
+      vrSay('GD ' + g.gd + ', ' + vrItemText(g) + ': ' + DEC.VR_LABEL[r.entry.to] + ', written in the log.', 'ok-box');
+      saveSoon();
+    });
+    ['#vrFilter', '#vrSearch'].forEach((id) => $(id).addEventListener('input', renderValuation));
+    $('#vrFilter').addEventListener('change', renderValuation);
+    // one officer name for every card
+    $('#vrOfficer').addEventListener('input', () => {
+      const n = $('#vrOfficer').value; $('#decOfficer').value = n; if ($('#exOfficer')) $('#exOfficer').value = n;
+      try { localStorage.setItem(OFFICER_KEY, n.trim()); } catch (e) { /* storage may be unavailable */ }
+    });
+    $('#decOfficer').addEventListener('input', () => { $('#vrOfficer').value = $('#decOfficer').value; });
+    if ($('#exOfficer')) $('#exOfficer').addEventListener('input', () => { $('#vrOfficer').value = $('#exOfficer').value; });
+    $('#vrOfficer').value = $('#decOfficer').value;
+    $('#vrCsv').addEventListener('click', () => {
+      if (!vrView) return;
+      const blob = new Blob(['\ufeff' + VRM.toCsv(vrView, vrMap)], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = String(fileName || 'audit').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '_valuation_ruling_checks.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    });
+  }
+
   /* ---------- session: autosave (IndexedDB), resume, saved audits, project file ---------- */
   const PROJ_FORMAT = 'yusr-audit-project', PROJ_VERSION = 1, CUR_KEY = 'yusrCurrentSession';
   const idb = (() => {
@@ -2831,6 +3003,7 @@
       doc: box && !box.hidden ? box.dataset.doc : null, dlChoice: Object.assign({}, dlChoice),
       decisions: JSON.parse(JSON.stringify(decState)),
       sroMap: Object.assign({}, exMap),
+      unitMap: Object.assign({}, vrMap),
     };
   }
   const sessKey = (m) => (AuditCore.norm(m.importer) + '|' + m.period).toLowerCase();
@@ -2855,6 +3028,7 @@
       if (!(await loadBuffer(s.fileName, s.buf))) return false;
       decState = AuditDecisions.normalize(s.decisions);
       if (s.sroMap) exMap = Object.assign(exLoadMap(), AuditExemptions.normalizeMap(s.sroMap));
+      if (s.unitMap && VRM) vrMap = Object.assign(vrLoadMap(), VRM.normalizeUnitMap(s.unitMap));
       $('#railFile').textContent = s.fileName;
       if (s.sheetName && s.sheetName !== sheetName) { sheetName = s.sheetName; $('#sheetSel').value = s.sheetName; gridCache = null; }
       dropList = (s.dropList || []).slice(); saveDropList(dropList);

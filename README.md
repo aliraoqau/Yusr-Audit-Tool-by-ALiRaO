@@ -2,7 +2,7 @@
 
 A browser-based tool for Pakistan Customs post-clearance audits, built from a copy of the Yusr Audit Workbench as the first part of Yusr AI tools for Customs. Everything runs in your browser. Your data is never uploaded anywhere.
 
-To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-engine.js`, `audit-docs.js`, `audit-decisions.js`, `schedule-data.js` and `audit-exemptions.js` beside it, and an internet connection the first time to load the Excel library).
+To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-engine.js`, `audit-docs.js`, `audit-decisions.js`, `schedule-data.js`, `audit-exemptions.js`, `vr-data.js` and `audit-valuation.js` beside it, and an internet connection the first time to load the Excel library).
 
 ## Audits supported
 - **Valuation**: duty and tax difference on a revised assessed value
@@ -16,7 +16,7 @@ To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-
 - ADD is left out of the ST, IT and GST bases
 
 ## How to use
-1. Open `index.html`, with `audit-core.js`, `audit-engine.js`, `audit-docs.js`, `audit-decisions.js`, `schedule-data.js` and `audit-exemptions.js` in the same folder.
+1. Open `index.html`, with `audit-core.js`, `audit-engine.js`, `audit-docs.js`, `audit-decisions.js`, `schedule-data.js`, `audit-exemptions.js`, `vr-data.js` and `audit-valuation.js` in the same folder.
 2. Upload your GD data in Excel and choose the audit type.
 3. Preview the results (tabs: Summary of Audit, GD Wise Summary, Audit Working), use **Print Summary** (it prints through the importer-wise table) or **Print GD Wise Summary** (the GD-wise summary alone, A4 landscape), and download `_audit.xlsx`.
 
@@ -42,6 +42,19 @@ Result: **Does not match** when a check fails or you record conditions not met, 
 
 The schedule data is `schedule-data.js`. To rebuild it after the calculator's data changes, put a copy of the Yusr-Duty-Taxes-and-Tariff-V4 repository beside this one and run `node tools/build-schedule-data.js ..\Yusr-Duty-Taxes-and-Tariff-V4` in this folder.
 
+## Valuation ruling checks
+Step 2 has a **Valuation ruling checks** card. Each item whose HS code is listed in a valuation ruling of the Yusr VR Library is compared with the rulings that were in force on its GD date. Only GDs dated 1 July 2022 (FY 2022-23) or later are checked.
+1. **What each quantity unit in your file means**: pick the unit for each quantity unit code the file uses (PRAL writes, for example, "u" and "KG"). This is done once; the choice is remembered in this browser and saved with the audit. Items stay "To check" until it is set.
+2. **Items**: the assessed unit price (Unit_Price, which is Assessed Value F.C divided by Quantity in PRAL files) is compared with every ruling value in force on the GD date that lists the item's HS code (assessed HS code, else HS code, else declared), in the same unit: every row, origin column and brand category. The declared unit price is shown beside it.
+   - **Below the ruling**: the price is below all of those values. The HS codes in a ruling are illustrative, so confirm that the goods are the ruling's goods.
+   - **To check**: the price is below some values and not others (pick the row by the goods, origin or brand), or the tool cannot compare it, with the reason: a GD not in US$ (every ruling value is in US$), a unit not set or not the ruling's unit, a ruling with an adjustment (land route, whichever is higher, add-ons and the like), a ruling row amended after the GD date (the library holds only the amended value), a ruling that was set aside, or a rupee import value that is not 1.0201 times the F.C value x exchange rate (1% insurance and 1% landing added to a C&F value), so the F.C price may not be C&F.
+   - **No ruling for the date**: the library's rulings for that HS code start after the GD date, or ended before it. The library holds rulings dated from 5 November 2025 only, so older GDs mostly land here.
+3. For each item choose **Ruling applies** with the ruling row that applies (the list holds the rows in force on the GD date in the item's unit), or **Ruling does not apply**, write what you checked and click **Record**. Below the row you pick, the item is **Ruling not applied**, with the shortfall per unit and in total (US$). If the ruling's adjustment changes the value, type the value to use (US$ per unit) beside the row. Each result goes into the change log with your name and time.
+
+A ruling is taken as in force from its effective date as the library gives it (or the ruling's date, or the addendum's date for rows an addendum added) until the date it was superseded. The tool never picks a row from the goods description, origin or brand by itself. The Findings and decisions card shows a short summary per GD, and **Download the checks** saves one CSV line per item, with the ruling values found, your row and the shortfall.
+
+The ruling data is `vr-data.js`. To rebuild it after the VR Library changes, put a copy of the Yusr-VR-Library repository beside this one and run `node tools/build-vr-data.js ..\Yusr-VR-Library` in this folder.
+
 ## Findings and decisions
 Step 4 has a **Findings and decisions** card with one line for each GD where the audit found a difference (the same GDs as the GD-wise tables).
 1. Type your name once in **Your name**. It is written in the log with every decision and remembered in this browser.
@@ -50,7 +63,7 @@ Step 4 has a **Findings and decisions** card with one line for each GD where the
 
 The **Change log** lists every decision with its date and time, your name, the old and new decision, the reason and the difference at that moment. It also gets an "Audit worked out" line whenever the audit is worked out with different settings or figures, with the difference before and after. Lines are only ever added. If a GD's difference changes after you decided it (for example after a rate change), it is marked "was ..." so you can look at it again. **Download the log** saves it as a CSV file for Excel.
 
-Decisions do not change the figures, the workbook or the Notice and Observation. They are saved with the audit in this browser (autosave) and in the `.yusr` project file, and start empty when you upload a new file. A decision is kept per GD number, so it stays when you change the settings or move between subsets.
+Decisions, exemption results and valuation ruling results do not change the figures, the workbook or the Notice and Observation. They are saved with the audit in this browser (autosave) and in the `.yusr` project file, and start empty when you upload a new file. A decision is kept per GD number, so it stays when you change the settings or move between subsets.
 
 ## Tests
 With Node.js 18 or later installed, open a terminal in the repository folder and run `node --test`.
