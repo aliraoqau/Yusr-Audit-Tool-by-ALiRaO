@@ -13,7 +13,7 @@ const HEAD = [
   'Quantity', 'Quantity_Unit_Code', 'Unit_Price', 'Assessed_Value_F.C', 'Assessed_Import_Value_Rs', 'Declared Unit Price',
   'Item id 1', 'Customs Duty Paid', 'Item id 2', 'Customs Duty Statutory', 'Item id 3', 'Customs Duty Exempt'
 ];
-// a C&F price: rupee value = F.C x rate x 1.0201
+// made-up rows; the rupee value is F.C x rate x ratio
 const row = (gd, item, over) => {
   const o = Object.assign({ day: '2026-03-10', hs: '8517.6200', qty: 10, unit: 'u', price: 20, cur: 'US $      ', rate: 280, ratio: 1.0201 }, over || {});
   const fc = o.qty * o.price;
@@ -92,10 +92,11 @@ test('a GD not in US$ is not compared', () => {
   assert.ok(r.notes.some((n) => /in EURO/.test(n.text)));
 });
 
-test('a rupee value that does not read as C&F plus insurance and landing is To check', () => {
-  const { r } = one({ ratio: 1.01 });
-  assert.strictEqual(r.auto, 'check');
-  assert.ok(r.notes.some((n) => /1\.0100 times/.test(n.text)));
+test('the assessed price is compared as it is, whatever its rupee value', () => {
+  // Ali, 20 Dec 2026: the assessed unit price is CIF and is compared as it is with the C&F ruling value
+  const { r } = one({ ratio: 1.01, price: 20 });
+  assert.strictEqual(r.auto, 'below');
+  assert.ok(!r.notes.some((n) => /times the F\.C value/.test(n.text)));
 });
 
 test('the ruling in force on the GD date is used, and a superseded one stops on its end date', () => {

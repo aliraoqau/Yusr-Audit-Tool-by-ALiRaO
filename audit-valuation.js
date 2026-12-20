@@ -7,13 +7,13 @@
  * Nothing is assumed:
  *  - what each quantity unit code of the file means (u, KG, ...) is set by the officer, never read from its letters;
  *  - only a US$ unit price is compared, because every ruling value is in US$;
- *  - the assessed unit price (Unit_Price, which is Assessed Value F.C / Quantity in PRAL files) is compared;
+ *  - the assessed unit price (Unit_Price, which is Assessed Value F.C / Quantity in PRAL files) is compared, as it is,
+ *    with the ruling's C&F value (Ali, 20 Dec 2026: compare with the assessed value only; it is CIF; compare as they are);
  *  - an item is "Below the ruling" only when its price is below every ruling value that could apply to it
  *    (every row, origin column and brand category of every ruling in force that lists its HS code, in its unit);
  *    when it is below some and not others, the officer picks the row;
  *  - a ruling with an adjustment (land route, whichever is higher, add-ons ...), an amendment the library does not
- *    hold the earlier value of, a ruling that was set aside, or a rupee value that does not read as C&F plus 1%
- *    insurance and 1% landing makes the item "To check", with the reason;
+ *    hold the earlier value of, or a ruling that was set aside makes the item "To check", with the reason;
  *  - the HS codes in a ruling are illustrative, so whether the goods are the ruling's goods is always the officer's
  *    to confirm: "Ruling not applied" needs the officer to pick the row that applies.
  * Nothing leaves the browser.
@@ -31,8 +31,6 @@
   const UNIT_LABEL = { '': 'Not set yet', Pc: 'Piece (Pc)', Set: 'Set', Kg: 'Kilogram (Kg)', Sqm: 'Square metre (Sqm)', L: 'Litre (L)', KW: 'Kilowatt (KW)', KVA: 'KVA', KWh: 'KWh', Watt: 'Watt', other: 'Another unit (not compared)' };
   // the units as the library prints them, read as the officer's choices ("PC/Set" is a value per piece or per set)
   const LIB_UNIT = { PC: ['Pc'], PIECE: ['Pc'], SET: ['Set'], 'PC/SET': ['Pc', 'Set'], KG: ['Kg'], SQM: ['Sqm'], L: ['L'], LITRE: ['L'], KW: ['KW'], KVA: ['KVA'], KWH: ['KWh'], WATT: ['Watt'] };
-  // the rupee value is the F.C value x exchange rate x 1.01 (insurance) x 1.01 (landing) when the F.C value is C&F
-  const CF_RATIO = 1.0201, RATIO_TOL = 0.0006;
   const OFFICER = ['open', 'applies', 'notapply'];
   const OFFICER_LABEL = { open: 'Not recorded', applies: 'Ruling applies', notapply: 'Ruling does not apply' };
   const AUTO_LABEL = { below: 'Below every ruling value', check: 'To check', ok: 'Not below', nocover: 'No ruling for the date' };
@@ -192,13 +190,6 @@
       if (r.cmp === 'between') say('check', 'The price is below ' + r.comp.filter((x) => it.price < x.value).length + ' of the ' + r.comp.length + ' ruling values that could apply (' + usd(r.low) + ' to ' + usd(r.high) + ' per ' + r.comp[0].unit + '). Which row applies depends on the goods, origin or brand: pick it.');
       if (vrs.length > 1) say('note', 'More than one ruling in force lists ' + it.hs + ' (VR ' + vrs.join(', ') + '). Check which one covers these goods.');
     }
-    // is the F.C value C&F? In PRAL files the rupee value is F.C x rate x 1.0201 when 1% insurance and 1% landing are added to it
-    if (isUsd(it.currency) && r.cmp && r.cmp !== 'above') {
-      if (it.fc > 0 && it.rate > 0 && it.rs > 0) {
-        const ratio = it.rs / (it.fc * it.rate);
-        if (Math.abs(ratio - CF_RATIO) > RATIO_TOL) say('check', 'The rupee import value is ' + ratio.toFixed(4) + ' times the F.C value x exchange rate (1.0201 when 1% insurance and 1% landing are added to a C&F value), so the F.C unit price may not be C&F. Check the invoice terms.');
-      } else say('check', 'The F.C value, exchange rate or rupee import value is missing, so whether the price is C&F cannot be seen.');
-    }
     const checks = r.notes.some((n) => n.level === 'check');
     r.auto = checks ? 'check' : r.cmp === 'below' ? 'below' : r.cmp === 'above' ? 'ok' : 'check';
     return r;
@@ -281,5 +272,5 @@
   }
   const notesText = (g) => g.notes.map((n) => n.text).concat(g.finalNote ? [g.finalNote] : []).join(' ');
 
-  return { FROM_DAY, UNIT_CHOICES, UNIT_LABEL, OFFICER, OFFICER_LABEL, AUTO_LABEL, FINAL_LABEL, CF_RATIO, unitKey, isUsd, dmy, usd, prepare, rowText, colsOf, collect, check, run, choices, byGd, gdSummary, normalizeUnitMap, toCsv };
+  return { FROM_DAY, UNIT_CHOICES, UNIT_LABEL, OFFICER, OFFICER_LABEL, AUTO_LABEL, FINAL_LABEL, unitKey, isUsd, dmy, usd, prepare, rowText, colsOf, collect, check, run, choices, byGd, gdSummary, normalizeUnitMap, toCsv };
 });
