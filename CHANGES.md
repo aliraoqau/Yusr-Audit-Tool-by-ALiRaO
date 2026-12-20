@@ -5,7 +5,7 @@
 - **Only accepted findings**: the notice holds the GDs marked Accepted under Findings and decisions, for one importer (**Notice for** lists the importers of the accepted GDs; with more than one, the officer chooses). Para 03 gives their total short payment as worked out by the tool, "approximately Rs. .../-" in whole rupees. Open, rejected and deferred GDs stay out, and the card says how many.
 - **By issue** (Ali's wording of 21 December 2026):
   - Classification: ground "mis-classification", paras 02 and 03 as approved.
-  - Valuation: ground "non-application of relevant Valuation Ruling"; para 02 "... without the application of the relevant Valuation Ruling [No. and date]"; para 03 "... is of the opinion that the clearance of the subject goods has resulted in short payment of legitimate amount of duty/taxes to the national exchequer." (no amount, no "misclassified").
+  - Valuation: ground "non-application of relevant Valuation Ruling"; para 02 "... without the application of the relevant Valuation Ruling [No. and date]"; para 03 "... is of the opinion that the clearance of the subject goods has resulted in short payment of the legitimate duty and taxes due to the national exchequer." (no amount, no "misclassified").
   - Exemption: ground "inadmissible exemption of [exemption]"; para 02 "... with inadmissible benefit of [exemption, SRO or Schedule and serial]"; para 03 as for valuation.
   - The ruling and the exemption are always printed in yellow, typed or not, so the officer checks them in Word.
   - GST and other issues: para 02 is typed by the officer. Paras 02 and 03 can be typed over in the form.

@@ -124,7 +124,7 @@ test('valuation ruling and exemption cases: Ali\'s ground, reason and para 03, t
   const v = Docs.noticeParts(d, fv).paras.map(text);
   assert.match(v[0], /on account of non-application of relevant Valuation Ruling\.$/);
   assert.match(v[1], /declared and cleared under PCT Code 8479\.2000 and 8479\.9090 without the application of the relevant Valuation Ruling #No\. 2035\/2026 dated 05\.11\.2025\.$/);
-  assert.strictEqual(v[2], 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the clearance of the subject goods has resulted in short payment of legitimate amount of duty/taxes to the national exchequer. However, before finalization of the issue your version is to be incorporated.');
+  assert.strictEqual(v[2], 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the clearance of the subject goods has resulted in short payment of the legitimate duty and taxes due to the national exchequer. However, before finalization of the issue your version is to be incorporated.');
   assert.match(Docs.noticeParts(d, Object.assign({}, fv, { vrRef: '' })).paras.map(text)[1], /relevant Valuation Ruling #\[Valuation Ruling No\. and date\]\.$/);
   const fe = Object.assign({}, FORM, { issueType: 'exemption', ground: 'inadmissible exemption of {EX_REF}', exRef: '' });
   const e = Docs.noticeParts(d, fe).paras.map(text);

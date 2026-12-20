@@ -284,7 +284,7 @@
     p03: {
       classification: 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the subject goods have been misclassified at the time of clearance, resulting in short payment of duty/taxes amounting to approximately Rs. {AMOUNT}/-. However, before finalization of the issue your version is to be incorporated.',
       // valuation ruling and exemption cases (Ali, 21 December 2026)
-      other: 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the clearance of the subject goods has resulted in short payment of legitimate amount of duty/taxes to the national exchequer. However, before finalization of the issue your version is to be incorporated.'
+      other: 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the clearance of the subject goods has resulted in short payment of the legitimate duty and taxes due to the national exchequer. However, before finalization of the issue your version is to be incorporated.'
     },
     p04: 'In view of the above, you are hereby advised to share all documents pertaining to {DOC_SCOPE} including copies of {DOCS}. You are also afforded an opportunity to submit your written response along with relevant documentary evidence within seven (07) days of receipt of this notice. You may furnish any additional documents/details in favor of your claim/defense. It is further informed that in case no satisfactory response is received within the stipulated time, the department shall proceed further in accordance with law, as per available evidence/documents.'
   };
