@@ -28,7 +28,7 @@ const clean = (rows) => AuditCore.cleanData([['Report title'], HEAD].concat(rows
 // a small copy of the calculator data, in the form tools/build-schedule-data.js writes
 const RAW = {
   format: 'yusr-schedule-data', version: 1, built: '2026-12-20',
-  texts: ['Part-III', 'If imported by registered manufacturers', 'Part III', '122 (i) Skimmed milk powder 0402.1000 0%', 'Part-II Table-A', 'Table-1', 'exempt', '180. Bovine semen 0511.1000', 'CD 3% 5% (project)'],
+  texts: ['Part-III', 'If imported by registered manufacturers', 'Part III', '122 (i) Skimmed milk powder 0402.1000 0%', 'Part-II Table-A', 'Table-1', 'exempt', '180. Bovine semen 0511.1000', 'CD 3% 5% (project)', 'Table-4', 'Part II'],
   years: {
     '2024-25': {
       have: { tariff: true, fifthPages: true, salesTaxPages: true },
@@ -37,9 +37,13 @@ const RAW = {
           '122': { pages: [[2, 57, 3, 0]], pcts: [['0402.1000', 0, '122(i)', 'CD', 0, 1], ['0404.1010', 0, '122(ii)', 'CD', 0, 1]] },
           '9': { pages: [], pcts: [['0402.1000', 4, '9', 'CD', 10, -1]] },
           '17': { pages: [], pcts: [['3405.4000', 0, '17(1)', 'CD', null, 8, 1]] },
-          '40': { pages: [[2, 60, -1, 0]], pcts: [] }
+          '40': { pages: [[2, 60, -1, 0]], pcts: [] },
+          '102': { pages: [[10, 36, -1, 0]], pcts: [['2941.9090', 4, '102', 'CD', 0, -1]] }
         },
-        sixth: { '180': { pages: [[5, 54, 7, 0]], pcts: [['0511.1000', 5, '180', 'ST', null, 6]] } },
+        sixth: {
+          '180': { pages: [[5, 54, 7, 0]], pcts: [['0511.1000', 5, '180', 'ST', null, 6]] },
+          '19': { pages: [[5, 11, -1, 0], [9, 72, -1, 0]], pcts: [['0713.3990', 9, '19', 'ST', null, 6]] }
+        },
         eighth: {}
       }
     },
@@ -47,7 +51,9 @@ const RAW = {
   }
 };
 const DATA = EX.prepare(RAW);
-const MAP = { '5TH SCHEDULE': 'fifth', '6TH SCHEDULE': 'sixth', 'SRO 565(I)/2006': 'other' };
+// the SRO values as they stand in Ali's PRAL files (seen 21 Dec 2026), plus a short one for the other tests
+const MAP = { '5TH SCHEDULE': 'fifth', '6TH SCHEDULE': 'sixth', 'SRO 565(I)/2006': 'other', '5TH SCHEDULE(CUSTOMS DUTY)- PART III': 'fifth',
+  '5TH SCHEDULE(CUSTOMS DUTY)- PART II': 'fifth', '6TH SCHEDULE (SALES TAX)': 'sixth' };
 const one = (over, map) => { const c = EX.collect(clean([row(gd(1), 1, over)])).claims[0]; return { c, r: EX.check(c, DATA, map || MAP) }; };
 
 test('claim columns are read in groups of three, and blank slots are skipped', () => {
@@ -198,4 +204,24 @@ test('the schedule data in the repository reads, and holds a known Fifth Schedul
   assert.ok(e.pcts.some((p) => p.pct === '0402.1000' && p.serial === '122(i)' && p.levy === 'CD' && p.rate === 0));
   assert.ok(data.years['2024-25'].sch.sixth.serials['180'].pcts.some((p) => p.pct === '0511.1000'));
   assert.strictEqual(data.years['2025-26'].have.fifthPages, false);
+});
+
+test('the part named in the SRO value is the only part looked at', () => {
+  const inII = one({ SRO_1: '5th Schedule(Customs Duty)- Part II', Serial_1: '102', Assessed_Hs_Code: '2941.9090' }).r;
+  assert.strictEqual(inII.part, 'part II');
+  assert.strictEqual(inII.hs, 'listed');
+  const inIII = one({ SRO_1: '5th Schedule(Customs Duty)- Part III', Serial_1: '102', Assessed_Hs_Code: '2941.9090' }).r;
+  assert.strictEqual(inIII.exists, 'notFound');
+  assert.strictEqual(inIII.auto, 'fail');
+  assert.match(inIII.notes[0].text, /not in Part III .*\(it is in Part II\)/);
+  // serial 122 of Part III, named in the SRO value, still matches
+  assert.strictEqual(one({ SRO_1: '5th Schedule(Customs Duty)- Part III' }).r.auto, 'ok');
+});
+
+test('an HS code not listed is only "To check" when the serial also stands where no PCT is listed', () => {
+  // serial 19: the calculator lists a PCT for it in Table-4 only, but it also stands in Table-1
+  const { r } = one({ SRO_1: '6th Schedule (Sales Tax)', Serial_1: '19', Assessed_Hs_Code: '8479.2000', Duty_ID_1: 'SALESTAX' });
+  assert.strictEqual(r.hs, 'partial');
+  assert.strictEqual(r.auto, 'check');
+  assert.match(r.notes[0].text, /only in Table 4.*also stands in Table 1/);
 });

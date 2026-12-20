@@ -64,6 +64,12 @@
   }
   // a serial written in the calculator data ("122(i)", "4(i)-(iii)") in the same form
   const fullOf = (s) => txt(s).toLowerCase().replace(/\s+/g, '');
+  // the part or table a section name points to: "Part-II Table-A" and "Part II" are both "part ii", "Table-4" is "table 4"
+  function secKey(t) {
+    const m = txt(t).match(/\b(Part|Table)[-\s]*([IVX]+(?:\([A-C]\))?|\d+)(?![A-Za-z])/i);
+    return m ? m[1].toLowerCase() + ' ' + m[2].toUpperCase() : '';
+  }
+  const secName = (k) => k.charAt(0).toUpperCase() + k.slice(1);
 
   /* ---------- schedule data ---------- */
 
@@ -172,8 +178,17 @@
     if (!c.fy) { say('check', 'The GD date could not be read, so the financial year of the schedule cannot be chosen.'); return r; }
     const y = data && data.years[c.fy];
     if (!y) { say('check', 'The calculator data has nothing for FY ' + c.fy + '.'); return r; }
-    const S = y.sch[sch], e = S.serials[r.serial.main];
-    const havePages = !!y.have[SCHED[sch].pages], haveTariff = !!y.have.tariff;
+    const S = y.sch[sch], havePages = !!y.have[SCHED[sch].pages], haveTariff = !!y.have.tariff;
+    let e = S.serials[r.serial.main];
+    // PRAL writes the part of the Fifth Schedule in the SRO column ("5th Schedule(Customs Duty)- Part III"):
+    // when it does, only that part is looked at, because serial numbers start again in each part
+    r.part = sch === 'fifth' ? secKey((c.sro.match(/\bPart\b[\s\S]*$/i) || [''])[0]) : '';
+    if (r.part && e) {
+      const inPart = { pages: e.pages.filter((p) => secKey(p.sec) === r.part), pcts: e.pcts.filter((p) => secKey(p.sec) === r.part) };
+      const elsewhere = [...new Set(e.pages.map((p) => secKey(p.sec)).concat(e.pcts.map((p) => secKey(p.sec))).filter((k) => k && k !== r.part))];
+      if (!inPart.pages.length && !inPart.pcts.length && elsewhere.length) r.partElsewhere = elsewhere.map(secName);
+      e = inPart;
+    }
 
     // 1. does the serial exist in that schedule for that year?
     if (e && (e.pages.length || e.pcts.length)) {
@@ -188,7 +203,8 @@
       say('check', 'The calculator has no printed pages of the ' + L + ' for FY ' + c.fy + (haveTariff ? ', and serial ' + r.serial.main + ' is not among its tariff lines' : '') + ', so whether the serial exists cannot be checked.');
     } else {
       r.exists = 'notFound';
-      say('fail', 'Serial ' + r.serial.main + ' is not in the calculator\'s copy of the ' + L + ' for FY ' + c.fy + '. Check the printed schedule.');
+      say('fail', 'Serial ' + r.serial.main + ' is not in ' + (r.part ? secName(r.part) + ' of ' : '') + 'the calculator\'s copy of the ' + L + ' for FY ' + c.fy +
+        (r.partElsewhere ? ' (it is in ' + r.partElsewhere.join(', ') + ')' : '') + '. Check the printed schedule.');
     }
 
     // 2. is the item's PCT listed under that serial?
@@ -203,10 +219,21 @@
         const mine = ent.filter((p) => p.pct === c.hs);
         if (mine.length) { r.hs = 'listed'; r.entries = mine; }
         else {
-          r.hs = 'notListed';
           r.others = [...(S.byPct[c.hs] || [])];
-          say('fail', 'The calculator does not list ' + c.hs + ' under serial ' + r.serial.raw + ' of the ' + L + ' (FY ' + c.fy + ').' +
-            (r.others.length ? ' It lists ' + c.hs + ' under serial ' + r.others.join(', ') + '.' : ' It lists ' + c.hs + ' under no serial of this schedule.'));
+          const other = r.others.length ? ' It lists ' + c.hs + ' under serial ' + r.others.join(', ') + ' of this schedule.' : ' It lists ' + c.hs + ' under no serial of this schedule.';
+          // the same serial number can stand in parts or tables where the calculator lists no PCT
+          // ("respective headings", plant and machinery): then not being listed proves nothing
+          const listed = new Set(e.pcts.map((p) => secKey(p.sec)));
+          const open = [...new Set(e.pages.map((p) => secKey(p.sec)))].filter((k) => !listed.has(k));
+          if (open.length || listed.has('')) {
+            r.hs = 'partial';
+            say('check', 'The calculator lists PCTs for serial ' + r.serial.raw + ' only in ' + ([...listed].filter(Boolean).map(secName).join(', ') || 'part of the schedule') +
+              ', and not ' + c.hs + '. The serial also stands in ' + (open.filter(Boolean).map(secName).join(', ') || 'a part or table the calculator does not name') +
+              ', where it lists no PCT. Check whether that entry covers ' + c.hs + '.' + other);
+          } else {
+            r.hs = 'notListed';
+            say('fail', 'The calculator does not list ' + c.hs + ' under serial ' + r.serial.raw + ' of the ' + L + ' (FY ' + c.fy + ').' + other);
+          }
         }
       }
     }
@@ -326,7 +353,7 @@
     const lines = [['Excel row', 'GD number', 'Importer', 'NTN', 'Item', 'HS code', 'GD date', 'FY', 'Claim slot', 'SRO as written', 'Serial as written', 'Duty head',
       'Schedule (your setting)', 'Serial in schedule', 'HS code under serial', 'Rate', 'Automatic result', 'Conditions (officer)', 'Officer note', 'Result', 'Notes'].join(',')];
     const EX = { found: 'Found', notFound: 'Not found', noData: 'No data for the year', na: '' };
-    const HS = { listed: 'Listed', notListed: 'Not listed', noList: 'No PCT list', noHs: 'No HS code', noData: 'No tariff for the year', na: '' };
+    const HS = { listed: 'Listed', notListed: 'Not listed', partial: 'Not listed in some parts', noList: 'No PCT list', noHs: 'No HS code', noData: 'No tariff for the year', na: '' };
     const RT = { fits: 'Not below', below: 'Below', unknown: 'Not compared', none: 'No rate (Sixth Schedule)', na: '' };
     collected.claims.forEach((c) => {
       const r = check(c, data, map), g = byKey.get(groupKey(c, r.sch)) || {};

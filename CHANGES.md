@@ -1,5 +1,11 @@
 # Changes
 
+## Exemption checks: what PRAL files show
+- Checked against Ali's own PRAL files (Adjudication folder, 21 Dec 2026). The claim columns are headed SRO1 / Srl1 / Duty_ID1 (or SRO_SERIAL1 / DUTY_ID1), up to five slots, after the "item id 4" marker. The tool already reads them by their place.
+- PRAL writes the part of the Fifth Schedule in the SRO column (for example "5th Schedule(Customs Duty)- Part III"), and the serial alone in the serial column. When the SRO value names a part, only that part of the Fifth Schedule is looked at, because serial numbers start again in each part. A serial that is not in that part is reported with the parts it is in.
+- PRAL writes the Sixth and Eighth Schedules without the table ("6th Schedule (Sales Tax)", "6th Schedule", "8th Schedule (Sales Tax)"). When the calculator lists PCTs for a serial in one table but the serial also stands in another table where it lists none (such as "respective headings" or plant and machinery entries), an HS code that is not listed is now "To check", not "Does not match".
+- The mapping of SRO values to schedules is still set by the officer.
+
 ## Exemption checks (Yusr Audit Tool, roadmap step 4)
 - New **Exemption checks** card on step 2, under Data checks. Every exemption claimed in the file (the SRO, serial and duty head columns after the last "Item id" marker, read three at a time as before) is matched to the Fifth Schedule (Customs Act) and the Sixth and Eighth Schedules (Sales Tax Act) for the financial year of its GD date (1 July to 30 June).
 - **What each SRO value means**: the file's own wording of the SRO or schedule is listed once with its count and the duty heads seen. The officer says which schedule each value is (or "Another SRO", not checked here). The tool does not read it from the words, and claims stay "To check" until it is set. The choice is remembered in the browser and saved with the audit.
