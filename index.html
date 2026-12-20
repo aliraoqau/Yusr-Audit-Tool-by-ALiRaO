@@ -183,6 +183,15 @@
   #vrList input.vrVal { width: 90px; }
   #vrList select.vrTo { max-width: 300px; }
   #vrMap select { max-width: 280px; }
+  #hfList td { vertical-align: top; }
+  #hfList .exnote { display: block; margin-top: 3px; }
+  #hfList .exnote.fail { color: var(--err-ink); }
+  #hfList details summary, #hfPreview details summary, #hfChanged details summary { cursor: pointer; }
+  #hfList .extext, #hfPreview .extext, #hfChanged .extext, #hfWco .extext { max-width: 560px; white-space: normal; }
+  #hfWco td { vertical-align: top; } #hfWco details summary { cursor: pointer; }
+  #hfList .vrdesc { max-width: 260px; white-space: normal; }
+  #hfList input.hfNote { width: 190px; }
+  #hfList select.hfTo { max-width: 300px; }
   #decList td, #decLog td { white-space: normal; vertical-align: top; }
   #decList input.decReason { width: 100%; min-width: 220px; }
   #decList .decWho { display: block; margin-top: 3px; }
@@ -506,6 +515,39 @@
             <p class="small muted" id="vrNote"></p>
             <div class="scroll exscroll"><table class="small" id="vrList"></table></div>
             <div class="row"><button type="button" id="vrCsv" class="quiet">Download the checks (CSV, opens in Excel)</button></div>
+          </div>
+          <div class="card" id="hfCard" hidden>
+            <div class="card-head"><h2>HS flags</h2><span class="pill" id="hfPill"></span></div>
+            <p class="muted small">Items that look like the same goods but were cleared under different PCTs, so a likely misclassification shows up without searching (GDs from 1 July 2022, FY 2022-23, onwards). Items are put together when their descriptions are the same word for word (case, spaces and punctuation set aside), or by words you type below. Whether they really are the same goods, and which PCT is right, is yours to say: the tool never picks a PCT. Record the correct PCT for a group and every item of it under another PCT is counted on the findings card. Nothing is changed in your file.</p>
+            <p class="muted small">Classification Committee rulings of the Yusr Classification Library are shown beside the items whose description has every word of the ruling's title (joining words such as <i>and</i>, <i>of</i>, <i>for</i>, <i>with</i> are not needed). The ruling's PCT is the one in its file name. Whether the ruling covers the goods is yours to confirm. WCO classification opinions are listed for the subheadings in your file, as reading only.</p>
+            <p class="small muted" id="hfSource"></p>
+            <div class="decbar">
+              <label>Compare by <select id="hfBasis"></select></label>
+            </div>
+            <div id="hfSummary"></div>
+            <h3>1. Find goods by words</h3>
+            <p class="muted small">Type words from the goods description (for example <i>solvent extraction plant</i>). An item is found when its description has every word; a word also finds longer words that start with it, so <i>boiler</i> finds <i>boilers</i>. Keep the words as a group to record a result for it.</p>
+            <div class="decbar">
+              <label>Words <input type="search" id="hfWords" size="34" maxlength="120"></label>
+              <button type="button" class="quiet" id="hfKeep">Keep as a group</button>
+            </div>
+            <div id="hfPreview" class="small"></div>
+            <h3>2. Groups with different PCTs and classification rulings</h3>
+            <div class="decbar">
+              <label>Your name (written in the log) <input type="text" id="hfOfficer" size="26" maxlength="60" autocomplete="name"></label>
+              <label>Show <select id="hfFilter"><option value="active">Flagged, to check or under another PCT</option><option value="all">All groups</option><option value="flag">Flagged, not recorded</option><option value="check">Ruling to check in the PDF</option><option value="misclass">Under another PCT</option><option value="clear">No misclassification</option><option value="ruling">Classification rulings</option><option value="words">Your word groups</option></select></label>
+              <label>Find GD, importer, PCT or words <input type="search" id="hfSearch" size="24"></label>
+            </div>
+            <div id="hfMsg" role="status" aria-live="polite"></div>
+            <p class="small muted" id="hfNote"></p>
+            <div class="scroll exscroll"><table class="small" id="hfList"></table></div>
+            <h3>3. HS code changed at assessment</h3>
+            <p class="muted small">Items whose declared and assessed HS codes differ. Shown for information: the same goods may have been cleared under the declared code on other GDs.</p>
+            <div class="scroll"><table class="small" id="hfChanged"></table></div>
+            <h3>4. WCO classification opinions for the subheadings in your file</h3>
+            <p class="muted small">For reading only: no item is flagged from these. An opinion classifies goods at the 6-digit subheading.</p>
+            <div class="scroll"><table class="small" id="hfWco"></table></div>
+            <div class="row"><button type="button" id="hfCsv" class="quiet">Download the flags (CSV, opens in Excel)</button></div>
           </div>
           <div class="card">
             <div class="card-head"><h2>Retained data</h2><span class="pill">Preview</span></div>
@@ -920,6 +962,8 @@
 <script src="audit-exemptions.js"></script>
 <script src="vr-data.js"></script>
 <script src="audit-valuation.js"></script>
+<script src="cl-data.js"></script>
+<script src="audit-hs.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1000,7 +1044,7 @@
       dropList = loadDropList();
       gridCache = null;
       maxStep = 1; reviewP = null; $('#railFile').textContent = file.name;
-      decState = AuditDecisions.emptyState(); decFind = []; $('#decMsg').innerHTML = ''; $('#exMsg').innerHTML = '';
+      decState = AuditDecisions.emptyState(); decFind = []; $('#decMsg').innerHTML = ''; $('#exMsg').innerHTML = ''; if ($('#hfMsg')) $('#hfMsg').innerHTML = '';
       document.querySelectorAll('input[name="negMode"]').forEach((x) => { x.checked = false; });
       $('#loadMsg').innerHTML = ''; $('#auditMsg').innerHTML = ''; $('#reviewMsg').innerHTML = '';
       scopeState.init = false; $('#scopeAll').checked = true;
@@ -1120,6 +1164,7 @@
     renderDataChecks(r.checks);
     exRefresh();
     vrRefresh();
+    hfRefresh();
 
     // totals
     const core = ['CD', 'ACD', 'RD', 'FED', 'ADD', 'ST', 'AST', 'IT', 'GST'];
@@ -2655,14 +2700,16 @@
     const opt = (st, cur) => '<option value="' + st + '"' + (st === cur ? ' selected' : '') + '>' + DEC.LABEL[st] + '</option>';
     const exG = exView ? AuditExemptions.byGd(exView) : null;
     const vrG = vrView ? AuditValuation.byGd(vrView) : null;
-    $('#decList').innerHTML = !decFind.length ? '' : '<tr><th>GD No.</th><th>Importer</th><th class="num">Difference (Rs)</th><th>Decision</th><th>Reason</th><th></th>' + (exG ? '<th>Exemption checks</th>' : '') + (vrG ? '<th>Valuation rulings</th>' : '') + '</tr>' +
+    const hfG = hfView ? AuditHS.byGd(hfView) : null;
+    $('#decList').innerHTML = !decFind.length ? '' : '<tr><th>GD No.</th><th>Importer</th><th class="num">Difference (Rs)</th><th>Decision</th><th>Reason</th><th></th>' + (exG ? '<th>Exemption checks</th>' : '') + (vrG ? '<th>Valuation rulings</th>' : '') + (hfG ? '<th>HS flags</th>' : '') + '</tr>' +
       list.map((r) => '<tr data-key="' + esc(r.key) + '"><td>' + esc(r.gd) + '</td><td>' + esc(r.importer) + '</td><td class="num">' + fmt(r.ev) +
         (r.changed ? '<br><span class="lvl warn" title="The difference was Rs ' + fmt(r.decidedEv) + ' when this was decided">was ' + fmt(r.decidedEv) + '</span>' : '') + '</td>' +
         '<td><span class="dec ' + r.status + '">' + DEC.LABEL[r.status] + '</span>' + (r.by ? '<span class="small muted decWho">' + esc(r.by) + ', ' + esc(decWhen(r.at)) + '</span>' : '') + '</td>' +
         '<td><select class="decTo" aria-label="Decision for GD ' + esc(r.gd) + '">' + DEC.STATUSES.map((st) => opt(st, r.status)).join('') + '</select> ' +
         '<input type="text" class="decReason" maxlength="300" aria-label="Reason for GD ' + esc(r.gd) + '" value="' + esc(r.reason) + '"></td>' +
         '<td><button type="button" class="quiet decSave">Record</button></td>' + (exG ? '<td>' + esc(AuditExemptions.gdSummary(exG.get(r.key)) || 'none claimed') + '</td>' : '') +
-        (vrG ? '<td>' + esc(AuditValuation.gdSummary(vrG.get(r.key)) || 'no item under a ruling') + '</td>' : '') + '</tr>').join('');
+        (vrG ? '<td>' + esc(AuditValuation.gdSummary(vrG.get(r.key)) || 'no item under a ruling') + '</td>' : '') +
+        (hfG ? '<td>' + esc(AuditHS.gdSummary(hfG.get(r.key)) || 'no flag') + '</td>' : '') + '</tr>').join('');
     $('#decBulk').hidden = !shown.some((r) => r.status === 'open');
     const log = decState.log.slice().reverse();
     $('#decLogTitle').textContent = 'Change log (' + fmt(log.length) + ' entr' + (log.length === 1 ? 'y' : 'ies') + ')';
@@ -2949,6 +2996,148 @@
     });
   }
 
+  /* ---------- HS flags (audit-hs.js): the same goods under different PCTs, worked out from the file ---------- */
+  const HFM = window.AuditHS, HS_BASIS_KEY = 'yusrHsBasis';
+  const CL_DATA = HFM ? HFM.prepareCl(window.YUSR_CL_DATA) : null;
+  let hfCol = null, hfView = null, hfBasis = (() => { try { return localStorage.getItem(HS_BASIS_KEY) || ''; } catch (e) { return ''; } })();
+  const hfSay = (text, kind) => { $('#hfMsg').innerHTML = text ? '<div class="msg ' + (kind || 'warn') + '">' + esc(text) + '</div>' : ''; };
+  const HF_CLS = { misclass: 'error', flag: 'warn', check: 'warn', clear: 'info', single: 'info' };
+  const hfPill = (g) => '<span class="' + (g.final === 'clear' ? 'dec accepted' : 'lvl ' + HF_CLS[g.final]) + '">' + esc((g.kind === 'ruling' ? HFM.RULING_FINAL : HFM.FINAL_LABEL)[g.final]) + '</span>';
+  const hfItemLine = (it, b) => esc(it.gd) + (it.item ? ', item ' + esc(it.item) : '') + ' &middot; ' + esc(it.importer || '-') + ' &middot; ' + esc(it.hs[b] || 'no PCT') +
+    (b !== 'declared' && it.hs.declared && it.hs.declared !== it.hs[b] ? ' (declared ' + esc(it.hs.declared) + ')' : '') + ' &middot; <span class="muted">' + esc(it.desc.slice(0, 140)) + '</span>';
+
+  // worked out again when a file is read, the basis changes, a word group is kept or the officer records a result
+  function hfRefresh() {
+    if (!HFM || !result) { $('#hfCard').hidden = true; hfCol = hfView = null; return; }
+    hfCol = HFM.collect(result);
+    $('#hfCard').hidden = false;
+    if (hfCol.bases.indexOf(hfBasis) < 0) hfBasis = hfCol.bases[0] || '';
+    hfView = HFM.run(hfCol, hfBasis, decState.hsWords, decState.hs, CL_DATA);
+    renderHsFlags();
+  }
+  function hfPreview() {
+    const box = $('#hfPreview'), t = $('#hfWords').value;
+    if (!hfCol || !t.trim()) { box.innerHTML = ''; return; }
+    const p = HFM.preview(hfCol, hfBasis, t);
+    if (!p.words.length) { box.innerHTML = '<p class="muted">Type a word of two letters or more.</p>'; return; }
+    box.innerHTML = '<p>' + fmt(p.items.length) + ' item(s) have every word ' + p.words.map((w) => '"' + esc(w) + '"').join(', ') +
+      (p.pcts.length ? ': ' + p.pcts.map((x) => '<b>' + esc(x.pct || 'no PCT') + '</b> ' + fmt(x.items.length) + ' item(s), ' + fmt(x.gds.size) + ' GD(s)').join('; ') : '') + '.</p>' +
+      (p.items.length ? '<details><summary>Show the items (' + fmt(Math.min(p.items.length, 100)) + (p.items.length > 100 ? ' of ' + fmt(p.items.length) : '') + ')</summary>' +
+        p.items.slice(0, 100).map((it) => '<div class="extext">' + hfItemLine(it, hfBasis) + '</div>').join('') + '</details>' : '');
+  }
+  function renderHsFlags() {
+    if (!hfCol) return;
+    const c = hfView.counts, none = !hfCol.bases.length || !hfCol.items.length;
+    $('#hfBasis').innerHTML = hfCol.bases.map((b) => '<option value="' + b + '"' + (b === hfBasis ? ' selected' : '') + '>' + esc(HFM.BASIS_LABEL[b]) + '</option>').join('');
+    $('#hfBasis').disabled = hfCol.bases.length < 2;
+    $('#hfPill').textContent = fmt(c.flag + c.check) + ' group(s) or ruling(s) to check, ' + fmt(c.misItems) + ' item(s) under another PCT';
+    $('#hfSource').innerHTML = !CL_DATA ? '<span class="lvl error">No ruling data</span> cl-data.js was not found beside index.html, so no classification ruling or WCO opinion can be shown. Keep it in the same folder.' :
+      esc('Classification data built ' + CL_DATA.built + ' from ' + CL_DATA.from + ': ' + fmt(CL_DATA.pk.length) + ' Pakistan rulings (' + fmt(CL_DATA.unclear.length) + ' of them with no single 8-digit PCT in the file name) and ' + fmt(CL_DATA.wco) + ' WCO opinions.');
+    const sum = [];
+    if (hfCol.missing.length) sum.push('<div class="msg warn">These columns were not found, so goods cannot be compared: ' + esc(hfCol.missing.join(', ')) + '.</div>');
+    if (hfCol.before) sum.push('<p class="small muted">' + fmt(hfCol.before) + ' item(s) have a GD date before 1 July 2022 and are not looked at.</p>');
+    if (hfCol.noDate) sum.push('<p class="small muted">' + fmt(hfCol.noDate) + ' item(s) have a GD date that could not be read; they are looked at.</p>');
+    $('#hfSummary').innerHTML = sum.join('');
+    $('#hfKeep').disabled = none;
+    hfPreview();
+    // 2. the groups
+    const f = $('#hfFilter').value, q = $('#hfSearch').value.trim().toLowerCase();
+    const shown = hfView.groups.filter((g) => (f === 'all' || (f === 'active' ? g.final === 'flag' || g.final === 'check' || g.final === 'misclass' : f === 'words' || f === 'ruling' ? g.kind === f : g.final === f)) &&
+      (!q || g.label.toLowerCase().includes(q) || g.items.some((it) => [it.gd, it.importer, it.hs[hfBasis]].some((x) => String(x || '').toLowerCase().includes(q)))));
+    const order = { misclass: 0, flag: 1, check: 2, single: 3, clear: 4 }, kinds = { words: 0, desc: 1, ruling: 2 };
+    shown.sort((a, b) => kinds[a.kind] - kinds[b.kind] || order[a.final] - order[b.final] || b.items.length - a.items.length);
+    const list = shown.slice(0, 200);
+    $('#hfNote').textContent = (shown.length > list.length ? 'The first ' + list.length + ' of ' + fmt(shown.length) + ' are shown. Use Show or Find to narrow the list, or download the CSV. ' : '') +
+      (!hfView.groups.length && !none ? 'No two items with the same description are under different PCTs. Use the words above to look for the same goods written differently.' : '');
+    const ro = (o, cur, kind) => '<option value="' + o + '"' + (o === cur ? ' selected' : '') + '>' + esc((kind === 'ruling' ? HFM.RULING_LABEL : HFM.OFFICER_LABEL)[o]) + '</option>';
+    $('#hfList').innerHTML = !list.length ? '<tr><td>Nothing to show.</td></tr>' :
+      '<tr><th>Result</th><th>Goods</th><th>PCTs found</th><th>What the tool found</th><th>Your result</th><th></th></tr>' +
+      list.map((g, gi) => {
+        const pcts = g.pcts.map((x) => '<div class="extext">' + (x.pct && x.pct === g.officerPct && g.officer === 'same' ? '<b>' + esc(x.pct) + '</b> (correct)' : esc(x.pct || 'no PCT')) + ': ' +
+          fmt(x.items.length) + ' item(s), ' + fmt(x.gds.size) + ' GD(s), ' + fmt(x.importers.size) + ' importer(s)</div>').join('');
+        const found = g.notes.map((t) => '<span class="exnote">' + esc(t) + '</span>').join('') +
+          (g.final === 'misclass' ? '<span class="exnote fail">' + fmt(g.mis.length) + ' item(s) in ' + fmt(new Set(g.mis.map((it) => it.gdKey)).size) + ' GD(s) are under another PCT than ' + esc(g.officerPct) + '.</span>' : '') +
+          '<details><summary>Items (' + fmt(g.items.length) + ')</summary>' + g.items.slice(0, 150).map((it) => '<div class="extext small">' + hfItemLine(it, hfBasis) + '</div>').join('') +
+          (g.items.length > 150 ? '<div class="small muted">... and ' + fmt(g.items.length - 150) + ' more (in the CSV)</div>' : '') + '</details>';
+        const pctOpts = [...new Set((g.ruling ? g.ruling.codes.filter(HFM.isPct) : []).concat(g.pcts.map((x) => x.pct)).filter(Boolean))].map((p) => '<option value="' + esc(p) + '">');
+        return '<tr data-key="' + esc(g.id) + '"><td>' + hfPill(g) + '<span class="exnote small muted">' + (g.kind === 'words' ? 'Your word group' : g.kind === 'ruling' ? 'Classification ruling' : 'Same description') + '</span></td>' +
+          '<td class="vrdesc">' + esc(g.label.slice(0, 200)) + (g.ruling ? '<span class="exnote small muted">PDF: ' + esc(g.ruling.file) + '</span>' : '') + (g.kind === 'words' ? '<span class="exnote"><button type="button" class="quiet hfDrop">Drop this group</button></span>' : '') + '</td>' +
+          '<td>' + pcts + '</td><td class="extext">' + found + '</td>' +
+          '<td><select class="hfTo" aria-label="Your result for this group">' + HFM.OFFICER.map((o) => ro(o, g.officer, g.kind)).join('') + '</select> ' +
+            '<input type="text" class="hfPct" size="10" maxlength="12" placeholder="Correct PCT" list="hfPcts_' + gi + '" aria-label="Correct PCT, eight digits" value="' + esc(g.officerPct || (g.ruling && g.ruling.pct) || '') + '">' +
+            '<datalist id="hfPcts_' + gi + '">' + pctOpts.join('') + '</datalist> ' +
+            '<input type="text" class="hfNote" maxlength="300" placeholder="What you checked" aria-label="What you checked" value="' + esc(g.officerNote) + '">' +
+            (g.officerBy ? '<span class="exnote small muted">' + esc(g.officerBy) + ', ' + esc(decWhen(g.officerAt)) + '</span>' : '') + '</td>' +
+          '<td><button type="button" class="quiet hfSave">Record</button></td></tr>';
+      }).join('');
+    // 3. changed at assessment
+    $('#hfChanged').innerHTML = !hfView.changed.length ? '<tr><td>' + (hfCol.bases.indexOf('declared') < 0 || hfCol.bases.indexOf('assessed') < 0 ? 'The file does not have both a declared and an assessed HS code column.' : 'No item had its HS code changed at assessment.') + '</td></tr>' :
+      '<tr><th>Declared</th><th>Assessed</th><th class="num">Items</th><th class="num">GDs</th><th class="num">Importers</th><th>Items</th></tr>' +
+      hfView.changed.slice(0, 200).map((x) => '<tr><td>' + esc(x.from) + '</td><td>' + esc(x.to) + '</td><td class="num">' + fmt(x.items.length) + '</td><td class="num">' + fmt(x.gds.size) + '</td><td class="num">' + fmt(x.importers.size) + '</td>' +
+        '<td><details><summary>Show</summary>' + x.items.slice(0, 100).map((it) => '<div class="extext small">' + esc(it.gd) + (it.item ? ', item ' + esc(it.item) : '') + ' &middot; ' + esc(it.importer || '-') + ' &middot; <span class="muted">' + esc(it.desc.slice(0, 140)) + '</span></div>').join('') + '</details></td></tr>').join('');
+    // 4. WCO opinions (reading only)
+    const wco = HFM.wcoFor(hfCol, hfBasis, CL_DATA);
+    $('#hfWco').innerHTML = !wco.length ? '<tr><td>' + (CL_DATA ? 'No WCO opinion in the library is under a subheading of the items in this file.' : 'No WCO data loaded.') + '</td></tr>' :
+      '<tr><th>Subheading</th><th>PCTs in your file</th><th class="num">Items</th><th>Opinions</th></tr>' +
+      wco.slice(0, 200).map((x) => '<tr><td>' + esc(x.sub) + '</td><td>' + esc([...x.pcts].join(', ')) + '</td><td class="num">' + fmt(x.items) + '</td><td><details><summary>' + fmt(x.opinions.length) + ' opinion(s)</summary>' +
+        x.opinions.map((o) => '<div class="extext small"><b>' + esc(o.title) + '</b>' + (o.year ? ' (adopted ' + esc(o.year) + ')' : '') + ': ' + esc(o.desc.slice(0, 400)) + (o.rules ? ' <span class="muted">' + esc(o.rules) + '</span>' : '') + (o.review ? ' <i>(marked for review in the library)</i>' : '') + '</div>').join('') + '</details></td></tr>').join('');
+    $('#hfCsv').disabled = !hfView.groups.length && !hfView.changed.length;
+  }
+  if (HFM) {
+    $('#hfBasis').addEventListener('change', () => {
+      hfBasis = $('#hfBasis').value;
+      try { localStorage.setItem(HS_BASIS_KEY, hfBasis); } catch (e) { /* storage may be unavailable */ }
+      hfSay(''); hfRefresh(); renderDecisions(); saveSoon();
+    });
+    $('#hfWords').addEventListener('input', hfPreview);
+    $('#hfKeep').addEventListener('click', () => {
+      if (!hfCol) return;
+      const p = HFM.preview(hfCol, hfBasis, $('#hfWords').value);
+      const r = DEC.addHsWords(decState, p.id, p.words, { by: $('#hfOfficer').value.trim() });
+      if (!r.ok) { hfSay(r.error, 'err'); if (/name/.test(r.error)) $('#hfOfficer').focus(); return; }
+      $('#hfWords').value = '';
+      hfRefresh(); renderDecisions();
+      hfSay('Word group "' + p.words.join(' ') + '" kept and written in the log (' + fmt(p.items.length) + ' item(s)).', 'ok-box');
+      saveSoon();
+    });
+    $('#hfList').addEventListener('click', (e) => {
+      const drop = e.target.closest ? e.target.closest('.hfDrop') : null;
+      const b = e.target.closest ? e.target.closest('.hfSave') : null;
+      if (!drop && !b) return;
+      const tr = (drop || b).closest('tr'), g = hfView && hfView.groups.find((x) => x.id === tr.dataset.key); if (!g) return;
+      let r;
+      if (drop) {
+        if (!window.confirm('Drop the word group "' + g.label + '"? Its recorded result stays in the log.')) return;
+        r = DEC.dropHsWords(decState, g.id, { by: $('#hfOfficer').value.trim() });
+      } else {
+        const pct = AuditCore.normalizeHS(tr.querySelector('.hfPct').value) || tr.querySelector('.hfPct').value.trim();
+        r = DEC.recordHs(decState, { id: g.id, label: g.label, kind: g.kind }, { to: tr.querySelector('.hfTo').value, pct: pct, basis: hfBasis, note: tr.querySelector('.hfNote').value, by: $('#hfOfficer').value.trim() });
+      }
+      if (!r.ok) { hfSay(r.error, 'err'); if (/name/.test(r.error)) $('#hfOfficer').focus(); return; }
+      hfRefresh(); renderDecisions();
+      hfSay(DEC.describe(r.entry) + ', written in the log.', 'ok-box');
+      saveSoon();
+    });
+    ['#hfFilter', '#hfSearch'].forEach((id) => $(id).addEventListener('input', renderHsFlags));
+    $('#hfFilter').addEventListener('change', renderHsFlags);
+    // one officer name for every card
+    $('#hfOfficer').addEventListener('input', () => {
+      const n = $('#hfOfficer').value; $('#decOfficer').value = n; if ($('#exOfficer')) $('#exOfficer').value = n; if ($('#vrOfficer')) $('#vrOfficer').value = n;
+      try { localStorage.setItem(OFFICER_KEY, n.trim()); } catch (e) { /* storage may be unavailable */ }
+    });
+    ['#decOfficer', '#exOfficer', '#vrOfficer'].forEach((id) => { if ($(id)) $(id).addEventListener('input', () => { $('#hfOfficer').value = $(id).value; }); });
+    $('#hfOfficer').value = $('#decOfficer').value;
+    $('#hfCsv').addEventListener('click', () => {
+      if (!hfView) return;
+      const blob = new Blob(['\ufeff' + HFM.toCsv(hfView)], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = String(fileName || 'audit').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '_hs_flags.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    });
+  }
+
   /* ---------- session: autosave (IndexedDB), resume, saved audits, project file ---------- */
   const PROJ_FORMAT = 'yusr-audit-project', PROJ_VERSION = 1, CUR_KEY = 'yusrCurrentSession';
   const idb = (() => {
@@ -3004,6 +3193,7 @@
       decisions: JSON.parse(JSON.stringify(decState)),
       sroMap: Object.assign({}, exMap),
       unitMap: Object.assign({}, vrMap),
+      hsBasis: hfBasis,
     };
   }
   const sessKey = (m) => (AuditCore.norm(m.importer) + '|' + m.period).toLowerCase();
@@ -3029,6 +3219,7 @@
       decState = AuditDecisions.normalize(s.decisions);
       if (s.sroMap) exMap = Object.assign(exLoadMap(), AuditExemptions.normalizeMap(s.sroMap));
       if (s.unitMap && VRM) vrMap = Object.assign(vrLoadMap(), VRM.normalizeUnitMap(s.unitMap));
+      if (s.hsBasis) hfBasis = String(s.hsBasis);
       $('#railFile').textContent = s.fileName;
       if (s.sheetName && s.sheetName !== sheetName) { sheetName = s.sheetName; $('#sheetSel').value = s.sheetName; gridCache = null; }
       dropList = (s.dropList || []).slice(); saveDropList(dropList);
