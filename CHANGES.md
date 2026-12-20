@@ -1,5 +1,11 @@
 # Changes
 
+## Yusr Audit Tool branding, blue colours
+- The page is now **Yusr Audit Tool**: header "Yusr Audit Tool by Muhammad Ali" with **Rao** in a blue box directly beside "Ali" (no gap), and the footer "Yusr Audit Tool by Muhammad Ali[Rao]" with "Appraising Officer (muhammadalicustoms@gmail.com)" on the next line. The browser tab reads "Yusr Audit Tool by Muhammad Ali Rao".
+- The same name is on every sheet and print that carried the old one: the brand row with the Rao box on Summary and GD Wise sheets, the Excel page footers, the print headers, and the "Prepared By" line ("Prepared By: Yusr Audit Tool by Muhammad Ali Rao | Appraising Officer | muhammadalicustoms@gmail.com"). Sheet protection still finds the Prepared By row. The Rao box in the page, preview and print no longer has a gap before it.
+- The purple colours (buttons, step rail, banner, links, light-mode page tint) are replaced with blues, using the same dark blue (#1F4E79) as the Rao box in the workbook. Layout is unchanged.
+- Word documents (Notice, Observation) record "Yusr Audit Tool" as their author; `.yusr` project files record "Yusr Audit Tool" as the app. Old `.yusr` files still open. Browser storage keys are unchanged, so saved audits and settings carry over.
+
 ## Data checks on upload (Yusr Audit Tool, first MVP step)
 - New **Data checks** card at the top of step 2. Every row of the sheet is checked when it is loaded, and the problems are listed by Excel row number, GD number, column and value. Nothing in the file is changed.
 - Checks (level in brackets):

@@ -61,9 +61,9 @@
   const BASE_LEVIES = { CD: [], ACD: [], RD: [], FED: [], ADD: [], ST: ['CD', 'ACD', 'RD', 'FED'], AST: ['CD', 'ACD', 'RD', 'FED'], IT: ['CD', 'ACD', 'RD', 'FED', 'ST', 'AST'] };
 
   // branding shown on the Summary of Audit heading, its print-out and Excel footer
-  const AuditEngine_BRAND = { text: 'Yusr Audit Workbench by Ali', box: 'Rao', fg: 'FFFFFFFF', bg: 'FF1F4E79' };
+  const AuditEngine_BRAND = { text: 'Yusr Audit Tool by Muhammad Ali', box: 'Rao', fg: 'FFFFFFFF', bg: 'FF1F4E79' };
   // "Prepared By" line on Summary / GD Wise Summary sheets and their print (not on the Notice or Observation)
-  const AuditEngine_PREP = { pre: 'Prepared By: Yusr Audit Workbench by Ali ', box: 'Rao', post: ' | Appraising Officer | muhammadalicustoms@gmail.com' };
+  const AuditEngine_PREP = { pre: 'Prepared By: Yusr Audit Tool by Muhammad Ali ', box: 'Rao', post: ' | Appraising Officer | muhammadalicustoms@gmail.com' };
   function build(clean, setup, opts) {
     opts = opts || {};
     const errors = [], warnings = [];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var _t=localStorage.getItem("yusrTheme");document.documentElement.setAttribute("data-theme",_t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
-<title>Yusr Data Analysis for Audit by ALi Rao</title>
+<title>Yusr Audit Tool by Muhammad Ali Rao</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,10 +12,10 @@
   :root {
     color-scheme: dark;
     --page: #111527; --bar: #181f33; --card: #1c2439; --card2: #151b2e; --line: #2f3a54;
-    --ink: #f4f6ff; --muted: #a8b2cc; --link: #c9b8ff;
-    --brand: #7442ee; --brand2: #8d48e7; --accent: #9064ff; --lime: #d4f26a;
-    --rail-top: #37206b; --rail-bot: #1e163d; --rail-ink: #f3eefe; --rail-muted: #bfb2e6;
-    --hero-a: #5027c3; --hero-b: #6a2fd5; --hero-c: #8d48e7;
+    --ink: #f4f6ff; --muted: #a8b2cc; --link: #9cc8f5;
+    --brand: #1f5fae; --brand2: #2d77c8; --accent: #4c9be8; --lime: #d4f26a;
+    --rail-top: #163a63; --rail-bot: #0f2440; --rail-ink: #eef5fe; --rail-muted: #a9c3e0;
+    --hero-a: #1a4a80; --hero-b: #1f5fae; --hero-c: #2d77c8;
     --keep-bg: #133c2c; --keep-ink: #7fe0b0; --keep-line: #1f5a43;
     --rm-bg: #492826; --rm-ink: #f2a595; --rm-line: #6b3a35;
     --input: #141a2e;
@@ -24,13 +24,13 @@
   }
   :root[data-theme="light"] {
     color-scheme: light;
-    --page: #f3f1fb; --bar: #ffffff; --card: #ffffff; --card2: #f6f4fd; --line: #dcd6f0;
-    --ink: #1b1b33; --muted: #565b78; --link: #5b2fd0;
+    --page: #f1f4f9; --bar: #ffffff; --card: #ffffff; --card2: #f4f7fb; --line: #d5dfeb;
+    --ink: #16223a; --muted: #565b78; --link: #1f5fae;
     --keep-bg: #dcf5e8; --keep-ink: #14683f; --keep-line: #9bd6b5;
     --rm-bg: #fce3e0; --rm-ink: #9b2c23; --rm-line: #efb3ac;
     --input: #ffffff;
     --warn-bg: #fff1d6; --warn-ink: #7a4300; --err-bg: #fbe4e4; --err-ink: #8e1b1b; --ok-bg: #dcf5e8; --ok-ink: #14683f;
-    --shadow: 0 10px 30px rgba(60, 40, 120, 0.12);
+    --shadow: 0 10px 30px rgba(20, 50, 90, 0.12);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -46,11 +46,11 @@
   /* top bar */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; background: var(--bar); border-bottom: 1px solid var(--line); }
   .brandrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .logo { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #8d5cff, #6a2fd5); }
+  .logo { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #3b86d6, #1f5fae); }
   .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
   .by { color: var(--muted); font-size: 0.95rem; }
   .by strong { color: var(--ink); font-weight: 700; }
-  .rao { display: inline-block; margin-left: 3px; padding: 1px 9px 2px; border-radius: 6px; background: var(--brand); color: #fff; font-weight: 700; line-height: 1.3; }
+  .rao { display: inline-block; margin-left: 0; padding: 1px 9px 2px; border-radius: 6px; background: #1F4E79; color: #fff; font-weight: 700; line-height: 1.3; }
   .themebtn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 0.875rem; }
 
   /* banner */
@@ -63,7 +63,7 @@
   .hero-art { position: relative; flex: none; width: 170px; height: 140px; margin-right: 40px; }
   .hero-art .tile { position: absolute; border-radius: 28px; transform: rotate(12deg); }
   .hero-art .t2 { width: 100px; height: 100px; left: 58px; top: 34px; background: rgba(255, 255, 255, 0.16); }
-  .hero-art .t1 { width: 104px; height: 104px; left: 22px; top: 6px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #d9cbff, #8c78ee); box-shadow: 0 12px 28px rgba(30, 10, 90, 0.35); }
+  .hero-art .t1 { width: 104px; height: 104px; left: 22px; top: 6px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #cfe3f8, #6fa6dd); box-shadow: 0 12px 28px rgba(10, 30, 60, 0.35); }
   .hero-art .t1 svg { transform: rotate(-12deg); }
 
   /* layout */
@@ -117,7 +117,7 @@
   .navbtns { display: flex; gap: 10px; flex-wrap: wrap; }
   .stepcount { color: var(--muted); font-size: 0.85rem; }
   .foot { margin-top: 30px; font-size: 0.78rem; color: var(--muted); }
-  .foot .rao { font-size: 0.72rem; padding: 0 6px; margin: 0 2px; }
+  .foot .rao { font-size: 0.72rem; padding: 0 6px; margin: 0; }
 
   /* controls */
   button, select, textarea, input { font: inherit; color: inherit; }
@@ -125,7 +125,7 @@
   button:hover:not(:disabled) { filter: brightness(1.1); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
   button.quiet { background: transparent; color: var(--link); border: 1px solid var(--accent); }
-  button.quiet:hover:not(:disabled) { background: rgba(144, 100, 255, 0.14); filter: none; }
+  button.quiet:hover:not(:disabled) { background: rgba(76, 155, 232, 0.14); filter: none; }
   button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, .drop:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
   select, textarea, input[type="number"], input[type="text"], input[type="date"], input[type="search"] { background: var(--input); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
   textarea { width: 100%; min-height: 150px; line-height: 1.45; }
@@ -137,7 +137,7 @@
   #dropBox { margin-top: 6px; background: var(--card2); }
 
   .drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 34px 16px; text-align: center; cursor: pointer; border: 2px dashed var(--accent); border-radius: 14px; background: var(--card2); }
-  .drop:hover, .drop.over { background: rgba(144, 100, 255, 0.12); }
+  .drop:hover, .drop.over { background: rgba(76, 155, 232, 0.12); }
   .drop strong { font-size: 1.05rem; }
   .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   #status { margin-top: 12px; min-height: 1.4em; color: var(--muted); }
@@ -233,7 +233,7 @@
   #consList .consNames input.bad { border-color: #B3261E; outline: 1px solid #B3261E; }
   #consList .consErr { display: block; color: #B3261E; font-size: .78rem; }
   #consList .consErr:empty { display: none; }
-  table.pvs .raobox { display: inline-block; margin-left: 4px; padding: 0 4px; background: #1F4E79; color: #fff; font-weight: 700; border-radius: 2px; }
+  table.pvs .raobox { display: inline-block; margin-left: 0; padding: 0 4px; background: #1F4E79; color: #fff; font-weight: 700; border-radius: 2px; }
   #dlDialog { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
   #dlDialog[hidden] { display: none; }
   #dlDialog .dlcard { background: var(--card, #fff); color: var(--ink, #15212B); border-radius: 12px; padding: 18px 22px; max-width: 520px; width: calc(100% - 40px); box-shadow: 0 10px 40px rgba(0,0,0,.35); }
@@ -256,7 +256,7 @@
   .pv-note { margin-left: 8px; }
   .pv-body { flex: 1; overflow: auto; padding: 14px 16px 28px; color: #15212B; background: #fff; border-top: 1px solid var(--line); }
   .pv-body button { color: #fff; }
-  .pv-body button.quiet { color: #5b2fd0; }
+  .pv-body button.quiet { color: #1f5fae; }
   table.pvs { border-collapse: collapse; table-layout: fixed; width: auto; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
   table.pvs td { padding: 3px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 0; color: #15212B; }
   table.pvs td.bx { border: 1px solid #5F6F7C; }
@@ -311,7 +311,7 @@
   #printArea tfoot td { height: 18pt; border: 0; }
   #printArea .bx { border: 0.6pt solid #5F6F7C; }
   #printArea, #printArea * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  #printArea .rao { display: inline-block; background: #1F4E79; color: #fff !important; font-weight: 700; padding: 0 4px; margin-left: 3px; border-radius: 2px; }
+  #printArea .rao { display: inline-block; background: #1F4E79; color: #fff !important; font-weight: 700; padding: 0 4px; margin-left: 0; border-radius: 2px; }
   #printArea thead { display: table-header-group; }
   #printArea tr { break-inside: avoid; page-break-inside: avoid; }
   #printArea .wrapt { white-space: normal; }
@@ -331,8 +331,8 @@
   <header class="topbar">
     <div class="brandrow">
       <span class="logo" aria-hidden="true">Y</span>
-      <span class="brand">Yusr Data Analysis for Audit</span>
-      <span class="by">by <strong>ALi</strong><span class="rao">Rao</span></span>
+      <span class="brand">Yusr Audit Tool</span>
+      <span class="by">by <strong>Muhammad Ali</strong><span class="rao">Rao</span></span>
     </div>
     <div class="savebar">
       <span id="saveState" class="muted small" role="status" aria-live="polite"></span>
@@ -768,7 +768,7 @@
         </div>
       </section>
 
-      <footer class="foot">Yusr Data Analysis for Audit by ALi<span class="rao">Rao</span> &middot; Appraising Officer (muhammadalicustoms@gmail.com)</footer>
+      <footer class="foot">Yusr Audit Tool by Muhammad Ali<span class="rao">Rao</span><br>Appraising Officer (muhammadalicustoms@gmail.com)</footer>
     </main>
   </div>
 </div>
@@ -1839,7 +1839,7 @@
   }
   function sumCol(ws, j, a, z) { let t = 0; for (let r = a; r <= z; r++) { const v = ws.getRow(r).getCell(j).value; const x = v && typeof v === 'object' ? v.result : v; if (typeof x === 'number') t += x; } return t; }
 
-  // Excel page footer: "Yusr Audit Workbench by Ali Rao | file | Page x of y | printed date time", Rao bold blue
+  // Excel page footer: "Yusr Audit Tool by Muhammad Ali Rao | file | Page x of y | printed date time", Rao bold blue
   // sheet protection: only the brand row and the Prepared By row are locked
   const SHEET_PW = 'YusrAliRao';
   const PREP_TEXT = () => { const P = AuditEngine.PREP; return P.pre + P.box + P.post; };
@@ -2160,7 +2160,7 @@
         if (c.brand && c.v === AuditEngine.BRAND.box && idx > 0 && cells[idx - 1].brand) return;
         if (c.brand && c.v === AuditEngine.BRAND.text && cells[idx + 1] && cells[idx + 1].brand) {
           const sp = Math.max(1, nW - used); used += sp;
-          h += '<' + tag + ' colspan="' + sp + '" style="text-align:right;font-weight:700' + (c.fill ? ';background:' + hex(c.fill) : '') + '">' + esc(c.v) + '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(AuditEngine.BRAND.box) + '</span></' + tag + '>';
+          h += '<' + tag + ' colspan="' + sp + '" style="text-align:right;font-weight:700' + (c.fill ? ';background:' + hex(c.fill) : '') + '">' + esc(c.v) + '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:0">' + esc(AuditEngine.BRAND.box) + '</span></' + tag + '>';
           return;
         }
         if (c.prep) { used = nW; h += '<td colspan="' + nW + '" class="prep" style="text-align:center;font-style:italic;font-size:8pt;color:#333">' + prepHtml() + '</td>'; return; }
@@ -2197,11 +2197,11 @@
       html += '</tbody></table></section><table><tbody>';
     }
     const B = AuditEngine.BRAND;
-    html += '</tbody></table></div><div class="pfoot">' + esc(B.text) + ' <span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(B.box) + '</span> | ' + esc(fileName || '') + ' | printed ' + esc(new Date().toLocaleString()) + '</div>';
+    html += '</tbody></table></div><div class="pfoot">' + esc(B.text) + ' <span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:0">' + esc(B.box) + '</span> | ' + esc(fileName || '') + ' | printed ' + esc(new Date().toLocaleString()) + '</div>';
     return { html: html, landscape: false };
   }
 
-  const RAO_BOX = () => '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(AuditEngine.BRAND.box) + '</span>';
+  const RAO_BOX = () => '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:0">' + esc(AuditEngine.BRAND.box) + '</span>';
   // GD-wise summary table (Sr. No, GD No, Importer, Paid, Audited, Evaded) used by Print Summary, Print GD Wise Summary and the preview tab
   function gdSummaryHtml(model, subs, id, label) {
     try {
@@ -2660,7 +2660,7 @@
   function saveProject() {
     if (!wb || !fileBuf) return;
     const m = sessMeta(), snap = snapshot();
-    const proj = { format: PROJ_FORMAT, version: PROJ_VERSION, app: 'Yusr Audit Workbench', savedAt: new Date().toISOString(), meta: m, session: Object.assign({}, snap, { buf: b64.enc(snap.buf) }) };
+    const proj = { format: PROJ_FORMAT, version: PROJ_VERSION, app: 'Yusr Audit Tool', savedAt: new Date().toISOString(), meta: m, session: Object.assign({}, snap, { buf: b64.enc(snap.buf) }) };
     const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
