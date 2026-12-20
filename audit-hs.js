@@ -23,6 +23,8 @@
  *     is known, so a GD in that same year is marked "date to check in the PDF", never taken as before or after.
  *     A GD dated on the ruling's own date is marked to check too.
  *     WCO classification opinions are listed for the 6-digit subheadings in the file, as reading only.
+ *     Ali's Explanatory Notes (en-data.js, built by tools/build-en-data.js) are shown beside each group for the heading
+ *     of each PCT in it, the ruling's PCT and the PCT the officer records, as reading only; they never flag an item.
  *  3. The HS code changed at assessment: the declared and the assessed HS code of an item differ.
  *     This is shown as information only.
  * The PCT compared is the assessed HS code by default; the officer can compare the declared one instead.
@@ -88,6 +90,45 @@
     (raw.wco || []).forEach((w) => { if (!by6.has(w.code)) by6.set(w.code, []); by6.get(w.code).push(w); });
     return { built: raw.built || '', from: raw.from || '', pk: pk, wco: (raw.wco || []).length, by6: by6, unclear: pk.filter((r) => !r.pct) };
   }
+  /* ---------- Ali's Explanatory Notes (reading only) ----------
+   * en-data.js (built by tools/build-en-data.js from the HS-Code-Pakistan-Explanatory-Notes repository) holds the note
+   * of every heading of the chapters Ali has finished. A PCT is linked to the note of its heading (8419.8990 -> 84.19).
+   * The notes are for reading beside a group: no item is ever flagged from them. A heading whose chapter is not in the
+   * notes yet shows "No note yet"; nothing is guessed in its place. */
+  function prepareEn(raw) {
+    if (!raw || raw.format !== 'yusr-en-data' || !raw.headings || !raw.chapters) return null;
+    return { built: raw.built || '', from: raw.from || '', chapters: raw.chapters, sections: raw.sections || {}, headings: raw.headings,
+      chapterList: Object.keys(raw.chapters).sort(), count: Object.keys(raw.headings).length };
+  }
+  // the 4-digit heading of a PCT or code ("8419.8990" -> "84.19"); '' when it has fewer than four digits
+  function headingOf(code) {
+    const d = txt(code).replace(/[^0-9]/g, '');
+    return d.length >= 4 ? d.slice(0, 2) + '.' + d.slice(2, 4) : '';
+  }
+  const EN_ROLE = { file: 'in the file', ruling: 'the ruling\'s PCT', set: 'the PCT you recorded' };
+  /* The headings to read for a group: the PCTs of its items, the ruling's PCT and the correct PCT the officer recorded.
+   * Returns [{ heading, ch, status: note | deleted | nochapter | noheading, title, pcts: [codes], roles: [file|ruling|set] }]. */
+  function enFor(g, en) {
+    const m = new Map();
+    const add = (code, role) => {
+      const h = headingOf(code); if (!h) return;
+      const x = m.get(h) || { heading: h, ch: h.slice(0, 2), pcts: [], roles: [] };
+      if (code && x.pcts.indexOf(code) < 0) x.pcts.push(code);
+      if (x.roles.indexOf(role) < 0) x.roles.push(role);
+      m.set(h, x);
+    };
+    (g.pcts || []).forEach((x) => { if (x.pct) add(x.pct, 'file'); });
+    if (g.ruling) (g.ruling.codes || []).forEach((c) => add(txt(c), 'ruling'));
+    if (g.officer === 'same' && g.officerPct) add(g.officerPct, 'set');
+    return [...m.values()].sort((a, b) => a.heading.localeCompare(b.heading)).map((x) => {
+      const n = en && en.headings[x.heading];
+      x.status = !en || !en.chapters[x.ch] ? 'nochapter' : !n ? 'noheading' : n.deleted ? 'deleted' : 'note';
+      x.title = n ? n.title : '';
+      return x;
+    });
+  }
+  const EN_STATUS = { note: '', deleted: 'Deleted heading', nochapter: 'No note yet', noheading: 'No note yet' };
+
   const rulingName = (r) => 'Classification ruling "' + r.title + '"' + (r.year ? ' (' + r.year + ')' : '');
 
   /* ---------- items in the file ---------- */
@@ -308,5 +349,5 @@
   }
 
   return { FROM_DAY, TIME_LABEL, rulingTime, BASIS_LABEL, OFFICER, OFFICER_LABEL, RULING_LABEL, FINAL_LABEL, RULING_FINAL, JOINING, MIN_WORD, descKey, wordsOf, hasWords, wordsId, isPct, dmy, prepareCl, rulingName,
-    colsOf, basesOf, collect, run, preview, wcoFor, byGd, gdSummary, toCsv };
+    colsOf, basesOf, collect, run, preview, wcoFor, byGd, gdSummary, toCsv, prepareEn, headingOf, enFor, EN_ROLE, EN_STATUS };
 });
