@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var _t=localStorage.getItem("yusrTheme");document.documentElement.setAttribute("data-theme",_t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
-<title>Yusr Data Analysis for Audit by ALi Rao</title>
+<title>Yusr Audit Tool by MuhammadAliRao</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,10 +12,10 @@
   :root {
     color-scheme: dark;
     --page: #111527; --bar: #181f33; --card: #1c2439; --card2: #151b2e; --line: #2f3a54;
-    --ink: #f4f6ff; --muted: #a8b2cc; --link: #c9b8ff;
-    --brand: #7442ee; --brand2: #8d48e7; --accent: #9064ff; --lime: #d4f26a;
-    --rail-top: #37206b; --rail-bot: #1e163d; --rail-ink: #f3eefe; --rail-muted: #bfb2e6;
-    --hero-a: #5027c3; --hero-b: #6a2fd5; --hero-c: #8d48e7;
+    --ink: #f4f6ff; --muted: #a8b2cc; --link: #9cc8f5;
+    --brand: #1f5fae; --brand2: #2d77c8; --accent: #4c9be8; --lime: #d4f26a;
+    --rail-top: #163a63; --rail-bot: #0f2440; --rail-ink: #eef5fe; --rail-muted: #a9c3e0;
+    --hero-a: #1a4a80; --hero-b: #1f5fae; --hero-c: #2d77c8;
     --keep-bg: #133c2c; --keep-ink: #7fe0b0; --keep-line: #1f5a43;
     --rm-bg: #492826; --rm-ink: #f2a595; --rm-line: #6b3a35;
     --input: #141a2e;
@@ -24,13 +24,13 @@
   }
   :root[data-theme="light"] {
     color-scheme: light;
-    --page: #f3f1fb; --bar: #ffffff; --card: #ffffff; --card2: #f6f4fd; --line: #dcd6f0;
-    --ink: #1b1b33; --muted: #565b78; --link: #5b2fd0;
+    --page: #f1f4f9; --bar: #ffffff; --card: #ffffff; --card2: #f4f7fb; --line: #d5dfeb;
+    --ink: #16223a; --muted: #565b78; --link: #1f5fae;
     --keep-bg: #dcf5e8; --keep-ink: #14683f; --keep-line: #9bd6b5;
     --rm-bg: #fce3e0; --rm-ink: #9b2c23; --rm-line: #efb3ac;
     --input: #ffffff;
     --warn-bg: #fff1d6; --warn-ink: #7a4300; --err-bg: #fbe4e4; --err-ink: #8e1b1b; --ok-bg: #dcf5e8; --ok-ink: #14683f;
-    --shadow: 0 10px 30px rgba(60, 40, 120, 0.12);
+    --shadow: 0 10px 30px rgba(20, 50, 90, 0.12);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -46,11 +46,11 @@
   /* top bar */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; background: var(--bar); border-bottom: 1px solid var(--line); }
   .brandrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .logo { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #8d5cff, #6a2fd5); }
+  .logo { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #3b86d6, #1f5fae); }
   .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
   .by { color: var(--muted); font-size: 0.95rem; }
   .by strong { color: var(--ink); font-weight: 700; }
-  .rao { display: inline-block; margin-left: 3px; padding: 1px 9px 2px; border-radius: 6px; background: var(--brand); color: #fff; font-weight: 700; line-height: 1.3; }
+  .rao { display: inline-block; margin-left: 0; padding: 1px 9px 2px; border-radius: 6px; background: #1F4E79; color: #fff; font-weight: 700; line-height: 1.3; }
   .themebtn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 0.875rem; }
 
   /* banner */
@@ -63,7 +63,7 @@
   .hero-art { position: relative; flex: none; width: 170px; height: 140px; margin-right: 40px; }
   .hero-art .tile { position: absolute; border-radius: 28px; transform: rotate(12deg); }
   .hero-art .t2 { width: 100px; height: 100px; left: 58px; top: 34px; background: rgba(255, 255, 255, 0.16); }
-  .hero-art .t1 { width: 104px; height: 104px; left: 22px; top: 6px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #d9cbff, #8c78ee); box-shadow: 0 12px 28px rgba(30, 10, 90, 0.35); }
+  .hero-art .t1 { width: 104px; height: 104px; left: 22px; top: 6px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #cfe3f8, #6fa6dd); box-shadow: 0 12px 28px rgba(10, 30, 60, 0.35); }
   .hero-art .t1 svg { transform: rotate(-12deg); }
 
   /* layout */
@@ -117,7 +117,7 @@
   .navbtns { display: flex; gap: 10px; flex-wrap: wrap; }
   .stepcount { color: var(--muted); font-size: 0.85rem; }
   .foot { margin-top: 30px; font-size: 0.78rem; color: var(--muted); }
-  .foot .rao { font-size: 0.72rem; padding: 0 6px; margin: 0 2px; }
+  .foot .rao { font-size: 0.72rem; padding: 0 6px; margin: 0; }
 
   /* controls */
   button, select, textarea, input { font: inherit; color: inherit; }
@@ -125,7 +125,7 @@
   button:hover:not(:disabled) { filter: brightness(1.1); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
   button.quiet { background: transparent; color: var(--link); border: 1px solid var(--accent); }
-  button.quiet:hover:not(:disabled) { background: rgba(144, 100, 255, 0.14); filter: none; }
+  button.quiet:hover:not(:disabled) { background: rgba(76, 155, 232, 0.14); filter: none; }
   button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, .drop:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
   select, textarea, input[type="number"], input[type="text"], input[type="date"], input[type="search"] { background: var(--input); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
   textarea { width: 100%; min-height: 150px; line-height: 1.45; }
@@ -137,7 +137,7 @@
   #dropBox { margin-top: 6px; background: var(--card2); }
 
   .drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 34px 16px; text-align: center; cursor: pointer; border: 2px dashed var(--accent); border-radius: 14px; background: var(--card2); }
-  .drop:hover, .drop.over { background: rgba(144, 100, 255, 0.12); }
+  .drop:hover, .drop.over { background: rgba(76, 155, 232, 0.12); }
   .drop strong { font-size: 1.05rem; }
   .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   #status { margin-top: 12px; min-height: 1.4em; color: var(--muted); }
@@ -150,6 +150,14 @@
   .msg.warn { background: var(--warn-bg); color: var(--warn-ink); }
   .msg.ok-box { background: var(--ok-bg); color: var(--ok-ink); }
   .ok { color: var(--keep-ink); font-weight: 700; }
+  /* data checks */
+  .dqscroll { max-height: 420px; }
+  #dqList td { white-space: normal; }
+  #dqSumTbl td.wrap { white-space: normal; min-width: 260px; }
+  .lvl { display: inline-block; padding: 0 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+  .lvl.error { background: var(--err-bg); color: var(--err-ink); }
+  .lvl.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .lvl.info { background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
 
   /* column choosing */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px 12px; }
@@ -225,7 +233,7 @@
   #consList .consNames input.bad { border-color: #B3261E; outline: 1px solid #B3261E; }
   #consList .consErr { display: block; color: #B3261E; font-size: .78rem; }
   #consList .consErr:empty { display: none; }
-  table.pvs .raobox { display: inline-block; margin-left: 4px; padding: 0 4px; background: #1F4E79; color: #fff; font-weight: 700; border-radius: 2px; }
+  table.pvs .raobox { display: inline-block; margin-left: 0; padding: 0 4px; background: #1F4E79; color: #fff; font-weight: 700; border-radius: 2px; }
   #dlDialog { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
   #dlDialog[hidden] { display: none; }
   #dlDialog .dlcard { background: var(--card, #fff); color: var(--ink, #15212B); border-radius: 12px; padding: 18px 22px; max-width: 520px; width: calc(100% - 40px); box-shadow: 0 10px 40px rgba(0,0,0,.35); }
@@ -248,7 +256,7 @@
   .pv-note { margin-left: 8px; }
   .pv-body { flex: 1; overflow: auto; padding: 14px 16px 28px; color: #15212B; background: #fff; border-top: 1px solid var(--line); }
   .pv-body button { color: #fff; }
-  .pv-body button.quiet { color: #5b2fd0; }
+  .pv-body button.quiet { color: #1f5fae; }
   table.pvs { border-collapse: collapse; table-layout: fixed; width: auto; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
   table.pvs td { padding: 3px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 0; color: #15212B; }
   table.pvs td.bx { border: 1px solid #5F6F7C; }
@@ -303,7 +311,7 @@
   #printArea tfoot td { height: 18pt; border: 0; }
   #printArea .bx { border: 0.6pt solid #5F6F7C; }
   #printArea, #printArea * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  #printArea .rao { display: inline-block; background: #1F4E79; color: #fff !important; font-weight: 700; padding: 0 4px; margin-left: 3px; border-radius: 2px; }
+  #printArea .rao { display: inline-block; background: #1F4E79; color: #fff !important; font-weight: 700; padding: 0 4px; margin-left: 0; border-radius: 2px; }
   #printArea thead { display: table-header-group; }
   #printArea tr { break-inside: avoid; page-break-inside: avoid; }
   #printArea .wrapt { white-space: normal; }
@@ -323,8 +331,8 @@
   <header class="topbar">
     <div class="brandrow">
       <span class="logo" aria-hidden="true">Y</span>
-      <span class="brand">Yusr Data Analysis for Audit</span>
-      <span class="by">by <strong>ALi</strong><span class="rao">Rao</span></span>
+      <span class="brand">Yusr Audit Tool</span>
+      <span class="by">by <strong>MuhammadAli</strong><span class="rao">Rao</span></span>
     </div>
     <div class="savebar">
       <span id="saveState" class="muted small" role="status" aria-live="polite"></span>
@@ -420,6 +428,17 @@
         </div>
 
         <div id="result" hidden>
+          <div class="card" id="dqCard">
+            <div class="card-head"><h2>Data checks</h2><span class="pill" id="dqPill"></span></div>
+            <p class="muted small">Every row of the sheet is checked before the audit. Nothing is changed in your file; the rows to look at are listed by their Excel row number.</p>
+            <div id="dqSummary"></div>
+            <details id="dqDetails">
+              <summary id="dqListTitle">Rows to look at</summary>
+              <p class="muted small" id="dqListNote"></p>
+              <div class="scroll dqscroll"><table id="dqList"></table></div>
+            </details>
+            <div class="row"><button type="button" id="dqCsv" class="quiet">Download the list (CSV, opens in Excel)</button></div>
+          </div>
           <div class="card">
             <div class="card-head"><h2>Retained data</h2><span class="pill">Preview</span></div>
             <p class="muted small">First rows of the Audit Working sheet. The yellow column is a live Excel formula.</p>
@@ -749,7 +768,7 @@
         </div>
       </section>
 
-      <footer class="foot">Yusr Data Analysis for Audit by ALi<span class="rao">Rao</span> &middot; Appraising Officer (muhammadalicustoms@gmail.com)</footer>
+      <footer class="foot">Yusr Audit Tool by MuhammadAli<span class="rao">Rao</span><br>Appraising Officer (muhammadalicustoms@gmail.com)</footer>
     </main>
   </div>
 </div>
@@ -995,9 +1014,13 @@
     else checks += '<div class="msg warn">Statutory does not equal Paid + Exempted (more than Rs 1 apart) for: ' +
       bad.map((x) => esc(x.levy) + ' (' + x.mismatches + ' of ' + x.rows + ' items)').join(', ') + '.</div>';
     const f = r.filled.paid + r.filled.statutory + r.filled.exempted;
-    checks += '<p>' + fmt(f) + ' blank tax cells were filled with zero.</p>';
+    checks += '<p>' + fmt(f) + ' blank tax cells are read as zero in the audit.</p>';
+    if (f) checks += '<details><summary class="small">Where the blank tax cells are</summary><div class="scroll"><table><tr><th>Column</th><th class="num">Blank cells</th><th>First Excel rows</th></tr>' +
+      r.checks.blankTax.map((b) => '<tr><td>' + esc(b.header) + ' (' + b.col + ')</td><td class="num">' + fmt(b.count) + '</td><td>' + b.rows.join(', ') + (b.count > b.rows.length ? ', ...' : '') + '</td></tr>').join('') +
+      '</table></div></details>';
     if (r.notFound.length) checks += '<p class="muted small">Not in this file (nothing to remove): ' + esc(r.notFound.join(', ')) + '.</p>';
     $('#checks').innerHTML = checks;
+    renderDataChecks(r.checks);
 
     // totals
     const core = ['CD', 'ACD', 'RD', 'FED', 'ADD', 'ST', 'AST', 'IT', 'GST'];
@@ -1038,23 +1061,45 @@
     if (curStep === 1) goStep(2);
   }
 
-  /* ---------- audit scope ---------- */
-  function isoDay(v) {
-    if (v == null || v === '') return '';
-    if (v instanceof Date) return isNaN(v) ? '' : v.toISOString().slice(0, 10);
-    if (typeof v === 'number') return v > 20000 && v < 80000 ? new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10) : '';
-    const t = String(v).trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
-    const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-    let m = t.match(/^(\d{1,2})[-\/. ](\d{1,2}|[A-Za-z]{3})[A-Za-z]*[-\/. ,]+(\d{4})/);
-    if (m) {
-      const mo = /\d/.test(m[2]) ? Number(m[2]) : MON[m[2].toLowerCase()], d = Number(m[1]);
-      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return m[3] + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      return '';
+  /* ---------- data checks ---------- */
+  const LVL_TEXT = { error: 'Must fix', warn: 'Check', info: 'For information' };
+  function renderDataChecks(dq) {
+    const problems = dq.summary.filter((x) => x.level !== 'info');
+    const errors = dq.summary.filter((x) => x.level === 'error').reduce((a, x) => a + x.count, 0);
+    $('#dqPill').textContent = !problems.length ? 'All rows passed' : fmt(dq.rowsWithIssues) + ' row' + (dq.rowsWithIssues === 1 ? '' : 's') + ' to look at';
+    let h = '';
+    if (!dq.summary.length) h = '<p><span class="ok">No problems found.</span> GD numbers, item numbers, dates, HS codes and amounts all passed.</p>';
+    else {
+      if (errors) h += '<div class="msg err" role="alert">' + fmt(errors) + ' cell(s) must be corrected in the file before the audit can be worked out.</div>';
+      else if (problems.length) h += '<div class="msg warn">The audit can go ahead, but look at these rows first: the figures for them may be wrong.</div>';
+      h += '<div class="scroll"><table id="dqSumTbl"><tr><th>Check</th><th>Level</th><th class="num">Found</th><th>What it means</th></tr>' +
+        dq.summary.map((x) => '<tr><td>' + esc(x.label) + '</td><td><span class="lvl ' + x.level + '">' + LVL_TEXT[x.level] + '</span></td><td class="num">' + fmt(x.count) + '</td><td class="wrap">' + esc(x.means) + '</td></tr>').join('') +
+        '</table></div>';
     }
-    const d = new Date(t);
-    return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+    $('#dqSummary').innerHTML = h;
+    const shown = dq.issues.slice(0, 500);
+    $('#dqDetails').hidden = !dq.issues.length;
+    $('#dqCsv').hidden = !dq.issues.length;
+    $('#dqListTitle').textContent = 'Rows to look at (' + fmt(dq.issues.length) + (dq.truncated ? '+' : '') + ')';
+    $('#dqListNote').textContent = dq.issues.length > shown.length ? 'The first ' + shown.length + ' are shown here. Download the list to see them all.' : '';
+    $('#dqList').innerHTML = '<tr><th class="num">Excel row</th><th>GD number</th><th>Check</th><th>Column</th><th>Value</th><th>Detail</th></tr>' +
+      shown.map((i) => { const c = AuditCore.CHECKS[i.check]; return '<tr><td class="num">' + i.row + '</td><td>' + esc(i.gd) + '</td><td><span class="lvl ' + c.level + '">' + esc(c.label) + '</span></td><td>' + esc(i.column) + '</td><td>' + esc(i.value) + '</td><td>' + esc(i.note) + '</td></tr>'; }).join('');
   }
+  function downloadChecks() {
+    if (!result || !result.checks) return;
+    // the BOM lets Excel read the file as UTF-8
+    const blob = new Blob(['\ufeff' + AuditCore.checksToCsv(result.checks)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = String(fileName || 'audit').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '_data_checks.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  $('#dqCsv').addEventListener('click', downloadChecks);
+
+  /* ---------- audit scope ---------- */
+  // GD dates are read by AuditCore, so the data checks and the scope filter agree
+  function isoDay(v) { return AuditCore.isoDay(v); }
   const HEAD_SHORT = { ITAX: 'IT', ADDSALETAX: 'AST', CUSDUTY: 'CD', ADDCUSDUTY: 'ACD', SALESTAX: 'ST', REGDUTY: 'RD', FED: 'FED', FEDEXCISE: 'FED', ADD: 'ADD', ANTIDUMPING: 'ADD' };
   const nSro = (t) => String(t == null ? '' : t).toLowerCase().replace(/schedule/g, '').replace(/[^a-z0-9]/g, '');
   const nSrl = (t) => String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1794,7 +1839,7 @@
   }
   function sumCol(ws, j, a, z) { let t = 0; for (let r = a; r <= z; r++) { const v = ws.getRow(r).getCell(j).value; const x = v && typeof v === 'object' ? v.result : v; if (typeof x === 'number') t += x; } return t; }
 
-  // Excel page footer: "Yusr Audit Workbench by Ali Rao | file | Page x of y | printed date time", Rao bold blue
+  // Excel page footer: "Yusr Audit Tool by MuhammadAliRao | file | Page x of y | printed date time", Rao bold blue
   // sheet protection: only the brand row and the Prepared By row are locked
   const SHEET_PW = 'YusrAliRao';
   const PREP_TEXT = () => { const P = AuditEngine.PREP; return P.pre + P.box + P.post; };
@@ -1821,7 +1866,7 @@
   }
   function brandFooter() {
     const B = AuditEngine.BRAND, f = String(fileName || '').replace(/&/g, '&&').slice(0, 80);
-    return '&C&"-,Regular"&9' + B.text + ' &"-,Bold"&K' + B.bg.slice(2) + B.box + '&"-,Regular"&K000000 | ' + f + ' | Page &P of &N | printed &D &T';
+    return '&C&"-,Regular"&9' + B.text + '&"-,Bold"&K' + B.bg.slice(2) + B.box + '&"-,Regular"&K000000 | ' + f + ' | Page &P of &N | printed &D &T';
   }
   // writes one Audit Working sheet (and its Summary sheet) for a worked-out model
   const SUM_W = [34, 12, 20, 20, 20];
@@ -2115,7 +2160,7 @@
         if (c.brand && c.v === AuditEngine.BRAND.box && idx > 0 && cells[idx - 1].brand) return;
         if (c.brand && c.v === AuditEngine.BRAND.text && cells[idx + 1] && cells[idx + 1].brand) {
           const sp = Math.max(1, nW - used); used += sp;
-          h += '<' + tag + ' colspan="' + sp + '" style="text-align:right;font-weight:700' + (c.fill ? ';background:' + hex(c.fill) : '') + '">' + esc(c.v) + '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(AuditEngine.BRAND.box) + '</span></' + tag + '>';
+          h += '<' + tag + ' colspan="' + sp + '" style="text-align:right;font-weight:700' + (c.fill ? ';background:' + hex(c.fill) : '') + '">' + esc(c.v) + '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:0">' + esc(AuditEngine.BRAND.box) + '</span></' + tag + '>';
           return;
         }
         if (c.prep) { used = nW; h += '<td colspan="' + nW + '" class="prep" style="text-align:center;font-style:italic;font-size:8pt;color:#333">' + prepHtml() + '</td>'; return; }
@@ -2152,11 +2197,11 @@
       html += '</tbody></table></section><table><tbody>';
     }
     const B = AuditEngine.BRAND;
-    html += '</tbody></table></div><div class="pfoot">' + esc(B.text) + ' <span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(B.box) + '</span> | ' + esc(fileName || '') + ' | printed ' + esc(new Date().toLocaleString()) + '</div>';
+    html += '</tbody></table></div><div class="pfoot">' + esc(B.text) + '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:0">' + esc(B.box) + '</span> | ' + esc(fileName || '') + ' | printed ' + esc(new Date().toLocaleString()) + '</div>';
     return { html: html, landscape: false };
   }
 
-  const RAO_BOX = () => '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(AuditEngine.BRAND.box) + '</span>';
+  const RAO_BOX = () => '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:0">' + esc(AuditEngine.BRAND.box) + '</span>';
   // GD-wise summary table (Sr. No, GD No, Importer, Paid, Audited, Evaded) used by Print Summary, Print GD Wise Summary and the preview tab
   function gdSummaryHtml(model, subs, id, label) {
     try {
@@ -2175,8 +2220,8 @@
     if (!P || !P.model.summary) return;
     const B = AuditEngine.BRAND;
     $('#printArea').innerHTML = '<div class="pbody gdonly">' + gdSummaryHtml(P.model, consIncluded(), 'pGdOnly').replace('gdland gdsec', 'gdsec') + '</div>';
-    const foot = B.text + ' ' + B.box + ' | ' + (fileName || '') + ' | printed ' + new Date().toLocaleString();
-    $('#pageStyle').textContent = '@page { size: landscape; margin: 12mm 10mm 18mm 10mm; @top-right { content: ' + JSON.stringify(B.text + ' ' + B.box) + '; font: bold 8pt Arial, Helvetica, sans-serif; color: #1F4E79; } @bottom-center { content: ' + JSON.stringify(foot + '\n' + PREP_TEXT()).replace('\\n', '\\A ') + '; white-space: pre; font: 7.5pt/1.4 Arial, Helvetica, sans-serif; color: #222; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Arial, Helvetica, sans-serif; color: #222; } } } #printArea .gdonly { padding-bottom: 0; } ' + GDW_CSS;
+    const foot = B.text + B.box + ' | ' + (fileName || '') + ' | printed ' + new Date().toLocaleString();
+    $('#pageStyle').textContent = '@page { size: landscape; margin: 12mm 10mm 18mm 10mm; @top-right { content: ' + JSON.stringify(B.text + B.box) + '; font: bold 8pt Arial, Helvetica, sans-serif; color: #1F4E79; } @bottom-center { content: ' + JSON.stringify(foot + '\n' + PREP_TEXT()).replace('\\n', '\\A ') + '; white-space: pre; font: 7.5pt/1.4 Arial, Helvetica, sans-serif; color: #222; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Arial, Helvetica, sans-serif; color: #222; } } } #printArea .gdonly { padding-bottom: 0; } ' + GDW_CSS;
     document.body.classList.add('printing');
     window.print();
   }
@@ -2615,7 +2660,7 @@
   function saveProject() {
     if (!wb || !fileBuf) return;
     const m = sessMeta(), snap = snapshot();
-    const proj = { format: PROJ_FORMAT, version: PROJ_VERSION, app: 'Yusr Audit Workbench', savedAt: new Date().toISOString(), meta: m, session: Object.assign({}, snap, { buf: b64.enc(snap.buf) }) };
+    const proj = { format: PROJ_FORMAT, version: PROJ_VERSION, app: 'Yusr Audit Tool', savedAt: new Date().toISOString(), meta: m, session: Object.assign({}, snap, { buf: b64.enc(snap.buf) }) };
     const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

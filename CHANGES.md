@@ -1,4 +1,35 @@
-# Changes (local branch fix/audit-calculations, not pushed)
+# Changes
+
+## Yusr Audit Tool branding, blue colours
+- The page is now **Yusr Audit Tool**: header "Yusr Audit Tool by MuhammadAli" with **Rao** in a blue box directly beside it (no gap), and the footer "Yusr Audit Tool by MuhammadAli[Rao]" with "Appraising Officer (muhammadalicustoms@gmail.com)" on the next line. The browser tab reads "Yusr Audit Tool by MuhammadAliRao".
+- The same name is on every sheet and print that carried the old one: the brand row with the Rao box on Summary and GD Wise sheets, the Excel page footers, the print headers, and the "Prepared By" line ("Prepared By: Yusr Audit Tool by MuhammadAliRao | Appraising Officer | muhammadalicustoms@gmail.com"). Sheet protection still finds the Prepared By row. The Rao box (or bold blue Rao in plain-text footers) follows "MuhammadAli" with no gap in the page, preview, print and Excel footers.
+- The purple colours (buttons, step rail, banner, links, light-mode page tint) are replaced with blues, using the same dark blue (#1F4E79) as the Rao box in the workbook. Layout is unchanged.
+- Word documents (Notice, Observation) record "Yusr Audit Tool" as their author; `.yusr` project files record "Yusr Audit Tool" as the app. Old `.yusr` files still open. Browser storage keys are unchanged, so saved audits and settings carry over.
+
+## Data checks on upload (Yusr Audit Tool, first MVP step)
+- New **Data checks** card at the top of step 2. Every row of the sheet is checked when it is loaded, and the problems are listed by Excel row number, GD number, column and value. Nothing in the file is changed.
+- Checks (level in brackets):
+  - Not a number (must fix): a tax amount or the assessed import value that cannot be read as a number. The audit stays blocked, as before for the tax blocks; the import value column is now included.
+  - Repeated GD item (check): the same GD number and item number on more than one row, named against the first row, so an item is not counted twice without notice.
+  - No GD number (check): the rows that are left out, now listed by row number (before, only their count was shown).
+  - GD details differ (check): rows of one GD with a different GD date, NTN or importer name (case and extra spaces are ignored).
+  - Unusual GD number (check): a GD number written unlike the others, when at least 80% of the file shares one pattern.
+  - No item number (check): item number blank, so repeats cannot be checked for that row.
+  - GD date not readable (check): blank or unreadable GD date, when the GD number carries no date either (such rows fall out of a fiscal-year or date selection).
+  - GD date out of range (check): before 2000 or later than today.
+  - HS code not valid (check): Assessed, Declared or HS_Code that cannot be read as 0000.0000 (zeros lost by Excel are fine). A column blank in every row is not checked.
+  - No import value (check): assessed import value blank or 0. Negative amount (check): a tax amount or import value below 0.
+  - Value not a number (check): quantity, unit price or exchange rate that cannot be read, so the audit takes it as 0.
+  - No paid amounts (check): every Paid cell of the row blank.
+  - Statutory not Paid + Exempted (check): the existing reconciliation, now listed row by row and levy by levy.
+  - Number stored as text (for information): see the fix below.
+- **Blank tax cells** are still read as 0 (the audit needs a number), but the Checks section now says, column by column, how many are blank and in which rows, instead of one overall count.
+- **Download the list (CSV, opens in Excel)** gives every problem, one line each. The card shows the first 500.
+- **Fix: numbers typed as text in the value columns.** Assessed/Declared import value, Quantity, Unit_Price, Exchange_Rate and Assessed value (F.C) typed as text (for example `1,250,000` or `Rs 1,250,000`) were taken as 0 by the audit, while the import value total on step 2 read them correctly. They are now read as numbers by the same rule as the tax amounts. In a test file one such row had turned a no-change valuation into a negative evasion of Rs 48,728; it now comes out as 0. Text that still cannot be read in the import value column blocks the audit; in the other value columns it is flagged.
+- `isoDay` (GD date reading) moved from `index.html` into `audit-core.js` unchanged, so the checks and the fiscal-year filter read dates the same way. `audit-core.js` also has `normalizeHS`, the same rule as `AuditEngine.normalizeHS` (a test keeps them in step).
+- Tests: `tests/data-checks.test.js`, run with `node --test` in the repository folder (Node 18 or later).
+- Not done yet: leaving flagged rows out of the audit (quarantine). Rows are only reported for now, because leaving rows out changes the figures and the saved selections.
+
 
 
 

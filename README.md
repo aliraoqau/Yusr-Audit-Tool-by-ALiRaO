@@ -1,8 +1,8 @@
-# Yusr Audit Workbench
+# Yusr Audit Tool
 
-A browser-based tool for Pakistan Customs post-clearance audits. Everything runs in your browser. Your data is never uploaded anywhere.
+A browser-based tool for Pakistan Customs post-clearance audits, built from a copy of the Yusr Audit Workbench as the first part of Yusr AI tools for Customs. Everything runs in your browser. Your data is never uploaded anywhere.
 
-**Live:** https://aliraoqau.github.io/Yusr-Audit-Workbench/
+To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-engine.js` and `audit-docs.js` beside it, and an internet connection the first time to load the Excel library).
 
 ## Audits supported
 - **Valuation**: duty and tax difference on a revised assessed value
@@ -16,9 +16,21 @@ A browser-based tool for Pakistan Customs post-clearance audits. Everything runs
 - ADD is left out of the ST, IT and GST bases
 
 ## How to use
-1. Open the live page or `index.html`, with `audit-core.js` and `audit-engine.js` in the same folder.
+1. Open `index.html`, with `audit-core.js`, `audit-engine.js` and `audit-docs.js` in the same folder.
 2. Upload your GD data in Excel and choose the audit type.
 3. Preview the results (tabs: Summary of Audit, GD Wise Summary, Audit Working), use **Print Summary** (it prints through the importer-wise table) or **Print GD Wise Summary** (the GD-wise summary alone, A4 landscape), and download `_audit.xlsx`.
+
+## Data checks
+When a sheet is loaded, every row is checked before the audit, and step 2 opens with a **Data checks** card: repeated GD items, rows with no GD number, GD numbers written unlike the others, rows of one GD with a different date, NTN or importer, unreadable or out-of-range GD dates, invalid HS codes, blank or zero import values, negative amounts, rows with no paid amounts, Statutory that is not Paid + Exempted, and cells that are not numbers. Each problem is listed by Excel row number with its GD number, column and value, and **Download the list** saves them all as a CSV file for Excel. Your file is never changed.
+
+- **Must fix**: a tax amount or the import value that is not a number. The audit stays blocked until the file is corrected.
+- **Check**: the audit can go ahead, but the figures for those rows may be wrong.
+- **For information**: numbers typed as text in value columns, which are read as numbers.
+
+Blank tax cells are read as 0; the Checks section shows how many are blank in each column and where.
+
+## Tests
+With Node.js 18 or later installed, open a terminal in the repository folder and run `node --test`.
 
 ## What the workbook contains
 - Your original data
