@@ -5,6 +5,9 @@
  * time the audit is worked out with different figures or settings, is written to a log that is
  * only ever added to. The log is saved with the audit (autosave and the .yusr project file);
  * nothing leaves the browser. Decisions do not change the audit figures.
+ *
+ * The officer's result on the conditions of each exemption claim (one per GD and claim, see
+ * audit-exemptions.js) is kept here too, with its own lines in the same log.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -16,11 +19,14 @@
   const LABEL = { open: 'Open', accepted: 'Accepted', rejected: 'Rejected', deferred: 'Deferred' };
   // the amount is compared to the rupee, as the GD-wise tables are
   const CHANGED_BY = 1;
+  // the officer's result on the conditions of an exemption claim
+  const EX_RESULTS = ['open', 'met', 'notmet', 'proof'];
+  const EX_LABEL = { open: 'Not recorded', met: 'Conditions met', notmet: 'Conditions not met', proof: 'Not enough proof' };
 
   const txt = (v) => (v == null ? '' : String(v).trim());
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-  function emptyState() { return { findings: {}, log: [] }; }
+  function emptyState() { return { findings: {}, exemptions: {}, log: [] }; }
 
   // the same GD written with other spacing or case is the same finding
   function gdKey(gd) { return txt(gd).replace(/\s+/g, ' ').toUpperCase(); }
@@ -35,9 +41,15 @@
       if (!d || STATUSES.indexOf(d.status) < 0) return;
       out.findings[k] = { gd: txt(d.gd), importer: txt(d.importer), status: d.status, reason: txt(d.reason), by: txt(d.by), at: txt(d.at), ev: num(d.ev) };
     });
+    const x = s.exemptions && typeof s.exemptions === 'object' ? s.exemptions : {};
+    Object.keys(x).forEach((k) => {
+      const d = x[k];
+      if (!d || EX_RESULTS.indexOf(d.result) < 0) return;
+      out.exemptions[k] = { gd: txt(d.gd), importer: txt(d.importer), claim: txt(d.claim), result: d.result, note: txt(d.note), by: txt(d.by), at: txt(d.at) };
+    });
     if (Array.isArray(s.log)) {
       s.log.forEach((e) => {
-        if (!e || (e.type !== 'decision' && e.type !== 'audit')) return;
+        if (!e || (e.type !== 'decision' && e.type !== 'audit' && e.type !== 'exemption')) return;
         out.log.push(Object.assign({}, e));
       });
     }
@@ -106,6 +118,24 @@
     return { rows: rows, counts: counts, elsewhere: elsewhere };
   }
 
+  /* Record the officer's result on the conditions of one exemption claim.
+   * g = { key, gd, importer, claim } (claim: the claim in plain words); d = { to, note, by, at }. Returns { ok, error, entry }. */
+  function recordExemption(state, g, d) {
+    if (!state.exemptions) state.exemptions = {};
+    const key = txt(g && g.key), to = d && d.to, note = txt(d && d.note), by = txt(d && d.by);
+    if (!key) return { ok: false, error: 'This claim has no key.' };
+    if (EX_RESULTS.indexOf(to) < 0) return { ok: false, error: 'Choose a result for the conditions.' };
+    if (!by) return { ok: false, error: 'Type your name first. It is written in the log with each result.' };
+    if (!note) return { ok: false, error: 'Write what you checked (for example the document seen). It is written in the log.' };
+    const old = state.exemptions[key], from = old ? old.result : 'open';
+    if (from === to && (old ? old.note : '') === note) return { ok: false, error: 'Nothing has changed for this claim.' };
+    const at = txt(d.at) || new Date().toISOString();
+    const entry = { type: 'exemption', at: at, by: by, gd: txt(g.gd), importer: txt(g.importer), claim: txt(g.claim), key: key, from: from, to: to, oldReason: old ? old.note : '', reason: note };
+    state.exemptions[key] = { gd: txt(g.gd), importer: txt(g.importer), claim: txt(g.claim), result: to, note: note, by: by, at: at };
+    state.log.push(entry);
+    return { ok: true, entry: entry };
+  }
+
   // small string hash, so a revision entry does not have to hold the whole setup
   function hash(s) {
     let h = 0x811c9dc5;
@@ -134,6 +164,10 @@
       return 'Audit worked out: ' + (e.aspects || 'no aspect') + (e.scope ? ', ' + e.scope : '') + ', ' + money(e.items) + ' item(s), difference Rs ' + money(e.evaded) +
         (e.prevEvaded == null ? '' : ' (before: Rs ' + money(e.prevEvaded) + ')');
     }
+    if (e.type === 'exemption') {
+      return 'GD ' + e.gd + (e.importer ? ' (' + e.importer + ')' : '') + ', exemption ' + e.claim + ': ' + EX_LABEL[e.from] + ' to ' + EX_LABEL[e.to] +
+        (e.oldReason && e.oldReason !== e.reason ? ' (earlier note: ' + e.oldReason + ')' : '');
+    }
     return 'GD ' + e.gd + (e.importer ? ' (' + e.importer + ')' : '') + ': ' + LABEL[e.from] + ' to ' + LABEL[e.to] + ', difference Rs ' + money(e.ev) +
       (e.oldReason && e.oldReason !== e.reason ? ' (earlier reason: ' + e.oldReason + ')' : '');
   }
@@ -145,7 +179,9 @@
     const lines = [['Date and time', 'By', 'Type', 'GD number', 'Importer', 'From', 'To', 'Reason', 'Earlier reason', 'Difference (Rs)', 'Before (Rs)', 'Audit aspects', 'Items', 'Details'].join(',')];
     state.log.forEach((e) => {
       const at = time(e.at);
-      if (e.type === 'audit') {
+      if (e.type === 'exemption') {
+        lines.push([at, e.by, 'Exemption conditions', e.gd, e.importer, EX_LABEL[e.from], EX_LABEL[e.to], e.reason, e.oldReason, '', '', '', '', e.claim].map(q).join(','));
+      } else if (e.type === 'audit') {
         lines.push([at, e.by, 'Audit worked out', '', '', '', '', '', '', Math.round(num(e.evaded)), e.prevEvaded == null ? '' : Math.round(num(e.prevEvaded)), e.aspects, e.items, e.scope].map(q).join(','));
       } else {
         lines.push([at, e.by, 'Decision', e.gd, e.importer, LABEL[e.from], LABEL[e.to], e.reason, e.oldReason, Math.round(num(e.ev)), '', e.aspects, '', ''].map(q).join(','));
@@ -154,5 +190,5 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  return { STATUSES, LABEL, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
+  return { STATUSES, LABEL, EX_RESULTS, EX_LABEL, recordExemption, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
 });

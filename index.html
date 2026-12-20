@@ -165,6 +165,14 @@
   .dec.rejected { background: var(--err-bg); color: var(--err-ink); }
   .dec.deferred { background: var(--warn-bg); color: var(--warn-ink); }
   .decscroll { max-height: 460px; }
+  .exscroll { max-height: 520px; }
+  #exList td { vertical-align: top; }
+  #exList .exnote { display: block; margin-top: 3px; }
+  #exList .exnote.fail { color: var(--err-ink); }
+  #exList details summary { cursor: pointer; }
+  #exList .extext { max-width: 420px; white-space: normal; }
+  #exList input.exNote { width: 190px; }
+  #exMap select { max-width: 280px; }
   #decList td, #decLog td { white-space: normal; vertical-align: top; }
   #decList input.decReason { width: 100%; min-width: 220px; }
   #decList .decWho { display: block; margin-top: 3px; }
@@ -450,6 +458,25 @@
               <div class="scroll dqscroll"><table id="dqList"></table></div>
             </details>
             <div class="row"><button type="button" id="dqCsv" class="quiet">Download the list (CSV, opens in Excel)</button></div>
+          </div>
+          <div class="card" id="exCard" hidden>
+            <div class="card-head"><h2>Exemption checks</h2><span class="pill" id="exPill"></span></div>
+            <p class="muted small">Each exemption claimed in your file (the SRO, serial and duty head columns) is matched to the Fifth Schedule (Customs Act) and the Sixth and Eighth Schedules (Sales Tax Act) as held in Yusr Duty/Tax Calculator V4, for the financial year of each GD date. The tool checks that the serial is in the schedule, that the item's HS code is listed under it, and, for CD, ACD and RD, that the levy was not paid below the serial's rate. The conditions are yours to check: record the result for each claim. Nothing is changed in your file.</p>
+            <p class="small muted" id="exSource"></p>
+            <h3>1. What each SRO value in your file means</h3>
+            <p class="muted small">Your file writes the SRO or schedule in its own words. Say once which schedule each value is. Claims stay "To check" until you do. Your choice is remembered in this browser and saved with the audit.</p>
+            <div class="scroll"><table class="small" id="exMap"></table></div>
+            <h3>2. Claims</h3>
+            <div id="exSummary"></div>
+            <div class="decbar">
+              <label>Your name (written in the log) <input type="text" id="exOfficer" size="26" maxlength="60" autocomplete="name"></label>
+              <label>Show <select id="exFilter"><option value="all">All claims</option><option value="fail">Does not match</option><option value="check">To check</option><option value="pass">Passed</option><option value="open">Conditions not recorded</option></select></label>
+              <label>Find GD, importer, SRO or serial <input type="search" id="exSearch" size="24"></label>
+            </div>
+            <div id="exMsg" role="status" aria-live="polite"></div>
+            <p class="small muted" id="exNote"></p>
+            <div class="scroll exscroll"><table class="small" id="exList"></table></div>
+            <div class="row"><button type="button" id="exCsv" class="quiet">Download the checks (CSV, opens in Excel)</button></div>
           </div>
           <div class="card">
             <div class="card-head"><h2>Retained data</h2><span class="pill">Preview</span></div>
@@ -860,6 +887,8 @@
 <script src="audit-engine.js"></script>
 <script src="audit-docs.js"></script>
 <script src="audit-decisions.js"></script>
+<script src="schedule-data.js"></script>
+<script src="audit-exemptions.js"></script>
 <script>
 (function () {
   'use strict';
@@ -940,7 +969,7 @@
       dropList = loadDropList();
       gridCache = null;
       maxStep = 1; reviewP = null; $('#railFile').textContent = file.name;
-      decState = AuditDecisions.emptyState(); decFind = []; $('#decMsg').innerHTML = '';
+      decState = AuditDecisions.emptyState(); decFind = []; $('#decMsg').innerHTML = ''; $('#exMsg').innerHTML = '';
       document.querySelectorAll('input[name="negMode"]').forEach((x) => { x.checked = false; });
       $('#loadMsg').innerHTML = ''; $('#auditMsg').innerHTML = ''; $('#reviewMsg').innerHTML = '';
       scopeState.init = false; $('#scopeAll').checked = true;
@@ -1058,6 +1087,7 @@
     if (r.notFound.length) checks += '<p class="muted small">Not in this file (nothing to remove): ' + esc(r.notFound.join(', ')) + '.</p>';
     $('#checks').innerHTML = checks;
     renderDataChecks(r.checks);
+    exRefresh();
 
     // totals
     const core = ['CD', 'ACD', 'RD', 'FED', 'ADD', 'ST', 'AST', 'IT', 'GST'];
@@ -2591,13 +2621,14 @@
     if (v.elsewhere) notes.push(fmt(v.elsewhere) + ' decision(s) are on GDs that are not in the audit shown (another subset or other settings). They are kept in the log.');
     $('#decNote').textContent = notes.join(' ');
     const opt = (st, cur) => '<option value="' + st + '"' + (st === cur ? ' selected' : '') + '>' + DEC.LABEL[st] + '</option>';
-    $('#decList').innerHTML = !decFind.length ? '' : '<tr><th>GD No.</th><th>Importer</th><th class="num">Difference (Rs)</th><th>Decision</th><th>Reason</th><th></th></tr>' +
+    const exG = exView ? AuditExemptions.byGd(exView) : null;
+    $('#decList').innerHTML = !decFind.length ? '' : '<tr><th>GD No.</th><th>Importer</th><th class="num">Difference (Rs)</th><th>Decision</th><th>Reason</th><th></th>' + (exG ? '<th>Exemption checks</th>' : '') + '</tr>' +
       list.map((r) => '<tr data-key="' + esc(r.key) + '"><td>' + esc(r.gd) + '</td><td>' + esc(r.importer) + '</td><td class="num">' + fmt(r.ev) +
         (r.changed ? '<br><span class="lvl warn" title="The difference was Rs ' + fmt(r.decidedEv) + ' when this was decided">was ' + fmt(r.decidedEv) + '</span>' : '') + '</td>' +
         '<td><span class="dec ' + r.status + '">' + DEC.LABEL[r.status] + '</span>' + (r.by ? '<span class="small muted decWho">' + esc(r.by) + ', ' + esc(decWhen(r.at)) + '</span>' : '') + '</td>' +
         '<td><select class="decTo" aria-label="Decision for GD ' + esc(r.gd) + '">' + DEC.STATUSES.map((st) => opt(st, r.status)).join('') + '</select> ' +
         '<input type="text" class="decReason" maxlength="300" aria-label="Reason for GD ' + esc(r.gd) + '" value="' + esc(r.reason) + '"></td>' +
-        '<td><button type="button" class="quiet decSave">Record</button></td></tr>').join('');
+        '<td><button type="button" class="quiet decSave">Record</button></td>' + (exG ? '<td>' + esc(AuditExemptions.gdSummary(exG.get(r.key)) || 'none claimed') + '</td>' : '') + '</tr>').join('');
     $('#decBulk').hidden = !shown.some((r) => r.status === 'open');
     const log = decState.log.slice().reverse();
     $('#decLogTitle').textContent = 'Change log (' + fmt(log.length) + ' entr' + (log.length === 1 ? 'y' : 'ies') + ')';
@@ -2640,6 +2671,111 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
+
+  /* ---------- exemption checks (audit-exemptions.js, schedule data from Calculator V4) ---------- */
+  const EXM = window.AuditExemptions, SRO_MAP_KEY = 'yusrSroMap';
+  const EX_DATA = EXM ? EXM.prepare(window.YUSR_SCHEDULE_DATA) : null;
+  function exLoadMap() { try { return EXM.normalizeMap(JSON.parse(localStorage.getItem(SRO_MAP_KEY) || '{}')); } catch (e) { return {}; } }
+  let exMap = EXM ? exLoadMap() : {}, exCol = null, exView = null;
+  const exSay = (text, kind) => { $('#exMsg').innerHTML = text ? '<div class="msg ' + (kind || 'warn') + '">' + esc(text) + '</div>' : ''; };
+  const EX_CLS = { fail: 'error', check: 'warn', ok: 'info', pass: 'info' };
+  const exPill = (k, label) => '<span class="' + (k === 'pass' || k === 'ok' ? 'dec accepted' : 'lvl ' + EX_CLS[k]) + '">' + esc(label) + '</span>';
+  const schShort = (s) => s === 'fifth' ? 'Fifth Schedule' : s === 'sixth' ? 'Sixth Schedule' : s === 'eighth' ? 'Eighth Schedule' : '';
+  const claimText = (g) => (g.sro || '(no SRO)') + (g.serial ? ', serial ' + g.serial : '') + (g.sch && g.sch !== 'other' ? ' (' + schShort(g.sch) + ')' : '');
+
+  // worked out again when a file is read, the mapping changes or the officer records a result
+  function exRefresh() {
+    if (!EXM || !result) { $('#exCard').hidden = true; exCol = exView = null; return; }
+    exCol = EXM.collect(result);
+    if (!exCol.slots.length || !exCol.claims.length) { $('#exCard').hidden = true; exView = null; return; }
+    $('#exCard').hidden = false;
+    exView = EXM.run(exCol, EX_DATA, exMap, decState.exemptions);
+    renderExemptions();
+  }
+  function renderExemptions() {
+    if (!exView) return;
+    const c = exView.counts;
+    $('#exPill').textContent = fmt(c.groups) + ' claim(s): ' + fmt(c.fail) + ' do not match, ' + fmt(c.check) + ' to check, ' + fmt(c.pass) + ' passed';
+    // where the schedule data comes from, and which years it covers
+    if (!EX_DATA) $('#exSource').innerHTML = '<span class="lvl error">No schedule data</span> schedule-data.js was not found beside index.html, so no claim can be matched. Keep it in the same folder.';
+    else {
+      const cov = EXM.coverage(EX_DATA).map((y) => 'FY ' + y.fy + ': ' + [y.tariff && 'tariff lines', y.fifthPages && 'Fifth Schedule pages', y.salesTaxPages && 'Sixth and Eighth Schedule pages'].filter(Boolean).join(', '));
+      $('#exSource').textContent = 'Schedule data built ' + EX_DATA.built + ' from ' + EX_DATA.from + '. ' + cov.join('; ') + '.';
+    }
+    // 1. the mapping of SRO values
+    const opt = (v, cur) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(EXM.MAP_LABEL[v]) + '</option>';
+    $('#exMap').innerHTML = '<tr><th>SRO as written in your file</th><th class="num">Claims</th><th>Duty heads seen</th><th>Means</th></tr>' +
+      exCol.values.map((v) => '<tr data-key="' + esc(v.key) + '"><td>' + esc(v.value) + '</td><td class="num">' + fmt(v.count) + '</td><td>' + esc(v.heads.join(', ')) + '</td>' +
+        '<td><select class="exMapSel" aria-label="Schedule for ' + esc(v.value) + '">' + EXM.MAP_CHOICES.map((k) => opt(k, exMap[v.key] || '')).join('') + '</select></td></tr>').join('');
+    const unset = exCol.values.filter((v) => !exMap[v.key]).length;
+    $('#exSummary').innerHTML = unset ? '<div class="msg warn">' + unset + ' SRO value(s) above are not set yet. Their claims are not checked until you say which schedule they are.</div>' : '';
+    // 2. the claims, one line per GD and claim
+    const f = $('#exFilter').value, q = $('#exSearch').value.trim().toLowerCase();
+    const shown = exView.groups.filter((g) => (f === 'all' || (f === 'open' ? g.officer === 'open' : g.final === f)) &&
+      (!q || [g.gd, g.importer, g.sro, g.serial].some((x) => String(x).toLowerCase().includes(q))));
+    const order = { fail: 0, check: 1, pass: 2 };
+    shown.sort((a, b) => order[a.final] - order[b.final] || a.gd.localeCompare(b.gd));
+    const list = shown.slice(0, 300);
+    $('#exNote').textContent = (shown.length > list.length ? 'The first ' + list.length + ' of ' + fmt(shown.length) + ' are shown. Use Show or Find to narrow the list, or download the CSV. ' : '') +
+      (exCol.leftover ? 'The claim columns do not divide evenly into SRO, serial and duty head; the last ' + exCol.leftover + ' column(s) are not read. ' : '');
+    const ro = (o, cur) => '<option value="' + o + '"' + (o === cur ? ' selected' : '') + '>' + esc(EXM.OFFICER_LABEL[o]) + '</option>';
+    $('#exList').innerHTML = !list.length ? '<tr><td>Nothing to show.</td></tr>' :
+      '<tr><th>Result</th><th>GD No. and importer</th><th>Claim</th><th>Items</th><th>What the tool found</th><th>Conditions to check</th><th>Your result</th><th></th></tr>' +
+      list.map((g) => {
+        const pcts = [...new Set(g.items.map((i) => i.hs).filter(Boolean))];
+        const where = g.where.map((w) => (w.sec ? w.sec + ', ' : '') + 'page ' + w.page).join('; ');
+        const found = g.notes.map((n) => '<span class="exnote' + (n.level === 'fail' ? ' fail' : '') + '">' + esc(n.text) + '</span>').join('') +
+          (g.auto === 'ok' ? '<span class="exnote">Serial found' + (where ? ' (' + esc(where) + ' of the calculator\'s copy)' : '') + ', HS code listed under it' +
+            (g.items.every((i) => i.rate === 'fits') ? ', levy not paid below the serial\'s rate.' : '.') + '</span>' : '');
+        const cond = (g.conditions.length ? g.conditions.map((t) => '<div class="extext">' + esc(t) + '</div>').join('') : (g.sch && g.sch !== 'other' ? '<span class="muted">The calculator holds no condition text for this serial and HS code. Check the printed schedule.</span>' : '')) +
+          (g.pages.length ? '<details><summary>Words printed at this serial (' + g.pages.length + ')</summary>' + g.pages.map((p) => '<div class="extext small"><b>' + esc((p.sec ? p.sec + ', ' : '') + 'page ' + p.page) + ':</b> ' + esc(p.text || '(no words read)') + (p.more ? ' <i>(continues on the next page)</i>' : '') + '</div>').join('') + '</details>' : '');
+        return '<tr data-key="' + esc(g.key) + '"><td>' + exPill(g.final, EXM.FINAL_LABEL[g.final]) + '<span class="exnote small muted">Tool: ' + esc(EXM.AUTO_LABEL[g.auto]) + '</span></td>' +
+          '<td>' + esc(g.gd) + '<span class="exnote small muted">' + esc(g.importer) + (g.fy ? ', FY ' + esc(g.fy) : '') + '</span></td>' +
+          '<td>' + esc(claimText(g)) + (g.heads.length ? '<span class="exnote small muted">on ' + esc(g.heads.join(', ')) + '</span>' : '') + '</td>' +
+          '<td>' + fmt(g.items.length) + '<span class="exnote small muted">' + esc(pcts.slice(0, 4).join(', ') + (pcts.length > 4 ? ', ...' : '')) + '</span></td>' +
+          '<td class="extext">' + found + '</td><td>' + cond + '</td>' +
+          '<td>' + (g.sch && g.sch !== 'other' ? '<select class="exTo" aria-label="Your result for the conditions">' + EXM.OFFICER.map((o) => ro(o, g.officer)).join('') + '</select> ' +
+            '<input type="text" class="exNote" maxlength="300" placeholder="What you checked" aria-label="What you checked" value="' + esc(g.officerNote) + '">' +
+            (g.officerBy ? '<span class="exnote small muted">' + esc(g.officerBy) + ', ' + esc(decWhen(g.officerAt)) + '</span>' : '') : '<span class="muted">Not checked here</span>') + '</td>' +
+          '<td>' + (g.sch && g.sch !== 'other' ? '<button type="button" class="quiet exSave">Record</button>' : '') + '</td></tr>';
+      }).join('');
+    $('#exCsv').disabled = !exCol.claims.length;
+  }
+  if (EXM) {
+    $('#exMap').addEventListener('change', (e) => {
+      const sel = e.target.closest ? e.target.closest('.exMapSel') : null; if (!sel) return;
+      const key = sel.closest('tr').dataset.key;
+      if (sel.value) exMap[key] = sel.value; else delete exMap[key];
+      try { const all = exLoadMap(); if (sel.value) all[key] = sel.value; else delete all[key]; localStorage.setItem(SRO_MAP_KEY, JSON.stringify(all)); } catch (er) { /* storage may be unavailable */ }
+      exSay('');
+      exRefresh(); renderDecisions(); saveSoon();
+    });
+    $('#exList').addEventListener('click', (e) => {
+      const b = e.target.closest ? e.target.closest('.exSave') : null; if (!b) return;
+      const tr = b.closest('tr'), g = exView && exView.groups.find((x) => x.key === tr.dataset.key); if (!g) return;
+      const r = DEC.recordExemption(decState, { key: g.key, gd: g.gd, importer: g.importer, claim: claimText(g) },
+        { to: tr.querySelector('.exTo').value, note: tr.querySelector('.exNote').value, by: $('#exOfficer').value.trim() });
+      if (!r.ok) { exSay(r.error, 'err'); if (/name/.test(r.error)) $('#exOfficer').focus(); return; }
+      exRefresh(); renderDecisions();
+      exSay('GD ' + g.gd + ', ' + claimText(g) + ': ' + DEC.EX_LABEL[r.entry.to] + ', written in the log.', 'ok-box');
+      saveSoon();
+    });
+    ['#exFilter', '#exSearch'].forEach((id) => $(id).addEventListener('input', renderExemptions));
+    $('#exFilter').addEventListener('change', renderExemptions);
+    // one officer name for the exemption checks and the findings
+    $('#exOfficer').addEventListener('input', () => { $('#decOfficer').value = $('#exOfficer').value; try { localStorage.setItem(OFFICER_KEY, $('#exOfficer').value.trim()); } catch (e) { /* storage may be unavailable */ } });
+    $('#decOfficer').addEventListener('input', () => { $('#exOfficer').value = $('#decOfficer').value; });
+    $('#exOfficer').value = $('#decOfficer').value;
+    $('#exCsv').addEventListener('click', () => {
+      if (!exCol || !exView) return;
+      const blob = new Blob(['\ufeff' + EXM.toCsv(exCol, exView, EX_DATA, exMap)], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = String(fileName || 'audit').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '_exemption_checks.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    });
+  }
 
   /* ---------- session: autosave (IndexedDB), resume, saved audits, project file ---------- */
   const PROJ_FORMAT = 'yusr-audit-project', PROJ_VERSION = 1, CUR_KEY = 'yusrCurrentSession';
@@ -2694,6 +2830,7 @@
       subsets: JSON.parse(JSON.stringify(subsets)), subSeq: subSeq, step: curStep, maxStep: maxStep,
       doc: box && !box.hidden ? box.dataset.doc : null, dlChoice: Object.assign({}, dlChoice),
       decisions: JSON.parse(JSON.stringify(decState)),
+      sroMap: Object.assign({}, exMap),
     };
   }
   const sessKey = (m) => (AuditCore.norm(m.importer) + '|' + m.period).toLowerCase();
@@ -2717,6 +2854,7 @@
     try {
       if (!(await loadBuffer(s.fileName, s.buf))) return false;
       decState = AuditDecisions.normalize(s.decisions);
+      if (s.sroMap) exMap = Object.assign(exLoadMap(), AuditExemptions.normalizeMap(s.sroMap));
       $('#railFile').textContent = s.fileName;
       if (s.sheetName && s.sheetName !== sheetName) { sheetName = s.sheetName; $('#sheetSel').value = s.sheetName; gridCache = null; }
       dropList = (s.dropList || []).slice(); saveDropList(dropList);
