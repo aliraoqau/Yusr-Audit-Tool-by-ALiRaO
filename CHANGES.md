@@ -1,0 +1,145 @@
+# Changes (local branch fix/audit-calculations, not pushed)
+
+
+
+
+
+## Prepared By line and sheet protection
+- Text: "Prepared By: Yusr Audit Workbench by Ali Rao | Appraising Officer | muhammadalicustoms@gmail.com" (small italic, Rao in blue).
+- Summary sheets (per audit, subset, Consolidated): a merged row right after the main table (after the Total / by-subset Total), before Notes, within the table width.
+- GD Wise Summary sheets (single, GDW, Consol.): a row right after the total row, and in the print footer of every page (centre), with the file name on the left and Page &P of &N | date on the right.
+- Print Summary: the same line after the summary table, before Notes; on the GD page after the table and in the page footer of every landscape page.
+- These sheets are protected: only the brand row and the Prepared By row are locked; all other cells are unlocked; formatting, column/row resize, select, sort and autofilter allowed. Password: constant SHEET_PW in index.html (see README). Not on the Notice or Observation, and Working sheets are not protected.
+
+## Rao aligned with the table
+- On every summary-type sheet the brand row now stays inside the table's width. The table's last column is split into a wide part and a narrow 5.5 part; table cells span both (merged), and Rao sits in the narrow part, flush with the table's right edge. Print areas end at the table edge.
+- Long note lines on the Summary (e.g. "Highlighted rows ...") now wrap with a taller row instead of being cut off.
+
+## GD Wise Summary for every audit and subset; Summary sheets restyled
+- A single all-items audit now gets a **GD Wise Summary** sheet, and every subset gets **<subset> GDW**, placed right after its Summary sheet. It lists only that audit's/subset's GDs with a differential: Sr. No, GD No, Importer Name, Paid Total, Audited Total, Evaded Total, with a total row equal to that Summary's evaded total. Landscape A4, 1 page wide, header row repeated, brand row with Rao in the blue box, footer.
+- The importer-wise and GD-wise differential tables moved off the Summary sheet onto **GD Wise Differential** / **<subset> GDD** (formulas rebased), so each Summary is a clean portrait page in the same format as the Consolidated Summary (fonts, borders, section fills, widths 34/12/20/20/20). The GDW totals are formulas into the GDD sheet, or values if it is excluded.
+- These sheets go with the Summary option in the download dialog. Print Summary for a single audit adds the landscape GD-wise Summary page; the importer-wise table prints on its own landscape page.
+
+## Download choices, GD-wise Summary, subset sheet names
+- **Download audit workbook** now asks which sheets to keep. The original sheet(s) are always kept (shown ticked and locked). With subsets: **Subset Summary sheets** (on), **Subset Working sheets** (off), **Consolidated** (on). Without subsets: **Summary of Audit** and **Audit Working** (both on). The choice is remembered for the session and saved in autosave / `.yusr`. A formula pointing at a sheet you leave out is replaced by its worked-out value, so no formula refers to a missing sheet.
+- **Consol. GD Wise Summary**: a new sheet right after the Consolidated Summary, part of the **Consolidated** option. Columns are Sr. No (from 1), GD No, Importer Name, Paid Total, Audited Total and Evaded Total, with a total row. It lists every GD with a differential in the ticked subsets, and a GD found in several subsets appears once with its figures added up. Paid and Audited Totals are live formulas over the subset Summary sheets, and Evaded = Audited - Paid. The total equals the consolidated evaded figure. It prints A4 landscape, fit to one page wide, with the header row repeated on every page; the Consolidated Summary stays portrait.
+- **Print Summary**: when subsets are ticked, a landscape page (CSS named page `gdland`) with the same consolidated GD-wise Summary is added after the summary.
+- **Subset sheet name and description**: each row in the consolidation table has an editable sheet name and an optional short description. The name is checked: at most 31 characters, none of `[ ] : * ? / \`, and different from every other sheet. By default it is the auto name. The Working sheet takes the same name plus ` WS`. The description appears under the heading of that subset's Summary sheet, and in the Consolidated Summary by-subset rows when it fits. Both are saved.
+- **Step 4 layout**: the consolidation table has been regrouped (Use | Subset and period | Sheet name & description | Figures | Remove) and wraps, so Remove stays inside the card at 1024-1366 px.
+- **Preview branding**: "Yusr Audit Workbench by Ali" and the blue **Rao** box now show in one cell.
+
+## Saving your work (autosave, resume, saved audits, project file)
+- **Autosave**: after every edit, tick, step or subset change the whole session (uploaded workbook, sheet, removed columns, scope selections, levy settings and rates, subsets, documents form, current step) is saved in this browser's IndexedDB. Nothing leaves the browser.
+- **Resume prompt** on reload: importer, period, file and last-saved date/time, with **Resume** / **Start fresh**.
+- **Saved audits** list on step 1, one per importer + period: Open, Rename, Delete.
+- **Save Project** downloads one `.yusr` file (JSON, `format: yusr-audit-project`, `version: 1`, workbook embedded); **Open Project** restores it fully on any computer and saves it to that browser too.
+- Restored audits give byte-for-byte the same workbook figures (tested: refresh and project round trip).
+
+## Consolidation refinements (subset period, no duplicates, zero-rate warning)
+- Fiscal years: checkbox list, any combination (FY 2021-22 + FY 2023-24); custom From/To still available.
+- Auto label always states the time basis then the audit type: `FY 2025-26`, `FY 2021-22 to FY 2023-24` (consecutive), `FY 2021-22, FY 2023-24` (non-consecutive), `01-Jan-2025 to 31-Dec-2025`, `All dates (06-Oct-2021 to 02-Apr-2026)`, `Selected items (N) · <FY or actual date span>`.
+- Period stored separately; new **Period** column next to **Subset** in Consol. GD Wise Differential, Consolidated Working Sheet and the on-screen list.
+- After Add to consolidation the button reads **Already in consolidation** (disabled) until the item set or settings change.
+- **Skip items already consolidated** (default on) removes items already in a ticked subset from the new selection; scope count shows how many. Overlap warning kept as backstop.
+- Classification: warning when a levy rate for the audited HS code is 0% while that levy was paid (e.g. RD 0% turning RD paid into large negative evasion).
+
+1. **Statutory rates on the statutory base** (audit-engine.js ~L120-136). The statutory rate is now statutory amount / (value + statutory CD/ACD/RD, plus statutory ST/AST for IT). Previously it divided by the paid base, which inflated ST/AST/IT/GST rates whenever CD/RD was exempted. The same change applies to the Excel formulas. The paid rate is unchanged.
+2. **Missing Statutory column for a denied levy** (audit-engine.js ~L195-199). The levy is now audited at the paid rate and a warning is shown, instead of being charged at 0% (which produced a negative "evasion").
+3. **GST rate** (audit-engine.js ~L230-237). The GST rate now uses the ST statutory rate only when that column exists. Before, when another audit aspect was ticked and the ST Statutory column was missing, the rate came out as **0%**; this was found while testing. When there is no column it falls back to 18% and shows a warning.
+4. **Number parsing** (audit-core.js L17-28). Values like `(x)` are now read as -x, and Rs/PKR, commas and spaces are stripped. Any cell that still can't be read is listed with its address (audit-core.js ~L239-242). The audit build is blocked with a clear message until it's fixed (audit-engine.js ~L36-39).
+5. **No-change valuation** (audit-engine.js ~L149-172). Value F.C, insurance, landing charges and Audited Value F.C are no longer rounded. Only the rupee results are rounded, so leaving the audited price blank now reproduces the assessed value exactly.
+6. **Heading row** (audit-core.js L71-85). The heading row must now contain a GD-number heading and at least 2 "Item id" headings.
+7. **Warnings are visible**. They appear on the review step (index.html L1443) and as "Warning:" notes in the Summary of Audit sheet (audit-engine.js L616).
+
+The GST retail-price base (value + CD + ACD + RD + IT) is unchanged, as confirmed by the user.
+
+## Classification: concession only for importers who claimed at assessment
+- New optional input per levy in "Concession rate if claimed" mode: *Statutory rate % at audited HS (non-claimers)*. Items that did not claim pay this rate; left blank, the old behaviour (each item's own statutory rate) is kept. Shown as an input column "`<levy>` statutory rate at audited HS" in Audit Working.
+- "Claimed" now also needs the paid rate to be below the statutory rate (not just Exempted > 0). Before, a CD-only claim made ST look claimed, because the lower CD lowers the ST base and leaves an ST Exempted amount above zero.
+
+## Classification: who gets the concession rate (per item / per importer)
+- New select "Concession rate given to" in the Classification panel: **Per item** (default: only the items that claimed, levy by levy) or **Per importer**. With Per importer, if an importer claimed the exemption on a levy for any item, all its items under the **same Assessed HS code** get the concession rate for that levy; its items under other HS codes are judged on their own group.
+- Importer = NTN column (Importer_Name if there is no NTN); HS = Assessed_Hs_Code. If either is missing, it falls back to Per item and shows a warning.
+- Audit Working gets helper columns "`<levy>` claimed (item)" (1/0) and, with Per importer, "`<levy>` claimed (importer + HS code)" = COUNTIFS over importer, HS code and the item flag. The audited rate uses that flag.
+- The Summary of Audit sheet shows a "Concession given to" row.
+
+## HS code and importer normalisation (for grouping and display)
+- `normalizeHS()`: Pakistan HS codes are 8 digits as 0000.0000, and leading and trailing zeros are restored, never trimmed (8419.899 -> 8419.8990, 401.1 -> 0401.1000, 84198990 -> 8419.8990, 8419.89.90 -> 8419.8990). Seven bare digits are assumed to have lost a leading zero (4011000 -> 0401.1000). Codes that cannot be made into 4+4 digits are kept as they are and listed in a warning.
+- Audit Working gets "Assessed HS (normalised)" (text) whenever Classification is on. The audited HS code in the Summary is normalised too. The original data columns are not touched.
+- Importer key per row: the NTN if present, otherwise the Importer_Name.
+  - NTN is kept as text, so leading zeros stay. Spaces and dashes are removed and case is ignored. NTN cells that Excel stored as numbers are listed in a warning.
+  - Importer_Name is trimmed, inner spaces are collapsed and case is ignored.
+  - Shown as "Importer (normalised)" when the concession is given per importer.
+- Per-importer grouping uses SUMPRODUCT exact matches on these two text columns. COUNTIFS was not used because it would treat 01234567 and 1234567 as the same number.
+- The importer-wise Summary block now uses the same key in JS and Excel.
+
+## GST (Third Schedule) per the audit formula
+- GST rate = the rate at which ST was paid on the item: paid ST / (value + paid CD + ACD + RD). Items that paid no ST get 0% and no GST is due on them (differential 0); a warning gives their count.
+- Retail price base now also includes every other paid head (FED, surcharge, penalty, service charge, ...) except ST, AST and GST.
+- "General Sales Tax" headings are now recognised as GST, so GST paid is subtracted when that column exists.
+- A negative GST result (paid ST + AST + GST above the GST worked out) counts as 0: audited GST is never below GST paid.
+
+## FED and Anti-Dumping Duty
+- Federal Excise Duty (FED) is now an audited levy (charged on the assessed import value only, no CD/ACD/RD in its base) and is part of the ST and AST base (value + CD + ACD + RD + FED), so also of the IT base. The GST paid-rate base includes FED too.
+- Anti-Dumping Duty (ADD) headings ("Anti Dumping Duty", "ADD") are recognised as their own head. ADD is now an audited levy charged on the assessed import value only (valuation, classification and exemption affect it like FED; ADD card and "not due" tick box added). ADD stays out of the ST/AST/IT base and of the GST retail-price base.
+- FED card added to the classification and exemption options.
+
+
+## Negative differences (valuation, classification, exemption)
+
+- When a levy is audited below what was paid, the review step lists every such item and levy (row, GD, item, importer, levy, amount) highlighted, and asks what to do: (a) set to 0, (b) keep negative and include in the totals, (c) keep negative on the item row but leave out of the totals. Nothing is preselected; the download stays disabled until a choice is made.
+- In Excel: (a) the levy differential is `MAX(0, audited - paid)`; (b) it is `audited - paid`; (c) a "differential (calculated)" column keeps the negative and the "differential (counted)" column is `MAX(0, calculated)`, which all totals use. Negative cells are highlighted by conditional formatting.
+- The Summary of Audit states the choice, the number of negative item levies and their sum (formulas). GST is still always clamped at 0.
+
+## Evasion rows highlighted
+
+- On the Audit Working sheet every item whose Total Evaded is above 0 has its whole row filled a soft pale yellow (FFF9C4) and its Total Evaded cell in bold dark red (8B0000), by a formula-based conditional format (`$<Total Evaded>2>0`) so it stays live. Total Evaded already uses the counted differences, so the set-to-0 / exclude choices are respected. Red negative cells keep priority; the pale yellow beats the pink scope shading.
+- The Summary of Audit has a legend line "Highlighted rows in Audit Working = evasion found" with the count (`COUNTIF(Total Evaded,">0")`).
+- A single-file version of the page (audit-core.js and audit-engine.js inlined) is built by the test kit as `Yusr-Audit-Workbench-single-file.html`.
+
+## Frozen heading
+
+- The Audit Working heading row is frozen (`views: [{ state: 'frozen', ySplit: 1 }]`); no columns are frozen.
+
+## Print Summary
+
+- The Summary of Audit now puts the GD-wise table last (after the notes), so everything from the title through the importer-wise table, plus the notes, warnings, negatives and highlight legend, is one block at the top.
+- Review step: a "Print Summary" button (disabled until the audit is worked out) prints that block, without the GD-wise table, from a print-only section: A4, portrait or landscape when the table is wide, borders, rows not split across pages, the importer-wise heading rows repeated on every page, and a footer with the tool name, file and date. Everything else on the page is hidden when printing.
+- The downloaded Summary of Audit sheet has the same print area (A1 to the end of that block), A4, fit to one page wide, landscape when wide, with a footer (tool name, date, page x of y).
+
+## Timeline subsets and consolidation
+
+- Audit scope, GD date: a "Fiscal year" list (Pakistan FY, 1 Jul to 30 Jun, e.g. "FY 2024-25") showing only the fiscal years found in the file, with item counts; picking one fills From/To. "Custom range" keeps free From/To dates.
+- GD dates are read from GD_Date (also GDate, Date of GD, GD Filing Date): Excel dates, serial numbers, ISO text and dd-mm-yyyy, dd/mm/yyyy, dd.mm.yyyy, dd-Mon-yyyy text. When the column is missing or a cell is blank, the date at the end of the GD number is used (KPAF-HC-54391-20-02-2026 -> 20-Feb-2026).
+- Review step and preview: "Add to consolidation" saves the worked-out audit as a subset with a label (suggested, e.g. "FY 2024-25 GST", editable). Each subset keeps its own settings (aspects, rates, uplift, HS code, negative-difference choice), so each fiscal year can use its own rates. The scope step also has a tick box to add the subset automatically when the audit is worked out.
+- A list of saved subsets (items, evasion rows, evaded amount) with an Include tick box and Remove. Subsets are cleared when another file or sheet is loaded.
+- If an item is in more than one ticked subset, a warning lists them; the download is refused until a subset is unticked or "Count them anyway" is ticked.
+- Download with ticked subsets: for each subset "W<n> <label>" (Audit Working) and "S<n> <label>" (Summary of Audit), names cleaned and cut to 31 characters, plus:
+  - "Consol. GD Wise Differential" (Excel limits sheet names to 31 characters; the full title is in A1): every subset's GD-wise rows with a Subset / FY column, levy columns joined across subsets, a subtotal per subset and a grand total. Cells are live formulas pointing at each subset's Summary sheet.
+  - "Consolidated Working Sheet": only the evasion rows (Total Evaded above 0) of every subset, with Subset / FY, source sheet and row, the original data, and the calculated columns as live links to the subset's working sheet; pale yellow rows, Total Evaded bold dark red, heading row frozen, filter and a Total Evaded total.
+- With no ticked subsets the download is exactly as before. Print Summary still prints the audit currently shown.
+
+## Documents (Audit Notice, Audit Observation)
+
+- New file `audit-docs.js` (no library: it writes the Word XML and zips it itself, so it works offline). The review step has a "Documents" panel with a form (importer, NTN, address, issue, goods, declared/correct PCT, letter numbers and dates, signatories, reply details). The form is kept in this browser's localStorage only. Two buttons make editable .docx files:
+  - Audit Notice u/s 26A: no amount anywhere; paras 02, 03 (standard wording per issue, or your own), 04 documents request; Annexure (Sr, GD Number, PCT heading, Description, Import Value, total) of every item of the GDs with a differential.
+  - Audit Observation: replied or no-reply wording (with an optional extension-request line), the finding with Rs. X/-, and the seven-day pay-or-respond para.
+- Figures come from the audit shown, or from the ticked subsets when consolidating. GD amounts are rounded to the rupee per levy; only GDs with a differential are listed. NTN and HS codes stay as text; amounts have commas; dates are dd.mm.yyyy.
+- `AuditEngine.build` also returns `docItems` (in-scope items with per-levy paid, payable and rates) for this. The builders are listed in `AuditDocs.BUILDERS`, so another document (e.g. a Contravention Report, not built yet) can be added later.
+
+## Subset downloads, document picker, branding
+- Subset downloads: each ticked subset now gets only its Summary sheet ("Summary <label>"). Its Audit Working sheet is used to work out the figures and then dropped, and any formula that pointed at it is replaced by its value. With consolidation the file also holds a new **Consolidated Summary** (levy-wise, live sums of the subset Summaries, same print setup), Consol. GD Wise Differential and Consolidated Working Sheet. Sheet names are unique and at most 31 characters.
+- Documents: the panel stays hidden until you click "Prepare Audit Notice" or "Prepare Audit Observation". Each shows the shared case fields plus that document's own fields and button. Entries are still saved in the browser.
+- Branding on Summary of Audit and Consolidated Summary: "Yusr Audit Workbench by Ali" with a blue "Rao" box next to the heading. Excel footer: "Yusr Audit Workbench by Ali **Rao** | file | Page x of y | printed date time". Print Summary has the same heading and footer, with page numbers at the bottom right. The Notice and Observation .docx files are not branded.
+
+### Brand box fit
+- "Rao" now sits alone in a narrow blue cell (white bold, centred, ~5.5 wide) at a spare column on the right of every summary-type sheet; "Yusr Audit Workbench by Ali" is merged and right-aligned up to it. Print area widened by that one column, so tables are not distorted.
+- Print Summary and preview use a tight inline blue span (padding 0 4px, small radius).
+- Excel footers can't carry a fill, so they keep the text with "Rao" in blue.
+
+## GD Wise Summary preview tab and Print GD Wise Summary
+- Preview now has a "GD Wise Summary" tab (Sr. No, GD No, Importer Name, Paid/Audited/Evaded Total, total row, Prepared By line, Rao in blue box). When ticked subsets exist, the consolidated GD-wise summary is shown below.
+- New "Print GD Wise Summary" button next to Print Summary: prints only the GD-wise summary on A4 landscape, columns fitted to page width, branding in header/footer, Prepared By line after the table and in the page footer.
+- The GD-wise total row prints once at the end (no longer repeated on every page).
+- Print fixes: page margins now print white (dark theme no longer bleeds into the margins) for Print Summary and Print GD Wise Summary; Print GD Wise Summary puts the brand line and Prepared By line in the page margin footer so they never overlap table rows; extra bottom space reserved in Print Summary.
+- Print fit fix: printed pages no longer force A4 (they follow the paper chosen in the print dialog, still landscape for GD-wise), all print offsets/margins on the page wrapper reset, GD-wise and importer-wise tables use table-layout fixed, width 100%, box-sizing and percentage column widths; Importer Name wraps. Fixes Sr. No column / title being cut off on the left when printing on a real printer.

@@ -1,0 +1,57 @@
+# Yusr Audit Workbench
+
+A browser-based tool for Pakistan Customs post-clearance audits. Everything runs in your browser. Your data is never uploaded anywhere.
+
+**Live:** https://aliraoqau.github.io/Yusr-Audit-Workbench/
+
+## Audits supported
+- **Valuation**: duty and tax difference on a revised assessed value
+- **Classification**: re-audit under a new HS code (0000.0000 format), with the concession applied per item or per importer
+- **Exemption**: levies on concessions that were wrongly claimed
+- **GST on Third Schedule goods**: ((assessed value + duties paid, excluding ST/AST/GST) x 1.3 x paid ST rate) - ST/AST/GST paid
+
+## Tax bases
+- CD, ACD, RD, FED and ADD: on the assessed value
+- ST and AST: on value + CD + ACD + RD + FED (ADD is left out)
+- ADD is left out of the ST, IT and GST bases
+
+## How to use
+1. Open the live page or `index.html`, with `audit-core.js` and `audit-engine.js` in the same folder.
+2. Upload your GD data in Excel and choose the audit type.
+3. Preview the results (tabs: Summary of Audit, GD Wise Summary, Audit Working), use **Print Summary** (it prints through the importer-wise table) or **Print GD Wise Summary** (the GD-wise summary alone, A4 landscape), and download `_audit.xlsx`.
+
+## What the workbook contains
+- Your original data
+- **Audit Working**: the heading row is frozen and evasion rows are highlighted
+- **Summary of Audit**: totals, the importer-wise table and the GD-wise table. The print area ends at the importer-wise table.
+
+See `CHANGES.md` for the fix history.
+
+
+## Fiscal-year subsets and consolidation
+
+For big files covering several financial years (with different rates):
+1. On the audit step choose **Selected items only** and tick one or more **Fiscal years** (1 July to 30 June, consecutive or not) under GD date, or type your own From/To dates. **Skip items already consolidated** (ticked by default) leaves out items that are already in a ticked subset.
+2. Set the audit settings for that year and continue to review.
+3. Click **Add to consolidation** (on the review step or in the preview). Go back, pick the next year, change the rates and add it too.
+4. Download. The workbook holds each subset's Summary sheet only (no per-subset working sheet), plus **Consolidated Summary** (levy-wise totals across the subsets), **Consol. GD Wise Differential** and **Consolidated Working Sheet** (only the rows where evasion was found). Both have a **Period** column next to **Subset**, so the time basis (e.g. FY 2025-26, FY 2021-22 to FY 2023-24, 01-Jan-2025 to 31-Dec-2025, All dates (...), Selected items (N) · ...) stays visible even if you edit the label. Once a subset is added, the button shows **Already in consolidation** until you change the items or settings.
+
+If the same item falls in two ticked subsets you are warned, so it is not counted twice.
+
+## Choosing sheets on download
+When you click **Download audit workbook**, a dialog asks which sheets to keep. Your original sheet is always kept. With subsets you choose any mix of Subset Summary sheets, Subset Working sheets and Consolidated (Consolidated Summary, Consol. GD Wise Summary, Consol. GD Wise Differential, Consolidated Working Sheet). Without subsets you choose Summary of Audit and/or Audit Working. Formulas that point at a sheet you leave out are kept as values. The dialog remembers your last choice.
+
+The **Consol. GD Wise Summary** sheet (Sr. No, GD No, Importer Name, Paid Total, Audited Total, Evaded Total) prints landscape, one page wide, with the header repeated on each page. In the consolidation table you can rename each subset's sheet (31 characters at most, none of `[ ] : * ? / \`, unique; the Working sheet gets ` WS`) and add a short description, which is shown on that subset's Summary sheet.
+
+## Saving your work
+- The workbench saves your audit automatically in this browser (nothing is uploaded). After a refresh or reopening the page, click **Resume**.
+- Step 1 lists **Saved audits** (one per importer and period): Open, Rename or Delete.
+- **Save Project** (top bar) downloads a `.yusr` file with the whole audit. **Open Project** restores it on any computer. Keep this file as a backup: clearing browser data deletes the autosaves.
+
+## Documents
+
+After working out the audit, the review step has **Prepare Audit Notice** and **Prepare Audit Observation** buttons. Pick one, fill in the form (it is saved in your browser only) and click its button to get an editable Word file. The figures come from the audit shown, or from the ticked subsets when you consolidate. The notice never states an amount. Check and edit the wording in Word before issuing.
+
+## Sheet protection (for Muhammad)
+
+Summary sheets (Summary of Audit, subset Summaries, Consolidated Summary) and GD Wise Summary sheets (single, subset GDW, Consol.) are protected so that only the brand row and the **Prepared By** row are locked; every other cell stays editable, and formatting, column/row resizing, sorting and filtering are allowed. The password is the constant `SHEET_PW` in `index.html` (currently `YusrAliRao`); use it in Excel under Review > Unprotect Sheet. Change the constant to change it.

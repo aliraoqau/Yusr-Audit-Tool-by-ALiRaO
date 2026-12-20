@@ -1,0 +1,2735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var _t=localStorage.getItem("yusrTheme");document.documentElement.setAttribute("data-theme",_t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<title>Yusr Data Analysis for Audit by ALi Rao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #111527; --bar: #181f33; --card: #1c2439; --card2: #151b2e; --line: #2f3a54;
+    --ink: #f4f6ff; --muted: #a8b2cc; --link: #c9b8ff;
+    --brand: #7442ee; --brand2: #8d48e7; --accent: #9064ff; --lime: #d4f26a;
+    --rail-top: #37206b; --rail-bot: #1e163d; --rail-ink: #f3eefe; --rail-muted: #bfb2e6;
+    --hero-a: #5027c3; --hero-b: #6a2fd5; --hero-c: #8d48e7;
+    --keep-bg: #133c2c; --keep-ink: #7fe0b0; --keep-line: #1f5a43;
+    --rm-bg: #492826; --rm-ink: #f2a595; --rm-line: #6b3a35;
+    --input: #141a2e;
+    --warn-bg: #3b3012; --warn-ink: #f2d27a; --err-bg: #4a1f1f; --err-ink: #f4a9a9; --ok-bg: #133c2c; --ok-ink: #7fe0b0;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --page: #f3f1fb; --bar: #ffffff; --card: #ffffff; --card2: #f6f4fd; --line: #dcd6f0;
+    --ink: #1b1b33; --muted: #565b78; --link: #5b2fd0;
+    --keep-bg: #dcf5e8; --keep-ink: #14683f; --keep-line: #9bd6b5;
+    --rm-bg: #fce3e0; --rm-ink: #9b2c23; --rm-line: #efb3ac;
+    --input: #ffffff;
+    --warn-bg: #fff1d6; --warn-ink: #7a4300; --err-bg: #fbe4e4; --err-ink: #8e1b1b; --ok-bg: #dcf5e8; --ok-ink: #14683f;
+    --shadow: 0 10px 30px rgba(60, 40, 120, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px; line-height: 1.5;
+  }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--brand); color: #fff; padding: 8px 14px; z-index: 2000; }
+  .skip:focus { left: 8px; top: 8px; }
+  .app { max-width: 1520px; margin: 0 auto; background: var(--page); }
+
+  /* top bar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; background: var(--bar); border-bottom: 1px solid var(--line); }
+  .brandrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #8d5cff, #6a2fd5); }
+  .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
+  .by { color: var(--muted); font-size: 0.95rem; }
+  .by strong { color: var(--ink); font-weight: 700; }
+  .rao { display: inline-block; margin-left: 3px; padding: 1px 9px 2px; border-radius: 6px; background: var(--brand); color: #fff; font-weight: 700; line-height: 1.3; }
+  .themebtn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 0.875rem; }
+
+  /* banner */
+  .hero { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 30px 32px; min-height: 170px; color: #fff;
+    background: linear-gradient(110deg, var(--hero-a) 0%, var(--hero-b) 45%, var(--hero-c) 100%); }
+  .kicker { margin: 0 0 12px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .hero h1 { margin: 0 0 8px; max-width: 14em; font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; }
+  .hero h1:focus { outline: none; }
+  .herosub { margin: 0; font-size: 1rem; opacity: 0.95; }
+  .hero-art { position: relative; flex: none; width: 170px; height: 140px; margin-right: 40px; }
+  .hero-art .tile { position: absolute; border-radius: 28px; transform: rotate(12deg); }
+  .hero-art .t2 { width: 100px; height: 100px; left: 58px; top: 34px; background: rgba(255, 255, 255, 0.16); }
+  .hero-art .t1 { width: 104px; height: 104px; left: 22px; top: 6px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #d9cbff, #8c78ee); box-shadow: 0 12px 28px rgba(30, 10, 90, 0.35); }
+  .hero-art .t1 svg { transform: rotate(-12deg); }
+
+  /* layout */
+  .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); }
+  .rail { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px 28px 24px; color: var(--rail-ink);
+    background: linear-gradient(180deg, var(--rail-top) 0%, var(--rail-bot) 100%); }
+  .rail-k { margin: 0 0 12px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rail-muted); }
+  .rail-h { margin: 0 0 10px; font-size: 1.7rem; line-height: 1.12; font-weight: 800; letter-spacing: -0.015em; }
+  .rail-p { margin: 0 0 26px; color: var(--rail-muted); font-size: 0.95rem; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  button.stepbtn { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 9px 8px; text-align: left; font: inherit; color: var(--rail-muted); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+  button.stepbtn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+  button.stepbtn:disabled { cursor: default; opacity: 0.55; }
+  .stepbtn .num { flex: none; width: 24px; font-size: 0.8rem; font-weight: 700; padding-top: 2px; font-variant-numeric: tabular-nums; }
+  .stepbtn .lbl { display: flex; flex-direction: column; min-width: 0; }
+  .stepbtn strong { font-size: 0.95rem; font-weight: 600; }
+  .stepbtn small { margin-top: 2px; font-size: 0.75rem; color: var(--rail-muted); overflow-wrap: anywhere; }
+  .steps li.active .stepbtn { color: #fff; }
+  .steps li.active .num, .steps li.active strong { color: var(--lime); }
+  .steps li.active strong { font-weight: 800; }
+  .steps li.done .num { color: #7fe0b0; }
+  .rail-foot { font-size: 0.8rem; color: var(--rail-muted); }
+  .shield { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .rail-tag { margin: 0; font-size: 1.05rem; font-weight: 800; color: #fff; }
+
+  .main { min-width: 0; padding: 24px 32px 36px; }
+  .step[hidden] { display: none !important; }
+
+  /* cards and text */
+  .card { margin-top: 16px; padding: 20px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  details.card > summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  h2 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+  h3 { margin: 20px 0 8px; font-size: 0.98rem; font-weight: 700; }
+  h4 { margin: 0 0 6px; font-size: 0.95rem; }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.875rem; }
+  .pill { padding: 3px 11px; border-radius: 8px; font-size: 0.75rem; color: var(--muted); background: var(--card2); border: 1px solid var(--line); white-space: nowrap; }
+  .legend2 { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 0.78rem; color: var(--muted); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .dot.g { background: var(--keep-ink); } .dot.r { background: var(--rm-ink); } .dot.l { background: var(--link); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 4px 0 0; }
+  .facts div { padding: 2px 0 2px 14px; border-left: 3px solid var(--accent); }
+  .facts dt { color: var(--muted); font-size: 0.8rem; order: 2; }
+  .facts dd { margin: 0; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .facts div { display: flex; flex-direction: column; }
+
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  .navbtns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stepcount { color: var(--muted); font-size: 0.85rem; }
+  .foot { margin-top: 30px; font-size: 0.78rem; color: var(--muted); }
+  .foot .rao { font-size: 0.72rem; padding: 0 6px; margin: 0 2px; }
+
+  /* controls */
+  button, select, textarea, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 10px; padding: 10px 20px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand2)); }
+  button:hover:not(:disabled) { filter: brightness(1.1); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.quiet { background: transparent; color: var(--link); border: 1px solid var(--accent); }
+  button.quiet:hover:not(:disabled) { background: rgba(144, 100, 255, 0.14); filter: none; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, .drop:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  select, textarea, input[type="number"], input[type="text"], input[type="date"], input[type="search"] { background: var(--input); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+  textarea { width: 100%; min-height: 150px; line-height: 1.45; }
+  input::placeholder { color: var(--muted); opacity: 0.8; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+  .row.tight { margin-top: 4px; }
+  .row.tight button { padding: 5px 12px; font-size: 0.85rem; }
+  .boxlabel { display: block; margin-top: 18px; font-weight: 700; }
+  #dropBox { margin-top: 6px; background: var(--card2); }
+
+  .drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 34px 16px; text-align: center; cursor: pointer; border: 2px dashed var(--accent); border-radius: 14px; background: var(--card2); }
+  .drop:hover, .drop.over { background: rgba(144, 100, 255, 0.12); }
+  .drop strong { font-size: 1.05rem; }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  #status { margin-top: 12px; min-height: 1.4em; color: var(--muted); }
+  .savebar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-left:auto; margin-right:8px; }
+  .savebar .small { font-size: 12px; }
+  #resumeBox, #savedBox { margin: 10px 0; }
+  #savedList table { width:100%; }
+  .msg { padding: 10px 14px; border-radius: 10px; margin: 8px 0; }
+  .msg.err { background: var(--err-bg); color: var(--err-ink); }
+  .msg.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .msg.ok-box { background: var(--ok-bg); color: var(--ok-ink); }
+  .ok { color: var(--keep-ink); font-weight: 700; }
+
+  /* column choosing */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px 12px; }
+  #chipsHeads { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+  .cell { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
+  .col { flex: none; display: flex; align-items: center; justify-content: center; width: 2.7em; padding: 2px 3px; font-size: 0.75rem; font-weight: 700; color: var(--muted); background: var(--card2); border: 1px solid var(--line); border-radius: 8px; font-variant-numeric: tabular-nums; }
+  .col.tri { width: 5.9em; font-size: 0.68rem; }
+  .cell button.chip-btn { flex: 1; min-width: 0; padding: 5px 11px; text-align: left; font-size: 0.85rem; font-weight: 600; line-height: 1.35; border-radius: 10px; overflow-wrap: break-word;
+    background: var(--keep-bg); color: var(--keep-ink); border: 1px solid var(--keep-line); }
+  .cell button.chip-btn::before { content: "\2713"; margin-right: 6px; font-weight: 800; }
+  .cell button.chip-btn[aria-pressed="true"] { background: var(--rm-bg); color: var(--rm-ink); border-color: var(--rm-line); }
+  .cell button.chip-btn[aria-pressed="true"]::before { content: "\00d7"; }
+  .cell button.chip-btn.need::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; vertical-align: -1px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .cell button.chip-btn:disabled { cursor: not-allowed; opacity: 1; }
+  .cell button.chip-btn.auto { opacity: 0.75; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 1px 10px; font-size: 0.82rem; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); color: var(--muted); }
+  .chip.core { background: var(--keep-bg); color: var(--keep-ink); border-color: var(--keep-line); }
+
+  /* tables */
+  .scroll { overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: nowrap; }
+  th { background: var(--card2); color: var(--muted); font-weight: 700; }
+  td.num, th.num { text-align: right; }
+  td.wrap { white-space: normal; }
+  tr:last-child td { border-bottom: 0; }
+  tr.tot td { font-weight: 800; background: var(--card2); border-top: 2px solid var(--accent); }
+  .preview th, .preview td { font-size: 0.8rem; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+  .preview .calc { background: rgba(255, 242, 179, 0.16); }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 700; }
+
+  /* audit setup */
+  fieldset.aspects { margin: 16px 0 0; padding: 14px 18px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  fieldset.aspects legend { padding: 0 8px; font-weight: 700; }
+  fieldset.aspects label { display: block; padding: 5px 0; cursor: pointer; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); width: 1.05rem; height: 1.05rem; vertical-align: -3px; margin-right: 6px; }
+  .panel { margin: 16px 0 0; padding: 16px 20px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; }
+  .panel h3 { margin-top: 0; }
+  .fields { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0; }
+  .fields label { display: flex; flex-direction: column; gap: 3px; font-size: 0.875rem; color: var(--muted); }
+  .fields.checks label { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); font-size: 1rem; }
+  .fields input[type="number"], .fields input[type="text"], .fields input[type="date"] { width: 160px; }
+  .scopeCols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .scopeBox { min-width: 0; }
+  .scopeBox input[type="search"] { width: 100%; }
+  .scopeBox select { margin-left: 4px; }
+  .checklist { max-height: 230px; overflow: auto; margin: 8px 0; padding: 4px 10px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; }
+  .checklist label { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; cursor: pointer; }
+  .checklist .n { margin-left: auto; padding-left: 8px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .levyGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 8px; }
+  .levyCard { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; }
+  .levyCard select { width: 100%; }
+  .levyCard .rateWrap { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
+  .levyCard input[type="number"] { width: 110px; }
+
+  /* review step */
+  .recap { margin: 14px 0 0; padding-left: 20px; }
+  .consbox { margin-top: 18px; padding: 12px 14px; border: 1px dashed var(--line, #8899aa); border-radius: 10px; }
+  .docgrid fieldset { margin: 8px 0; } .docgrid label { display: inline-block; margin: 3px 10px 3px 0; vertical-align: top; } .docgrid textarea { display: block; width: 100%; max-width: 640px; }
+  .consbox table { margin: 8px 0; border-collapse: collapse; } .consbox td, .consbox th { padding: 3px 8px; }
+  #consList { max-width: 100%; overflow-x: auto; }
+  #consList table { width: 100%; table-layout: auto; }
+  #consList td, #consList th { white-space: normal; overflow-wrap: break-word; vertical-align: top; }
+  #consList td.num, #consList th.num, #consList td:last-child, #consList td:first-child { white-space: nowrap; overflow-wrap: normal; }
+  #consList th:nth-child(3) { width: 40%; }
+  #consList .consDel { padding: 4px 10px; }
+  #consList .consNames input { display: block; width: 100%; min-width: 8em; box-sizing: border-box; margin: 2px 0; padding: 3px 6px; font-size: .85rem; }
+  #consList .consNames input.bad { border-color: #B3261E; outline: 1px solid #B3261E; }
+  #consList .consErr { display: block; color: #B3261E; font-size: .78rem; }
+  #consList .consErr:empty { display: none; }
+  table.pvs .raobox { display: inline-block; margin-left: 4px; padding: 0 4px; background: #1F4E79; color: #fff; font-weight: 700; border-radius: 2px; }
+  #dlDialog { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
+  #dlDialog[hidden] { display: none; }
+  #dlDialog .dlcard { background: var(--card, #fff); color: var(--ink, #15212B); border-radius: 12px; padding: 18px 22px; max-width: 520px; width: calc(100% - 40px); box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  #dlDialog label { display: block; margin: 8px 0; }
+  #dlDialog .small { margin: 0 0 0 26px; }
+  #dlDialog .dlbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .recap li { margin: 3px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }
+  .swatch { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border: 1px solid #b9a24a; border-radius: 3px; }
+  .swatch.y { background: #FFF2B3; } .swatch.g { background: #D7F0DC; border-color: #8DBB95; }
+
+  /* preview window */
+  .overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: var(--page); }
+  .pv-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 12px 20px; background: var(--bar); border-bottom: 1px solid var(--line); }
+  .pv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pv-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 20px 0; }
+  .pv-tab { padding: 8px 18px; color: var(--link); background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; }
+  .pvgd table.gdt { width: 100%; max-width: 1100px; border-collapse: collapse; font-size: 13px; } .pvgd table.gdt th { background: #1F4E79; color: #fff; padding: 6px; border: 1px solid #5F6F7C; } .pvgd table.gdt td { border: 1px solid #5F6F7C; padding: 4px 6px; } .pvgd table.gdt td.n { text-align: right; } .pvgd tfoot td { background: #DDEBF7; } .pvgd .prep { max-width: 1100px; }
+  .pv-tab[aria-selected="true"] { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand2)); border-color: var(--brand); }
+  .pv-note { margin-left: 8px; }
+  .pv-body { flex: 1; overflow: auto; padding: 14px 16px 28px; color: #15212B; background: #fff; border-top: 1px solid var(--line); }
+  .pv-body button { color: #fff; }
+  .pv-body button.quiet { color: #5b2fd0; }
+  table.pvs { border-collapse: collapse; table-layout: fixed; width: auto; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  table.pvs td { padding: 3px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 0; color: #15212B; }
+  table.pvs td.bx { border: 1px solid #5F6F7C; }
+  table.pvs td.wrapt { white-space: normal; }
+  table.pvs tr.gap td { height: 14px; padding: 0; }
+  table.pvs tr:last-child td { border-bottom: 0; }
+  .pv-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }
+  .pv-pager button { padding: 5px 12px; font-size: 0.875rem; }
+  .pv-pager input[type="search"] { width: 220px; background: #fff; color: #15212B; border: 1px solid #C7D0D7; }
+  .pv-scroll { overflow: auto; max-height: calc(100vh - 235px); border: 1px solid #C7D0D7; }
+  table.pvw { border-collapse: separate; border-spacing: 0; width: auto; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  table.pvw th, table.pvw td { padding: 3px 8px; white-space: nowrap; border-bottom: 1px solid #E1E7EB; border-right: 1px solid #EEF1F3; max-width: 260px; overflow: hidden; text-overflow: ellipsis; color: #15212B; }
+  table.pvw th { position: sticky; top: 0; z-index: 2; background: #E3E8ED; text-align: center; font-weight: 600; }
+  table.pvw th.calc { background: #FFF2B3; } table.pvw th.input { background: #D7F0DC; } table.pvw th.diff { background: #CDEBC8; } table.pvw th.tot { background: #D4E6F7; }
+  table.pvw td.calc { background: #FFF2B3; } table.pvw td.input { background: #D7F0DC; } table.pvw td.diff { background: #CDEBC8; } table.pvw td.tot { background: #D4E6F7; }
+  table.pvw td.pink { background: #F8D7DF; }
+  table.pvw td.num { text-align: right; }
+  table.pvw th:first-child, table.pvw td:first-child { position: sticky; left: 0; z-index: 1; }
+  table.pvw th:first-child { z-index: 3; }
+  table.pvw td:first-child { background: #fff; }
+  table.pvw td.pink:first-child { background: #F8D7DF; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: 1fr; }
+    .rail { padding: 18px 20px; }
+    .rail-k, .rail-h, .rail-p, .rail-foot { display: none; }
+    .steps { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    li .stepbtn small { display: none; }
+    button.stepbtn { width: auto; padding: 6px 10px; }
+    .hero { padding: 22px 20px; min-height: 0; }
+    .hero-art { display: none; }
+    .main { padding: 18px 16px 30px; }
+    .topbar { padding: 12px 16px; }
+  }
+  @media (max-width: 760px) { .grid, #chipsHeads { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+
+#printArea { display: none; }
+@media print {
+  :root, :root[data-theme] { color-scheme: light !important; }
+  html, body, body.printing { background: #fff !important; background-image: none !important; color: #000; }
+  body.printing > *:not(#printArea) { display: none !important; }
+  html, body.printing { margin: 0 !important; padding: 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important; overflow: visible !important; transform: none !important; zoom: 1 !important; }
+  body.printing #printArea, body.printing #printArea .pbody, body.printing #printArea section { position: static !important; left: auto !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; width: auto !important; max-width: 100% !important; min-width: 0 !important; transform: none !important; float: none !important; box-sizing: border-box; }
+  #printArea table.gdt, #printArea #pImp { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; box-sizing: border-box; margin-left: 0 !important; }
+  #printArea table.gdt th, #printArea table.gdt td, #printArea #pImp th, #printArea #pImp td { box-sizing: border-box; overflow-wrap: anywhere; white-space: normal !important; }
+  #printArea table.gdt td.n { white-space: nowrap !important; font-size: 8.5pt; }
+  body.printing #printArea { display: block; color: #000; background: #fff; font: 9.5pt/1.3 Arial, Helvetica, sans-serif; }
+  #printArea table { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
+  #printArea td, #printArea th { padding: 2pt 4pt; vertical-align: middle; color: #000; opacity: 1; font-weight: inherit; }
+  #printArea th { font-weight: 700; }
+  #printArea tfoot td { height: 18pt; border: 0; }
+  #printArea .bx { border: 0.6pt solid #5F6F7C; }
+  #printArea, #printArea * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printArea .rao { display: inline-block; background: #1F4E79; color: #fff !important; font-weight: 700; padding: 0 4px; margin-left: 3px; border-radius: 2px; }
+  #printArea thead { display: table-header-group; }
+  #printArea tr { break-inside: avoid; page-break-inside: avoid; }
+  #printArea .wrapt { white-space: normal; }
+  #printArea .pfoot { position: fixed; bottom: 0; left: 0; right: 0; font-size: 8pt; color: #444; border-top: 0.5pt solid #999; padding-top: 2pt; }
+  #printArea .pbody { padding-bottom: 22pt; }
+  #printArea tfoot td { height: 20pt; border: 0 !important; background: transparent !important; padding: 0 !important; }
+  #printArea tfoot { display: table-footer-group; }
+  #printArea .gdonly tfoot.fspace td { height: 0; }
+  #printArea .prep { break-before: avoid; break-inside: avoid; }
+  #printArea * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="app">
+  <header class="topbar">
+    <div class="brandrow">
+      <span class="logo" aria-hidden="true">Y</span>
+      <span class="brand">Yusr Data Analysis for Audit</span>
+      <span class="by">by <strong>ALi</strong><span class="rao">Rao</span></span>
+    </div>
+    <div class="savebar">
+      <span id="saveState" class="muted small" role="status" aria-live="polite"></span>
+      <button type="button" id="saveProject" class="quiet" disabled title="Download the whole audit as one .yusr project file">Save Project</button>
+      <button type="button" id="openProjectBtn" class="quiet" title="Open a .yusr project file saved earlier">Open Project</button>
+      <input id="openProject" type="file" accept=".yusr,.json,application/json" hidden>
+    </div>
+    <button type="button" id="themeBtn" class="quiet themebtn" aria-label="Switch between the dark and the light colours"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg><span id="themeLabel">Light mode</span></button>
+  </header>
+
+  <section class="hero" aria-labelledby="heroTitle">
+    <div>
+      <p class="kicker" id="heroKicker">Prepare with confidence</p>
+      <h1 id="heroTitle" tabindex="-1">Good audits start with clean data.</h1>
+      <p class="herosub" id="heroSub">Keep what matters. Review every change.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true"><span class="tile t2"></span><span class="tile t1"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span></div>
+  </section>
+
+  <div class="layout">
+    <aside class="rail" aria-label="Steps">
+      <div>
+        <p class="rail-k">Let's get your data ready</p>
+        <h2 class="rail-h">A clear path to your next finding.</h2>
+        <p class="rail-p">One focused step at a time.</p>
+        <ol class="steps" id="steps">
+          <li data-step="1"><button type="button" class="stepbtn"><span class="num">01</span><span class="lbl"><strong>Load your file</strong><small id="railFile">Choose an Excel file</small></span></button></li>
+          <li data-step="2"><button type="button" class="stepbtn"><span class="num">02</span><span class="lbl"><strong>Prepare the data</strong><small>Choose columns to retain</small></span></button></li>
+          <li data-step="3"><button type="button" class="stepbtn"><span class="num">03</span><span class="lbl"><strong>Set audit scope</strong><small>Items and audit aspects</small></span></button></li>
+          <li data-step="4"><button type="button" class="stepbtn"><span class="num">04</span><span class="lbl"><strong>Review findings</strong><small>Preview and download</small></span></button></li>
+        </ol>
+      </div>
+      <div class="rail-foot">
+        <p class="shield"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>Original data preserved</p>
+        <p class="rail-tag">Clarity in every entry.</p>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+
+      <!-- Step 1 -->
+      <section class="step" data-step="1">
+        <div class="card">
+          <div class="card-head"><h2>Load your file</h2><span class="pill">.xlsx, one row per item</span></div>
+          <label class="drop" id="drop" for="file">
+            <strong>Choose an Excel file, or drop it here</strong>
+            <span class="muted">The file is read in this browser and is not uploaded anywhere.</span>
+            <input id="file" type="file" accept=".xlsx">
+          </label>
+          <div class="row" id="sheetRow" hidden>
+            <label for="sheetSel">Sheet to audit</label>
+            <select id="sheetSel"></select>
+          </div>
+          <div id="status" role="status" aria-live="polite"></div>
+          <div id="loadMsg" role="alert"></div>
+          <div id="resumeBox" class="msg ok-box" hidden>
+            <p id="resumeText"></p>
+            <button type="button" id="resumeBtn">Resume</button>
+            <button type="button" id="freshBtn" class="quiet">Start fresh</button>
+          </div>
+          <div id="savedBox" class="consbox" hidden>
+            <h4>Saved audits in this browser</h4>
+            <p class="small muted">Saved automatically after each step, in this browser only. Nothing is uploaded. Clearing the browser data removes them, so keep a Save Project file as a backup.</p>
+            <div id="savedList"></div>
+          </div>
+        </div>
+        <div class="nav"><span class="stepcount">Step 1 of 4</span></div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step" data-step="2" hidden>
+        <div id="alerts"></div>
+        <dl class="facts" id="facts"></dl>
+
+        <div class="card" id="settings" hidden>
+          <div class="card-head"><h2>Choose your columns</h2><span class="pill">Excel column letters shown</span></div>
+          <p class="legend2"><span><span class="dot g"></span>Green &middot; Retain</span><span><span class="dot r"></span>Red &middot; Remove</span><span><span class="dot l"></span>Lock &middot; Required</span></p>
+          <p class="muted small">Click a heading to keep or remove it in the working copy. Columns marked with a lock are needed by the audit and always stay. The list at the bottom updates as you click.</p>
+
+          <h3>Item and GD details</h3>
+          <div class="grid" id="chipsMain"></div>
+
+          <h3>Tax heads</h3>
+          <p class="muted small">Each head covers its Paid, Statutory and Exempted columns together, and the three letters before it are those columns in your sheet. Heads that are blank in every row are removed automatically.</p>
+          <div class="grid" id="chipsHeads"></div>
+          <p class="muted small" id="sroNote"></p>
+
+          <label for="dropBox" class="boxlabel">Columns to be removed:</label>
+          <textarea id="dropBox" readonly></textarea>
+          <div class="row">
+            <button id="reset" class="quiet" type="button">Restore the default list</button>
+          </div>
+        </div>
+
+        <div id="result" hidden>
+          <div class="card">
+            <div class="card-head"><h2>Retained data</h2><span class="pill">Preview</span></div>
+            <p class="muted small">First rows of the Audit Working sheet. The yellow column is a live Excel formula.</p>
+            <div class="scroll"><table id="preview" class="preview"></table></div>
+          </div>
+          <details class="card" open>
+            <summary>Checks and totals</summary>
+            <h3>Sections found in the sheet</h3>
+    <div class="scroll"><table id="blocks"></table></div>
+
+    <h3>Checks</h3>
+    <div id="checks"></div>
+
+    <h3>Totals in the file</h3>
+    <div class="scroll"><table id="totals"></table></div>
+
+    <h3>GD status</h3>
+    <div class="scroll"><table id="statusTbl"></table></div>
+
+    <details>
+      <summary id="droppedSummary">Columns removed</summary>
+      <div id="dropped"></div>
+    </details>
+          </details>
+        </div>
+
+        <div class="nav">
+          <span class="stepcount">Step 2 of 4 &middot; your source file is not changed</span>
+          <span class="navbtns"><button type="button" id="back2" class="quiet">Back</button><button type="button" id="toAudit">Continue to audit &rarr;</button></span>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="step" data-step="3" hidden>
+        <div id="audit" hidden>
+          <p class="muted small">Tick what this audit covers. The workbook gets the matching columns, worked out for every item as live formulas. Leave every aspect unticked to download only the cleaned sheet.</p>
+          <fieldset class="aspects">
+      <legend>Items to audit</legend>
+      <label><input type="radio" name="scope" id="scopeAll" value="all" checked> All items in the sheet</label>
+      <label><input type="radio" name="scope" id="scopeSel" value="sel"> Selected items only, chosen by importer, HS code, GD date, exemption claimed or unit price</label>
+    </fieldset>
+
+    <div class="panel" id="panelScope" hidden>
+      <h3>Audit scope</h3>
+      <p class="muted small">An item is in scope when it passes every filter you use: a ticked importer, a ticked HS code, a GD date within the range, a ticked exemption, and a unit price within the range. A filter you leave empty does not restrict the items. Every row stays in the workbook: items in scope are marked Yes in a green "In audit scope" column and shaded light pink.</p>
+      <div class="scopeCols">
+        <div class="scopeBox">
+          <h4>Importer (NTN)</h4>
+          <input type="search" id="impFilter" placeholder="Type to narrow the list" aria-label="Narrow the importer list">
+          <div class="checklist" id="impList"></div>
+          <div class="row tight"><button type="button" class="quiet" id="impAll">Tick all shown</button><button type="button" class="quiet" id="impNone">Clear ticks</button></div>
+        </div>
+        <div class="scopeBox">
+          <h4>HS code</h4>
+          <label id="hsColRow" class="small muted" hidden>Use the <select id="hsCol"></select></label>
+          <input type="search" id="hsFilter" placeholder="Type to narrow the list" aria-label="Narrow the HS code list">
+          <div class="checklist" id="hsList"></div>
+          <div class="row tight"><button type="button" class="quiet" id="hsAll">Tick all shown</button><button type="button" class="quiet" id="hsNone">Clear ticks</button></div>
+        </div>
+        <div class="scopeBox" id="boxDate">
+          <h4>GD date</h4>
+          <div class="small">Fiscal years (1 Jul to 30 Jun), tick one or more, or leave all unticked and use a custom range below:</div><div id="fyList" class="checklist small"></div>
+          <div class="fields">
+            <label>From <input type="date" id="dFrom"></label>
+            <label>To <input type="date" id="dTo"></label>
+          </div>
+          <p class="muted small" id="dateHint"></p>
+        </div>
+        <div class="scopeBox" id="boxClaim">
+          <h4>Exemption claimed</h4>
+          <input type="search" id="clmFilter" placeholder="Type to narrow the list" aria-label="Narrow the exemption list">
+          <div class="checklist" id="clmList"></div>
+          <div class="row tight"><button type="button" class="quiet" id="clmAll">Tick all shown</button><button type="button" class="quiet" id="clmNone">Clear ticks</button></div>
+          <p class="muted small">Items are grouped by SRO or schedule and serial number. The heads it is claimed on are shown in brackets.</p>
+        </div>
+        <div class="scopeBox" id="boxPrice">
+          <h4>Unit price</h4>
+          <div class="fields">
+            <label>From <input type="number" id="pMin" step="any" min="0" placeholder="no lower limit"></label>
+            <label>To <input type="number" id="pMax" step="any" min="0" placeholder="no upper limit"></label>
+          </div>
+          <p class="muted small" id="priceHint"></p>
+        </div>
+      </div>
+      <p class="small" id="scopeCount" aria-live="polite"></p>
+      <label class="small"><input type="checkbox" id="skipCons" checked> Skip items already consolidated (items in a ticked subset are left out of this one, so nothing is counted twice)</label>
+      <label class="small"><input type="checkbox" id="autoCons"> Add this subset to the consolidation when the audit is worked out (each subset keeps its own audit settings, so you can use different rates for each fiscal year)</label>
+    </div>
+
+    <fieldset class="aspects">
+      <legend>Aspects of the audit</legend>
+      <label><input type="checkbox" id="aspV"> Valuation: an audited unit price replaces the declared price</label>
+      <label><input type="checkbox" id="aspC"> Classification: audited HS code and the rates that apply to it</label>
+      <label><input type="checkbox" id="aspE"> Exemption: disallow exemptions that were claimed</label>
+      <label><input type="checkbox" id="aspG"> GST on Third Schedule goods (retail price not declared)</label>
+    </fieldset>
+
+    <div class="panel" id="panelV" hidden>
+      <h3>Valuation</h3>
+      <div class="fields">
+        <label>Audited unit price <input type="number" id="vPrice" step="any" min="0" placeholder="type prices per item in Excel"></label>
+        <label>Landing charges, % of CIF <input type="number" id="vLand" step="any" min="0" value="1"></label>
+      </div>
+      <p class="muted small">Use the same currency as the GD. If you leave the price blank, the green column in the workbook starts empty and the declared price is used until you type an audited price for an item. Insurance is taken as it is in the GD, and landing charges are added to the foreign currency value before it is converted to rupees.</p>
+    </div>
+
+    <div class="panel" id="panelC" hidden>
+      <h3>Classification</h3>
+      <div class="fields">
+        <label>Audited HS code <input type="text" id="cHs" placeholder="e.g. 8419.8990"></label>
+      </div>
+      <p class="muted small">For each levy, choose how it is charged at the audited HS code. <strong>Keep as paid:</strong> an exemption the importer claimed stays, and items that claimed nothing keep the full rate they paid. <strong>Exemption not allowed:</strong> every item pays its own statutory rate, which follows its year. <strong>One rate for all items:</strong> you type the rate. <strong>Concession rate if claimed:</strong> items that claimed an exemption on that levy get the concession rate you type, and the others get the statutory rate of the audited HS code you type (left blank, they keep their own statutory rate). An exemption counts as claimed on a levy when its Exempted amount is above zero and the rate paid on it is below its statutory rate.</p>
+      <div class="fields"><label>Concession rate given to <select id="cScope">
+        <option value="item">Per item: only the items that claimed</option>
+        <option value="importer">Per importer: all its items under the same assessed HS code, if it claimed on any</option>
+      </select></label></div>
+      <div class="levyGrid" id="cRates">
+        <div class="levyCard">
+          <label for="mode_CD"><strong>CD</strong> <span class="muted">Customs Duty</span></label>
+          <select id="mode_CD">
+            <option value="paid">Keep as paid</option>
+            <option value="statutory">Not allowed: statutory rate</option>
+            <option value="typed">One rate for all items</option>
+            <option value="conc">Concession rate if claimed</option>
+          </select>
+          <label id="rateWrap_CD" class="rateWrap" hidden><span id="rateLbl_CD">Rate %</span> <input type="number" id="rate_CD" step="any" min="0"></label>
+          <label id="statWrap_CD" class="rateWrap" hidden>Statutory rate % at audited HS (non-claimers) <input type="number" id="nstat_CD" step="any" min="0" placeholder="blank: own statutory rate"></label>
+        </div>
+        <div class="levyCard">
+          <label for="mode_ACD"><strong>ACD</strong> <span class="muted">Additional Customs Duty</span></label>
+          <select id="mode_ACD">
+            <option value="paid">Keep as paid</option>
+            <option value="statutory">Not allowed: statutory rate</option>
+            <option value="typed">One rate for all items</option>
+            <option value="conc">Concession rate if claimed</option>
+          </select>
+          <label id="rateWrap_ACD" class="rateWrap" hidden><span id="rateLbl_ACD">Rate %</span> <input type="number" id="rate_ACD" step="any" min="0"></label>
+          <label id="statWrap_ACD" class="rateWrap" hidden>Statutory rate % at audited HS (non-claimers) <input type="number" id="nstat_ACD" step="any" min="0" placeholder="blank: own statutory rate"></label>
+        </div>
+        <div class="levyCard">
+          <label for="mode_RD"><strong>RD</strong> <span class="muted">Regulatory Duty</span></label>
+          <select id="mode_RD">
+            <option value="paid">Keep as paid</option>
+            <option value="statutory">Not allowed: statutory rate</option>
+            <option value="typed">One rate for all items</option>
+            <option value="conc">Concession rate if claimed</option>
+          </select>
+          <label id="rateWrap_RD" class="rateWrap" hidden><span id="rateLbl_RD">Rate %</span> <input type="number" id="rate_RD" step="any" min="0"></label>
+          <label id="statWrap_RD" class="rateWrap" hidden>Statutory rate % at audited HS (non-claimers) <input type="number" id="nstat_RD" step="any" min="0" placeholder="blank: own statutory rate"></label>
+        </div>
+        <div class="levyCard">
+          <label for="mode_FED"><strong>FED</strong> <span class="muted">Federal Excise Duty</span></label>
+          <select id="mode_FED">
+            <option value="paid">Keep as paid</option>
+            <option value="statutory">Not allowed: statutory rate</option>
+            <option value="typed">One rate for all items</option>
+            <option value="conc">Concession rate if claimed</option>
+          </select>
+          <label id="rateWrap_FED" class="rateWrap" hidden><span id="rateLbl_FED">Rate %</span> <input type="number" id="rate_FED" step="any" min="0"></label>
+          <label id="statWrap_FED" class="rateWrap" hidden>Statutory rate % at audited HS (non-claimers) <input type="number" id="nstat_FED" step="any" min="0" placeholder="blank: own statutory rate"></label>
+        </div>
+        <div class="levyCard">
+          <label for="mode_ADD"><strong>ADD</strong> <span class="muted">Anti-Dumping Duty</span></label>
+          <select id="mode_ADD">
+            <option value="paid">Keep as paid</option>
+            <option value="statutory">Not allowed: statutory rate</option>
+            <option value="typed">One rate for all items</option>
+            <option value="conc">Concession rate if claimed</option>
+          </select>
+          <label id="rateWrap_ADD" class="rateWrap" hidden><span id="rateLbl_ADD">Rate %</span> <input type="number" id="rate_ADD" step="any" min="0"></label>
+          <label id="statWrap_ADD" class="rateWrap" hidden>Statutory rate % at audited HS (non-claimers) <input type="number" id="nstat_ADD" step="any" min="0" placeholder="blank: own statutory rate"></label>
+        </div>
+        <div class="levyCard">
+          <label for="mode_ST"><strong>ST</strong> <span class="muted">Sales Tax</span></label>
+          <select id="mode_ST">
+            <option value="paid">Keep as paid</option>
+            <option value="statutory">Not allowed: statutory rate</option>
+            <option value="typed">One rate for all items</option>
+            <option value="conc">Concession rate if claimed</option>
+          </select>
+          <label id="rateWrap_ST" class="rateWrap" hidden><span id="rateLbl_ST">Rate %</span> <input type="number" id="rate_ST" step="any" min="0"></label>
+          <label id="statWrap_ST" class="rateWrap" hidden>Statutory rate % at audited HS (non-claimers) <input type="number" id="nstat_ST" step="any" min="0" placeholder="blank: own statutory rate"></label>
+        </div>
+        <div class="levyCard">
+          <label for="mode_AST"><strong>AST</strong> <span class="muted">Additional Sales Tax</span></label>
+          <select id="mode_AST">
+            <option value="paid">Keep as paid</option>
+            <option value="statutory">Not allowed: statutory rate</option>
+            <option value="typed">One rate for all items</option>
+            <option value="conc">Concession rate if claimed</option>
+          </select>
+          <label id="rateWrap_AST" class="rateWrap" hidden><span id="rateLbl_AST">Rate %</span> <input type="number" id="rate_AST" step="any" min="0"></label>
+          <label id="statWrap_AST" class="rateWrap" hidden>Statutory rate % at audited HS (non-claimers) <input type="number" id="nstat_AST" step="any" min="0" placeholder="blank: own statutory rate"></label>
+        </div>
+        <div class="levyCard">
+          <label for="mode_IT"><strong>IT</strong> <span class="muted">Income Tax</span></label>
+          <select id="mode_IT">
+            <option value="paid">Keep as paid</option>
+            <option value="statutory">Not allowed: statutory rate</option>
+            <option value="typed">One rate for all items</option>
+            <option value="conc">Concession rate if claimed</option>
+          </select>
+          <label id="rateWrap_IT" class="rateWrap" hidden><span id="rateLbl_IT">Rate %</span> <input type="number" id="rate_IT" step="any" min="0"></label>
+          <label id="statWrap_IT" class="rateWrap" hidden>Statutory rate % at audited HS (non-claimers) <input type="number" id="nstat_IT" step="any" min="0" placeholder="blank: own statutory rate"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelE" hidden>
+      <h3>Exemption</h3>
+      <p class="muted small">Tick the levies on which the claimed exemption is not due. Those levies go back to their statutory rate. The other levies keep the rate that was paid.</p>
+      <div class="fields checks" id="eDeny">
+        <label><input type="checkbox" id="deny_CD"> CD</label>
+        <label><input type="checkbox" id="deny_ACD"> ACD</label>
+        <label><input type="checkbox" id="deny_RD"> RD</label>
+        <label><input type="checkbox" id="deny_FED"> FED</label>
+        <label><input type="checkbox" id="deny_ADD"> ADD</label>
+        <label><input type="checkbox" id="deny_ST"> ST</label>
+        <label><input type="checkbox" id="deny_AST"> AST</label>
+        <label><input type="checkbox" id="deny_IT"> IT</label>
+      </div>
+    </div>
+
+    <div class="panel" id="panelG" hidden>
+      <h3>GST on Third Schedule goods</h3>
+      <div class="fields">
+        <label>Retail price uplift, % <input type="number" id="gUp" step="any" min="0" value="130"></label>
+      </div>
+      <p class="muted small">Use 130 where no retail price is declared and 110 where it is. GST = (value + CD + ACD + RD + IT) x uplift x GST rate, less the ST, AST and GST already paid. The GST rate for each item starts at its statutory ST rate and can be changed in the green column.</p>
+    </div>
+
+    
+          <div id="auditMsg" role="status" aria-live="polite"></div>
+        </div>
+        <div class="nav">
+          <span class="stepcount">Step 3 of 4</span>
+          <span class="navbtns"><button type="button" id="back3" class="quiet">Back</button><button type="button" id="toReview">Continue to review &rarr;</button></span>
+        </div>
+      </section>
+
+      <!-- Step 4 -->
+      <section class="step" data-step="4" hidden>
+        <div class="card">
+          <div class="card-head"><h2>Review before you download</h2><span class="pill">Worked out in this browser</span></div>
+          <dl class="facts" id="reviewStats"></dl>
+          <ul class="recap" id="reviewRecap"></ul>
+          <div id="reviewMsg" role="status" aria-live="polite"></div>
+          <div id="negBox" hidden>
+            <div class="msg warn" id="negHead"></div>
+            <div style="max-height:220px;overflow:auto"><table class="small" id="negTable"></table></div>
+            <fieldset id="negChoice"><legend>What should be done with these negative differences? (choose one before you download)</legend>
+              <label><input type="radio" name="negMode" value="zero"> Set them to 0</label><br>
+              <label><input type="radio" name="negMode" value="include"> Keep them negative and include them in the totals</label><br>
+              <label><input type="radio" name="negMode" value="exclude"> Keep them negative on the item row (highlighted) but leave them out of the totals</label>
+            </fieldset>
+          </div>
+          <div class="row">
+            <button id="previewBtn" type="button">Preview audit workbook</button>
+            <button id="download" type="button" class="quiet">Download audit workbook</button>
+            <button id="printSum" type="button" class="quiet" disabled>Print Summary</button>
+            <button id="printGdw" type="button" class="quiet" disabled>Print GD Wise Summary</button>
+          </div>
+          <div id="consBox" class="consbox">
+            <h4>Consolidation of subsets</h4>
+            <p class="small muted">Save this audit as a subset (for example one fiscal year), go back, change the items or the settings, work it out again and add the next one. The download then holds every ticked subset plus a Consolidated GD Wise Differential and a Consolidated Working Sheet.</p>
+            <div class="row tight"><label class="small">Label <input type="text" id="consLabel" size="34" maxlength="60"></label><button type="button" id="consAdd" class="quiet">Add to consolidation</button></div>
+            <div id="consMsg" role="status" aria-live="polite"></div>
+            <div id="consList"></div>
+            <div id="consDup" class="msg warn" hidden><span id="consDupText"></span><br><label><input type="checkbox" id="dupOk"> Count them anyway</label></div>
+            <p class="small" id="consNote"></p>
+          </div>
+          <div id="docPick" class="row">
+            <button type="button" id="pickNotice" class="quiet" aria-controls="docBox" aria-expanded="false">Prepare Audit Notice</button>
+            <button type="button" id="pickObs" class="quiet" aria-controls="docBox" aria-expanded="false">Prepare Audit Observation</button>
+          </div>
+          <div id="docBox" class="consbox" hidden>
+            <h4 id="docTitle">Document</h4>
+            <p class="small muted">Makes an editable Word file in the departmental style from the figures worked out above. When subsets are ticked for consolidation, the consolidated figures are used. The notice never states an amount. What you type here is kept in this browser only.</p>
+            <p class="small" id="docSrc"></p>
+            <div class="docgrid">
+              <fieldset><legend>Case</legend>
+                <label>Importer <input type="text" id="dc_importer" size="40"></label>
+                <label>NTN <input type="text" id="dc_ntn" size="14"></label>
+                <label>Address (one line each) <textarea id="dc_address" rows="3" cols="40"></textarea></label>
+                <label>Issue <select id="dc_issueType"><option value="classification">Misclassification</option><option value="valuation">Valuation</option><option value="exemption">Exemption</option><option value="gst">GST (Third Schedule)</option></select></label>
+                <label>Goods description <input type="text" id="dc_goods" size="40" placeholder="e.g. Electronic Volume Correctors (EVCs)"></label>
+                <label>Declared PCT <input type="text" id="dc_declPct" size="14"></label>
+                <label>Correct PCT <input type="text" id="dc_correctPct" size="14"></label>
+                <label>Office phone <input type="text" id="dc_phone" size="16"></label>
+              </fieldset>
+              <fieldset><legend>Numbers, dates, signatories</legend>
+                <label>Notice C. No. <input type="text" id="dc_noticeNo" size="30"></label> <label>dated <input type="date" id="dc_noticeDate"></label>
+                <span data-doc="observation"><label>Observation C. No. <input type="text" id="dc_obsNo" size="30"></label> <label>dated <input type="date" id="dc_obsDate"></label></span>
+                <label>Signed by (name) <input type="text" id="dc_sigName" size="28"></label> <label>designation <input type="text" id="dc_sigDesig" size="20"></label>
+              </fieldset>
+              <fieldset data-doc="notice"><legend>Audit Notice</legend>
+                <label>Para 03 (leave blank for the standard wording; {GOODS}, {DECL_PCT}, {CORRECT_PCT} are filled in) <textarea id="dc_notice03" rows="4" cols="60"></textarea></label>
+                <label>Documents asked for <input type="text" id="dc_docsList" size="60"></label>
+              </fieldset>
+              <fieldset data-doc="observation"><legend>Reply to the notice and Audit Observation</legend>
+                <label><input type="radio" name="dc_replied" value="no" id="dc_replied_no"> No reply</label> <label><input type="radio" name="dc_replied" value="yes" id="dc_replied_yes"> Importer replied</label>
+                <label>Reply dated <input type="date" id="dc_replyDate"></label>
+                <label>Crux of the reply (blank line = new paragraph) <textarea id="dc_crux" rows="4" cols="60"></textarea></label>
+                <label>No reply: extension requested on <input type="date" id="dc_extDate"></label> <label>for days <input type="text" id="dc_extDays" size="4"></label>
+                <label>Departmental finding (blank = standard wording; {AMOUNT} is the audit total) <textarea id="dc_finding" rows="4" cols="60"></textarea></label>
+                <label>Rebuttal of the reply / further paras (optional) <textarea id="dc_rebuttal" rows="4" cols="60"></textarea></label>
+              </fieldset>
+            </div>
+            <div class="row">
+              <button type="button" id="docNotice" data-doc="notice">Make Audit Notice (.docx)</button>
+              <button type="button" id="docObs" data-doc="observation">Make Audit Observation (.docx)</button>
+              <button type="button" id="docReset" class="quiet">Clear form</button> <button type="button" id="docClose" class="quiet">Close</button>
+            </div>
+            <div id="docMsg" role="status" aria-live="polite"></div>
+          </div>
+          <div class="legend small muted">
+            <span><span class="swatch y"></span>Yellow columns are calculated by the app</span>
+            <span><span class="swatch g"></span>Green columns are for your input and can be changed in Excel</span>
+            <span><span class="swatch" style="background:#CDEBC8;border-color:#8DBB8A"></span>Darker green: the difference for each levy</span>
+            <span><span class="swatch" style="background:#D4E6F7;border-color:#8FB3D6"></span>Light blue: Total Paid, Total Audited and Total Evaded</span>
+          </div>
+          <p class="muted small" style="margin-top:10px">The workbook keeps your original sheet exactly as it was and adds Audit Working (the cleaned data with the audit columns), Summary of Audit, GD Wise Summary and GD Wise Differential.</p>
+        </div>
+        <div class="nav">
+          <span class="stepcount">Step 4 of 4</span>
+          <span class="navbtns"><button type="button" id="back4" class="quiet">Back</button></span>
+        </div>
+      </section>
+
+      <footer class="foot">Yusr Data Analysis for Audit by ALi<span class="rao">Rao</span> &middot; Appraising Officer (muhammadalicustoms@gmail.com)</footer>
+    </main>
+  </div>
+</div>
+
+<div id="dlDialog" hidden role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+  <div class="dlcard">
+    <h3 id="dlTitle">Which sheets should the workbook hold?</h3>
+    <label><input type="checkbox" id="dlRaw" checked disabled> <span id="dlRawName">Your original sheet</span> (always kept, unchanged)</label>
+    <div id="dlSubOpts">
+      <label><input type="checkbox" id="dlSum"> Subset Summary sheets <span class="small muted">(each with its GDW: GD Wise Summary, and GDD: GD Wise Differential)</span></label>
+      <label><input type="checkbox" id="dlWork"> Subset Working sheets</label>
+      <label><input type="checkbox" id="dlCons"> Consolidated</label>
+      <p class="small muted">Consolidated = Consolidated Summary, Consol. GD Wise Summary (landscape), Consol. GD Wise Differential and Consolidated Working Sheet.</p>
+    </div>
+    <div id="dlOneOpts">
+      <label><input type="checkbox" id="dlSum1"> Summary of Audit <span class="small muted">(with GD Wise Summary and GD Wise Differential)</span></label>
+      <label><input type="checkbox" id="dlWork1"> Audit Working</label>
+    </div>
+    <p class="small muted" id="dlNote">Formulas that point at a sheet you leave out are kept as their worked-out values.</p>
+    <div class="dlbtns"><button type="button" class="quiet" id="dlCancel">Cancel</button><button type="button" id="dlOk">Download</button></div>
+  </div>
+</div>
+<div id="pvOverlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    <div class="pv-bar">
+      <div>
+        <strong id="pvTitle">Preview of the audit workbook</strong>
+        <div class="small muted" id="pvSub"></div>
+      </div>
+      <div class="pv-actions">
+        <span class="small muted" id="pvMsg" role="status" aria-live="polite"></span>
+        <span class="small muted" id="pvConsCount"></span>
+        <button id="pvCons" type="button" class="quiet">Add to consolidation</button>
+        <button id="pvDownload" type="button">Download audit workbook</button>
+        <button id="pvClose" type="button" class="quiet">Close</button>
+      </div>
+    </div>
+    <div class="pv-tabs" role="tablist" aria-label="Sheets of the workbook">
+      <button type="button" role="tab" id="tabSum" aria-selected="true" class="pv-tab">Summary of Audit</button>
+      <button type="button" role="tab" id="tabGdw" aria-selected="false" class="pv-tab">GD Wise Summary</button>
+      <button type="button" role="tab" id="tabAw" aria-selected="false" class="pv-tab">Audit Working</button>
+      <span class="small muted pv-note">This shows the figures the app worked out. The downloaded file also has live formulas and the Yes/No dropdown. Your original sheet is kept as it was.</span>
+    </div>
+    <div class="pv-body" id="pvBody"></div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+  // fall back to a second host if the first one was blocked
+  if (typeof ExcelJS === 'undefined') {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"><\/script>');
+  }
+</script>
+<script src="audit-core.js"></script>
+<script src="audit-engine.js"></script>
+<script src="audit-docs.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const STORE_KEY = 'auditWorkbench.dropList.v2';
+
+  let fileBuf = null, sessId = null, restoring = false, saveTimer = null;
+  let wb = null, fileName = '', sheetName = '', result = null, addedSheetIds = [];
+  let dropList = [], gridCache = null, runTimer = null;
+  const scopeState = { init: false, imp: new Set(), hs: new Set(), impKeys: [], hsCols: [], hsKeys: [], impItems: [], hsItems: [], hsPick: 0, dayKeys: null, prices: null, claimKeys: [], claimItems: [], claims: new Set() };
+
+  /* ---------- small helpers ---------- */
+  function setStatus(text) { $('#status').textContent = text || ''; }
+
+  function loadDropList() {
+    try { const s = localStorage.getItem(STORE_KEY); if (s) return JSON.parse(s); } catch (e) { /* storage may be unavailable */ }
+    return AuditCore.DEFAULT_DROP.slice();
+  }
+  function saveDropList(list) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
+  }
+  function colLetter(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+  // ExcelJS cell values can be objects (formulas, rich text, links); reduce them to plain values
+  function cellValue(v) {
+    if (v === null || v === undefined) return null;
+    if (v instanceof Date) return v;
+    if (typeof v === 'object') {
+      if ('result' in v) return cellValue(v.result);
+      if (Array.isArray(v.richText)) return v.richText.map((t) => t.text).join('');
+      if ('text' in v) return v.text;
+      if ('error' in v) return null;
+      return null;
+    }
+    return v;
+  }
+  function sheetToGrid(ws) {
+    const rows = ws.rowCount, cols = ws.columnCount, grid = [];
+    for (let r = 1; r <= rows; r++) {
+      const row = ws.getRow(r), arr = new Array(cols);
+      for (let c = 1; c <= cols; c++) arr[c - 1] = cellValue(row.getCell(c).value);
+      grid.push(arr);
+    }
+    return grid;
+  }
+
+  /* ---------- loading ---------- */
+  async function handleFile(file) {
+    if (!file) return;
+    let buf;
+    try { buf = await file.arrayBuffer(); } catch (e) { showError('This file could not be read. ' + e.message); return; }
+    sessId = null;
+    if (await loadBuffer(file.name, buf)) setTimeout(() => { run(); saveSoon(); }, 20);
+  }
+  async function loadBuffer(name, buf) {
+    const file = { name: name };
+    resetSubsets();
+    if (typeof ExcelJS === 'undefined') {
+      setStatus('');
+      showError('The Excel reader could not be loaded. Check the internet connection and reload the page.');
+      return;
+    }
+    fileName = file.name;
+    setStatus('Reading ' + file.name + '...');
+    $('#result').hidden = true; $('#settings').hidden = true; $('#audit').hidden = true; $('#alerts').innerHTML = '';
+    try {
+      fileBuf = buf.slice(0);
+      wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(buf.slice(0));
+      addedSheetIds = [];
+      const names = wb.worksheets.map((w) => w.name);
+      const sel = $('#sheetSel');
+      sel.innerHTML = names.map((n) => '<option>' + esc(n) + '</option>').join('');
+      $('#sheetRow').hidden = names.length < 2;
+      sheetName = names[0];
+      dropList = loadDropList();
+      gridCache = null;
+      maxStep = 1; reviewP = null; $('#railFile').textContent = file.name;
+      document.querySelectorAll('input[name="negMode"]').forEach((x) => { x.checked = false; });
+      $('#loadMsg').innerHTML = ''; $('#auditMsg').innerHTML = ''; $('#reviewMsg').innerHTML = '';
+      scopeState.init = false; $('#scopeAll').checked = true;
+      setStatus('Loaded ' + file.name + ' (' + names.length + ' sheet' + (names.length > 1 ? 's' : '') + ').');
+      $('#saveProject').disabled = false;
+      return true;
+    } catch (e) {
+      setStatus('');
+      showError('This file could not be read as an .xlsx workbook. ' + e.message);
+      return false;
+    }
+  }
+
+  function showError(text) {
+    result = null; maxStep = 1;
+    $('#loadMsg').innerHTML = '<div class="msg err" role="alert">' + esc(text) + '</div>';
+    $('#result').hidden = true; $('#settings').hidden = true; $('#audit').hidden = true;
+    $('#facts').innerHTML = ''; $('#alerts').innerHTML = '';
+    goStep(1);
+  }
+
+  function run() {
+    setStatus('Cleaning ' + sheetName + '...');
+    try {
+      if (!gridCache) gridCache = sheetToGrid(wb.getWorksheet(sheetName));
+      saveDropList(dropList);
+      result = AuditCore.cleanData(gridCache, { dropList: dropList });
+      render();
+      setStatus('');
+    } catch (e) {
+      setStatus('');
+      showError(e.message);
+    }
+  }
+  function runSoon() { clearTimeout(runTimer); runTimer = setTimeout(run, 120); }
+
+  function toggleName(name) {
+    const n = AuditCore.norm(name);
+    if (dropList.some((x) => AuditCore.norm(x) === n)) dropList = dropList.filter((x) => AuditCore.norm(x) !== n);
+    else dropList = dropList.concat([name]);
+  }
+
+  function chip(label, removed, kind, key, extra) {
+    const btn = '<button type="button" class="chip-btn' + (extra.cls ? ' ' + extra.cls : '') + '" data-kind="' + kind + '" data-name="' + esc(key) + '" aria-pressed="' + (removed ? 'true' : 'false') + '"' +
+      (extra.disabled ? ' disabled' : '') + (extra.title ? ' title="' + esc(extra.title) + '"' : '') + '>' + esc(label) + '</button>';
+    const tag = extra.letter ? '<span class="col' + (extra.tri ? ' tri' : '') + '" title="Excel column' + (extra.tri ? 's' : '') + ' ' + esc(extra.letter) + '">' + esc(extra.letter) + '</span>' : '';
+    return '<div class="cell">' + tag + btn + '</div>';
+  }
+  function gridCols(count, rows) { return Math.max(1, Math.ceil(count / Math.min(rows, Math.max(1, count)))); }
+
+  function renderSettings() {
+    const inv = result.inventory;
+    const active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.name : null;
+    $('#chipsMain').style.setProperty('--k', gridCols(inv.main.length, 6));
+    $('#chipsMain').innerHTML = inv.main.map((m) => chip(m.header, m.removed, 'main', m.header,
+      Object.assign({ letter: m.letter }, m.locked ? { disabled: true, cls: 'need', title: m.locked === 'gd' ? 'The GD number is needed to group items, so it always stays.' : 'Needed for the audit, so it always stays.' } : {}))).join('');
+    $('#chipsHeads').style.setProperty('--k', gridCols(inv.heads.length, 5));
+    $('#chipsHeads').innerHTML = inv.heads.map((h) => {
+      const L = { letter: h.letters.join('/'), tri: h.letters.length > 1 };
+      if (h.needed) return chip(h.canon + ' (' + h.label + ')', false, 'head', h.label, Object.assign({ disabled: true, cls: 'need', title: 'Needed by the audit, always kept.' }, L));
+      if (h.auto) return chip(h.label, true, 'head', h.label, Object.assign({ disabled: true, cls: 'auto', title: 'Blank in every row, removed automatically.' }, L));
+      return chip(h.label, h.removed, 'head', h.label, L);
+    }).join('');
+    const sro = inv.sro.reduce((a, b) => a + b.columns, 0);
+    $('#sroNote').textContent = sro ? 'The ' + sro + ' exemption claim columns (SRO, serial and duty head) always stay, because the exemption step needs them.' : '';
+    $('#dropBox').value = dropList.join('\n');
+    $('#settings').hidden = false;
+    if (active) {
+      const el = [...document.querySelectorAll('.chip-btn')].find((b) => b.dataset.name === active && !b.disabled);
+      if (el) el.focus();
+    }
+  }
+
+  /* ---------- results ---------- */
+  function render() {
+    const r = result, s = r.stats;
+    renderSettings();
+    if (!scopeState.init) buildScope();
+    $('#result').hidden = false;
+    $('#audit').hidden = false;
+    updateAuditPanels();
+
+    const warns = r.warnings.map((w) => '<div class="msg warn">' + esc(w) + '</div>').join('');
+    const skipped = s.skippedRows ? '<div class="msg warn">' + s.skippedRows + ' row(s) had no GD number and were left out of the working copy.</div>' : '';
+    $('#alerts').innerHTML = warns + skipped;
+
+    $('#facts').innerHTML =
+      '<div><dt>Item rows</dt><dd>' + fmt(s.rows) + '</dd></div>' +
+      '<div><dt>GDs</dt><dd>' + fmt(s.gds) + '</dd></div>' +
+      '<div><dt>Columns in the file</dt><dd>' + s.columnsIn + '</dd></div>' +
+      '<div><dt>Columns kept</dt><dd>' + s.columnsOut + '</dd></div>' +
+      (s.importValue == null ? '' : '<div><dt>Assessed import value (Rs)</dt><dd>' + fmt(s.importValue) + '</dd></div>');
+
+    const names = { paid: 'Paid', statutory: 'Statutory', exempted: 'Exempted', sro: 'Exemption claims', unknown: 'Not recognised' };
+    $('#blocks').innerHTML = '<tr><th>Section</th><th class="num">Columns</th><th>Heads found</th></tr>' +
+      r.blockSummary.map((b) => {
+        let heads;
+        if (b.type === 'sro') heads = '<span class="chip">' + b.sroSlots.slots + ' claim slots (SRO, serial, duty head)</span>';
+        else heads = '<div class="chips">' + b.levies.map((l) => '<span class="chip' + (AuditCore.LEVY_CANON[AuditCore.norm(l)] ? ' core' : '') + '">' + esc(l) + '</span>').join('') + '</div>';
+        return '<tr><td>' + (names[b.type] || b.type) + '</td><td class="num">' + b.columns + '</td><td class="wrap">' + heads + '</td></tr>';
+      }).join('');
+
+    // checks
+    const bad = r.reconcile.filter((x) => x.mismatches > 0);
+    let checks = '';
+    if (r.reconcile.length === 0) checks += '<p class="muted">The Paid, Statutory and Exempted blocks could not be compared.</p>';
+    else if (bad.length === 0) checks += '<p><span class="ok">Statutory = Paid + Exempted</span> holds for every item in all ' + r.reconcile.length + ' tax heads.</p>';
+    else checks += '<div class="msg warn">Statutory does not equal Paid + Exempted (more than Rs 1 apart) for: ' +
+      bad.map((x) => esc(x.levy) + ' (' + x.mismatches + ' of ' + x.rows + ' items)').join(', ') + '.</div>';
+    const f = r.filled.paid + r.filled.statutory + r.filled.exempted;
+    checks += '<p>' + fmt(f) + ' blank tax cells were filled with zero.</p>';
+    if (r.notFound.length) checks += '<p class="muted small">Not in this file (nothing to remove): ' + esc(r.notFound.join(', ')) + '.</p>';
+    $('#checks').innerHTML = checks;
+
+    // totals
+    const core = ['CD', 'ACD', 'RD', 'FED', 'ADD', 'ST', 'AST', 'IT', 'GST'];
+    const keys = core.filter((k) => k in r.totals.paid || k in r.totals.statutory);
+    const other = (blk) => Object.keys(r.totals[blk]).filter((k) => !core.includes(k)).reduce((a, k) => a + r.totals[blk][k], 0);
+    const hasOther = ['paid', 'statutory', 'exempted'].some((b) => other(b) !== 0);
+    let tt = '<tr><th>Head</th><th class="num">Paid</th><th class="num">Statutory</th><th class="num">Exempted</th></tr>';
+    keys.forEach((k) => { tt += '<tr><td>' + k + '</td><td class="num">' + fmt(r.totals.paid[k] || 0) + '</td><td class="num">' + fmt(r.totals.statutory[k] || 0) + '</td><td class="num">' + fmt(r.totals.exempted[k] || 0) + '</td></tr>'; });
+    if (hasOther) tt += '<tr><td>All other heads</td><td class="num">' + fmt(other('paid')) + '</td><td class="num">' + fmt(other('statutory')) + '</td><td class="num">' + fmt(other('exempted')) + '</td></tr>';
+    const grand = (blk) => Object.keys(r.totals[blk]).reduce((a, k) => a + r.totals[blk][k], 0);
+    tt += '<tr class="tot"><td>Grand total</td><td class="num">' + fmt(grand('paid')) + '</td><td class="num">' + fmt(grand('statutory')) + '</td><td class="num">' + fmt(grand('exempted')) + '</td></tr>';
+    $('#totals').innerHTML = tt;
+
+    // status
+    const st = Object.entries(s.statusCounts).sort((a, b) => b[1] - a[1]);
+    $('#statusTbl').innerHTML = st.length
+      ? '<tr><th>GD status</th><th class="num">Item rows</th></tr>' + st.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td class="num">' + fmt(v) + '</td></tr>').join('')
+      : '<tr><td class="muted">No GD Status column found.</td></tr>';
+
+    // dropped columns
+    $('#droppedSummary').textContent = 'Columns removed (' + r.dropped.length + ')';
+    const groups = {};
+    r.dropped.forEach((d) => { (groups[d.reason] = groups[d.reason] || []).push(d.header); });
+    $('#dropped').innerHTML = Object.entries(groups).map(([reason, list]) =>
+      '<h3>' + esc(reason.charAt(0).toUpperCase() + reason.slice(1)) + ' (' + list.length + ')</h3><div class="chips">' +
+      list.map((h) => '<span class="chip">' + esc(h) + '</span>').join('') + '</div>').join('');
+
+    // preview
+    const paidPos = r.meta.map((m, i) => (m.block === 'paid' ? i : -1)).filter((i) => i >= 0);
+    const n = Math.min(8, r.rows.length);
+    let pv = '<tr>' + r.headers.map((h) => '<th>' + esc(h) + '</th>').join('') + '<th class="calc">Total Paid</th></tr>';
+    for (let i = 0; i < n; i++) {
+      const sum = paidPos.reduce((a, p) => a + (typeof r.rows[i][p] === 'number' ? r.rows[i][p] : 0), 0);
+      pv += '<tr>' + r.rows[i].map((v) => '<td title="' + esc(v) + '">' + esc(v instanceof Date ? v.toISOString().slice(0, 10) : (v == null ? '' : v)) + '</td>').join('') + '<td class="calc num">' + fmt(sum) + '</td></tr>';
+    }
+    $('#preview').innerHTML = pv;
+    $('#loadMsg').innerHTML = '';
+    if (curStep === 1) goStep(2);
+  }
+
+  /* ---------- audit scope ---------- */
+  function isoDay(v) {
+    if (v == null || v === '') return '';
+    if (v instanceof Date) return isNaN(v) ? '' : v.toISOString().slice(0, 10);
+    if (typeof v === 'number') return v > 20000 && v < 80000 ? new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10) : '';
+    const t = String(v).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
+    const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    let m = t.match(/^(\d{1,2})[-\/. ](\d{1,2}|[A-Za-z]{3})[A-Za-z]*[-\/. ,]+(\d{4})/);
+    if (m) {
+      const mo = /\d/.test(m[2]) ? Number(m[2]) : MON[m[2].toLowerCase()], d = Number(m[1]);
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return m[3] + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      return '';
+    }
+    const d = new Date(t);
+    return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+  }
+  const HEAD_SHORT = { ITAX: 'IT', ADDSALETAX: 'AST', CUSDUTY: 'CD', ADDCUSDUTY: 'ACD', SALESTAX: 'ST', REGDUTY: 'RD', FED: 'FED', FEDEXCISE: 'FED', ADD: 'ADD', ANTIDUMPING: 'ADD' };
+  const nSro = (t) => String(t == null ? '' : t).toLowerCase().replace(/schedule/g, '').replace(/[^a-z0-9]/g, '');
+  const nSrl = (t) => String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const txt = (v) => (v == null ? '' : String(v).trim());
+  const niceDay = (d) => { const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return d.slice(8, 10) + '-' + m[Number(d.slice(5, 7)) - 1] + '-' + d.slice(0, 4); };
+
+  function buildScope() {
+    const r = result, nh = r.headers.map(AuditCore.norm);
+    const ix = (names) => nh.findIndex((x) => names.includes(x));
+    const iNtn = ix(['ntn']), iName = ix(['importername']);
+    const st = scopeState;
+    st.init = true; st.imp = new Set(); st.hs = new Set(); st.hsPick = 0;
+    $('#impFilter').value = ''; $('#hsFilter').value = '';
+
+    // importers: one entry per NTN and name
+    const impCount = new Map();
+    st.impKeys = r.rows.map((row) => {
+      const ntn = iNtn >= 0 && row[iNtn] != null ? String(row[iNtn]).trim() : '';
+      const name = iName >= 0 && row[iName] != null ? String(row[iName]).trim() : '';
+      const key = (name || '(no name)') + '||' + ntn;
+      impCount.set(key, (impCount.get(key) || 0) + 1);
+      return key;
+    });
+    st.impItems = [...impCount.entries()].map(([key, n]) => {
+      const [name, ntn] = key.split('||');
+      return { key, label: name + (ntn ? ' (NTN ' + ntn + ')' : ''), n };
+    }).sort((a, b) => b.n - a.n);
+
+    // HS codes: assessed, declared, or the single HS column
+    st.hsCols = [];
+    const iA = ix(['assessedhscode']), iD = ix(['declaredhscode']), iH = ix(['hscode']);
+    if (iA >= 0) st.hsCols.push({ label: 'assessed HS code', idx: iA });
+    if (iH >= 0) st.hsCols.push({ label: 'HS code', idx: iH });
+    if (iD >= 0) st.hsCols.push({ label: 'declared HS code', idx: iD });
+    st.hsKeys = st.hsCols.map((c) => r.rows.map((row) => (row[c.idx] == null || String(row[c.idx]).trim() === '' ? '(blank)' : String(row[c.idx]).trim())));
+    $('#hsColRow').hidden = st.hsCols.length < 2;
+    $('#hsCol').innerHTML = st.hsCols.map((c, k) => '<option value="' + k + '">' + esc(c.label) + '</option>').join('');
+
+    // GD date (read from the GD_Date column even if it is removed from the working copy)
+    st.dayKeys = r.gdDateFound ? r.gdDates.map(isoDay) : null;
+    st.dateFromGD = false;
+    // fallback: the date at the end of the GD number, e.g. KPAF-HC-54391-20-02-2026
+    const gdDay = (g) => { const m = String(g == null ? '' : g).match(/(\d{2})-(\d{2})-(\d{4})\s*$/); return m ? isoDay(m[1] + '-' + m[2] + '-' + m[3]) : ''; };
+    if (!st.dayKeys || !st.dayKeys.some(Boolean)) {
+      const g = r.rows.map((row) => gdDay(row[r.positions.gd]));
+      if (g.some(Boolean)) { st.dayKeys = g; st.dateFromGD = true; }
+    } else st.dayKeys = st.dayKeys.map((d, i) => d || gdDay(r.rows[i][r.positions.gd]));
+    $('#dFrom').value = ''; $('#dTo').value = '';
+    $('#boxDate').hidden = !st.dayKeys;
+    if (st.dayKeys) {
+      const days = st.dayKeys.filter(Boolean).sort();
+      $('#dateHint').textContent = (days.length ? 'GD dates in the file run from ' + niceDay(days[0]) + ' to ' + niceDay(days[days.length - 1]) + '. Both ends are included.' : 'No usable dates were found in the GD_Date column.') + (st.dateFromGD ? ' (Dates read from the GD numbers, as there is no GD_Date column.)' : '');
+      const fys = new Map(); days.forEach((d) => { const y = fyOf(d); fys.set(y, (fys.get(y) || 0) + 1); });
+      st.fys = new Set();
+      $('#fyList').innerHTML = [...fys.keys()].sort().map((y) => '<label><input type="checkbox" class="fyChk" value="' + y + '"> ' + fyLabel(y) + ' (' + fmt(fys.get(y)) + ' items)</label>').join('');
+    }
+
+    // unit price
+    const iUp = ix(['unitprice']);
+    st.prices = iUp >= 0 ? r.rows.map((row) => (typeof row[iUp] === 'number' ? row[iUp] : null)) : null;
+    $('#pMin').value = ''; $('#pMax').value = '';
+    $('#boxPrice').hidden = !st.prices;
+    if (st.prices) {
+      const pv = st.prices.filter((x) => x !== null);
+      $('#priceHint').textContent = pv.length ? 'Unit prices in the file run from ' + Math.min.apply(null, pv).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' to ' + Math.max.apply(null, pv).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ', in the currency of each GD.' : '';
+    }
+
+    // exemption claimed: SRO / serial / duty head triples, grouped by SRO (without the word schedule) and serial
+    const sroIdx = r.meta.map((m, i) => (m.block === 'sro' ? i : -1)).filter((i) => i >= 0);
+    st.claims = new Set(); st.clmFilterReset = true; $('#clmFilter').value = '';
+    st.claimKeys = r.rows.map(() => []);
+    const info = new Map();
+    for (let g = 0; g + 2 < sroIdx.length; g += 3) {
+      const a = sroIdx[g], b = sroIdx[g + 1], c = sroIdx[g + 2];
+      r.rows.forEach((row, ri) => {
+        const sro = txt(row[a]), srl = txt(row[b]), head = txt(row[c]);
+        if (!sro && !srl) return;
+        const key = nSro(sro) + '|' + nSrl(srl);
+        if (!st.claimKeys[ri].includes(key)) st.claimKeys[ri].push(key);
+        const it = info.get(key) || { variants: new Map(), heads: new Set() };
+        const label = sro + (srl ? ', serial ' + srl : '');
+        it.variants.set(label, (it.variants.get(label) || 0) + 1);
+        if (head) it.heads.add(HEAD_SHORT[head.toUpperCase()] || head);
+        info.set(key, it);
+      });
+    }
+    const claimCount = new Map();
+    st.claimKeys.forEach((ks) => ks.forEach((k) => claimCount.set(k, (claimCount.get(k) || 0) + 1)));
+    st.claimItems = [...info.entries()].map(([key, it]) => {
+      const best = [...it.variants.entries()].sort((x, y) => y[1] - x[1])[0][0];
+      return { key, label: best + (it.heads.size ? ' (' + [...it.heads].join(', ') + ')' : ''), n: claimCount.get(key) || 0 };
+    }).sort((x, y) => y.n - x.n);
+    $('#boxClaim').hidden = !st.claimItems.length;
+
+    const none = !st.impItems.length && !st.hsCols.length && !st.dayKeys && !st.prices && !st.claimItems.length;
+    $('#scopeSel').disabled = none;
+    renderScopeLists();
+  }
+
+  function hsItemsFor(pick) {
+    const keys = scopeState.hsKeys[pick] || [], m = new Map();
+    keys.forEach((k) => m.set(k, (m.get(k) || 0) + 1));
+    return [...m.entries()].map(([key, n]) => ({ key, label: key, n })).sort((a, b) => b.n - a.n);
+  }
+
+  function renderList(sel, items, selected, filterSel) {
+    const f = $(filterSel).value.trim().toLowerCase();
+    const shown = items.filter((x) => !f || x.label.toLowerCase().includes(f));
+    const cap = 400;
+    $(sel).innerHTML = shown.slice(0, cap).map((x) =>
+      '<label><input type="checkbox" data-key="' + esc(x.key) + '"' + (selected.has(x.key) ? ' checked' : '') + '><span>' + esc(x.label) + '</span><span class="n">' + fmt(x.n) + ' items</span></label>'
+    ).join('') + (shown.length > cap ? '<p class="muted small">Showing the first ' + cap + ' of ' + shown.length + '. Type to narrow the list.</p>' : '') +
+      (shown.length === 0 ? '<p class="muted small">Nothing matches.</p>' : '');
+    return shown;
+  }
+
+  let shownImp = [], shownHs = [], shownClm = [];
+  function renderScopeLists() {
+    const st = scopeState;
+    st.hsItems = hsItemsFor(st.hsPick);
+    shownImp = renderList('#impList', st.impItems, st.imp, '#impFilter');
+    shownHs = renderList('#hsList', st.hsItems, st.hs, '#hsFilter');
+    shownClm = renderList('#clmList', st.claimItems, st.claims, '#clmFilter');
+    updateScopeCount();
+  }
+
+  function scopeLimits() {
+    const num = (sel) => { const v = $(sel).value.trim(); if (v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+    return { from: $('#dFrom').value, to: $('#dTo').value, pMin: num('#pMin'), pMax: num('#pMax') };
+  }
+  function scopeHasFilter() {
+    const st = scopeState, L = scopeLimits();
+    return st.imp.size > 0 || st.hs.size > 0 || st.claims.size > 0 || (st.fys && st.fys.size > 0) || !!L.from || !!L.to || L.pMin !== null || L.pMax !== null;
+  }
+  function consolidatedRows() { const s = new Set(); subsets.filter((x) => x.include).forEach((x) => x.rows.forEach((i) => s.add(i))); return s; }
+  function scopeFlags(noSkip) {
+    const st = scopeState, L = scopeLimits();
+    const done = !noSkip && $('#skipCons') && $('#skipCons').checked ? consolidatedRows() : null;
+    return result.rows.map((_, i) => {
+      if (done && done.has(i)) return false;
+      if (st.fys && st.fys.size && st.dayKeys) { const d = st.dayKeys[i]; if (!d || !st.fys.has(fyOf(d))) return false; }
+      if (st.imp.size && !st.imp.has(st.impKeys[i])) return false;
+      if (st.hs.size && !(st.hsKeys[st.hsPick] && st.hs.has(st.hsKeys[st.hsPick][i]))) return false;
+      if ((L.from || L.to) && st.dayKeys) {
+        const d = st.dayKeys[i];
+        if (!d || (L.from && d < L.from) || (L.to && d > L.to)) return false;
+      }
+      if (st.claims.size && !st.claimKeys[i].some((k) => st.claims.has(k))) return false;
+      if ((L.pMin !== null || L.pMax !== null) && st.prices) {
+        const p = st.prices[i];
+        if (p === null || (L.pMin !== null && p < L.pMin) || (L.pMax !== null && p > L.pMax)) return false;
+      }
+      return true;
+    });
+  }
+
+  function updateScopeCount() {
+    if (!result) return;
+    const flags = scopeFlags(), n = flags.filter(Boolean).length;
+    const gds = new Set(result.rows.filter((_, i) => flags[i]).map((row) => row[result.positions.gd])).size;
+    const raw = scopeFlags(true), done = consolidatedRows();
+    const already = raw.filter((f, i) => f && done.has(i)).length, skip = $('#skipCons').checked;
+    $('#scopeCount').textContent = (!scopeHasFilter()
+      ? 'No filter is set yet, so every item would be in scope (' + fmt(result.rows.length) + ' items).'
+      : fmt(n) + ' of ' + fmt(result.rows.length) + ' items are in scope (' + fmt(gds) + ' GDs).') +
+      (already ? ' ' + fmt(already) + ' of the matching items are already in a ticked consolidated subset' + (skip ? ' and are skipped.' : ' and would be counted again.') : '');
+  }
+
+  function scopeText() {
+    const st = scopeState, parts = [];
+    const brief = (set, items) => {
+      const labels = items.filter((x) => set.has(x.key)).map((x) => x.label);
+      return labels.slice(0, 3).join('; ') + (labels.length > 3 ? ' and ' + (labels.length - 3) + ' more' : '');
+    };
+    if (st.imp.size) parts.push('Importer: ' + brief(st.imp, st.impItems));
+    if (st.hs.size) parts.push((st.hsCols[st.hsPick] ? st.hsCols[st.hsPick].label.replace(/^./, (c) => c.toUpperCase()) : 'HS code') + ': ' + brief(st.hs, st.hsItems));
+    if (st.claims.size) parts.push('Exemption claimed: ' + brief(st.claims, st.claimItems));
+    const L = scopeLimits();
+    if (st.fys && st.fys.size) parts.push('GD date: ' + fyListText([...st.fys]));
+    if (L.from || L.to) parts.push('GD date: ' + (L.from ? 'from ' + niceDay(L.from) : '') + (L.from && L.to ? ' ' : '') + (L.to ? 'to ' + niceDay(L.to) : ''));
+    if (L.pMin !== null || L.pMax !== null) parts.push('Unit price: ' + (L.pMin !== null ? 'from ' + L.pMin : '') + (L.pMin !== null && L.pMax !== null ? ' ' : '') + (L.pMax !== null ? 'to ' + L.pMax : ''));
+    return parts.join(' | ');
+  }
+
+  function wireScope() {
+    const st = scopeState;
+    $('#impList').addEventListener('change', (e) => { const k = e.target.dataset.key; if (k == null) return; if (e.target.checked) st.imp.add(k); else st.imp.delete(k); updateScopeCount(); });
+    $('#hsList').addEventListener('change', (e) => { const k = e.target.dataset.key; if (k == null) return; if (e.target.checked) st.hs.add(k); else st.hs.delete(k); updateScopeCount(); });
+    $('#impFilter').addEventListener('input', () => { shownImp = renderList('#impList', st.impItems, st.imp, '#impFilter'); });
+    $('#hsFilter').addEventListener('input', () => { shownHs = renderList('#hsList', st.hsItems, st.hs, '#hsFilter'); });
+    $('#impAll').addEventListener('click', () => { shownImp.forEach((x) => st.imp.add(x.key)); renderScopeLists(); });
+    $('#impNone').addEventListener('click', () => { st.imp.clear(); renderScopeLists(); });
+    $('#hsAll').addEventListener('click', () => { shownHs.forEach((x) => st.hs.add(x.key)); renderScopeLists(); });
+    $('#hsNone').addEventListener('click', () => { st.hs.clear(); renderScopeLists(); });
+    $('#clmList').addEventListener('change', (e) => { const k = e.target.dataset.key; if (k == null) return; if (e.target.checked) st.claims.add(k); else st.claims.delete(k); updateScopeCount(); });
+    $('#clmFilter').addEventListener('input', () => { shownClm = renderList('#clmList', st.claimItems, st.claims, '#clmFilter'); });
+    $('#clmAll').addEventListener('click', () => { shownClm.forEach((x) => st.claims.add(x.key)); renderScopeLists(); });
+    $('#clmNone').addEventListener('click', () => { st.claims.clear(); renderScopeLists(); });
+    ['#dFrom', '#dTo', '#pMin', '#pMax'].forEach((id) => $(id).addEventListener('input', updateScopeCount));
+    $('#fyList').addEventListener('change', (e) => { if (!e.target.classList.contains('fyChk')) return; st.fys = new Set([...document.querySelectorAll('.fyChk:checked')].map((x) => Number(x.value))); if (st.fys.size) { $('#dFrom').value = ''; $('#dTo').value = ''; } updateScopeCount(); });
+    ['#dFrom', '#dTo'].forEach((id) => $(id).addEventListener('input', () => { if ($('#dFrom').value || $('#dTo').value) { st.fys = new Set(); document.querySelectorAll('.fyChk').forEach((x) => { x.checked = false; }); } }));
+    $('#skipCons').addEventListener('change', updateScopeCount);
+    $('#hsCol').addEventListener('change', (e) => { st.hsPick = Number(e.target.value); st.hs.clear(); renderScopeLists(); });
+    ['#scopeAll', '#scopeSel'].forEach((id) => $(id).addEventListener('change', updateAuditPanels));
+  }
+
+  /* ---------- audit setup ---------- */
+  const LEVS = ['CD', 'ACD', 'RD', 'FED', 'ADD', 'ST', 'AST', 'IT'];
+  function updateLevyCards() {
+    LEVS.forEach((k) => {
+      const m = $('#mode_' + k).value;
+      $('#rateWrap_' + k).hidden = !(m === 'typed' || m === 'conc');
+      $('#rateLbl_' + k).textContent = m === 'conc' ? 'Concession rate %' : 'Rate %';
+      $('#statWrap_' + k).hidden = m !== 'conc';
+    });
+  }
+  function updateAuditPanels() {
+    const c = $('#aspC').checked;
+    $('#panelScope').hidden = !$('#scopeSel').checked;
+    $('#panelV').hidden = !$('#aspV').checked;
+    $('#panelC').hidden = !c;
+    $('#panelE').hidden = !$('#aspE').checked || c;
+    $('#panelG').hidden = !$('#aspG').checked;
+    if ($('#aspE').checked && c) {
+      $('#auditMsg').innerHTML = '<div class="msg warn">With Classification ticked, the rates you enter above replace the claimed exemptions, so the Exemption options are not used.</div>';
+    } else if ($('#auditMsg').querySelector('.warn')) {
+      $('#auditMsg').innerHTML = '';
+    }
+    if (result) {
+      const present = new Set(result.meta.filter((m) => m.canon && (m.block === 'paid' || m.block === 'statutory')).map((m) => m.canon));
+      LEVS.forEach((k) => { const el = $('#deny_' + k); el.disabled = !present.has(k); if (el.disabled) el.checked = false; });
+    }
+  }
+
+  function numOrNull(sel) {
+    const v = $(sel).value.trim();
+    if (v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function readSetup() {
+    const problems = [];
+    const negPick = document.querySelector('input[name="negMode"]:checked');
+    const setup = { negMode: negPick ? negPick.value : null, scope: { on: false }, valuation: { on: $('#aspV').checked }, classification: { on: $('#aspC').checked }, exemption: { on: $('#aspE').checked }, gst: { on: $('#aspG').checked } };
+    if ($('#scopeSel').checked) {
+      const st = scopeState;
+      const L = scopeLimits();
+      if (!scopeHasFilter()) problems.push('Set at least one filter (importer, HS code, GD date, exemption or unit price), or choose All items in the sheet.');
+      else if (L.from && L.to && L.from > L.to) problems.push('The GD date range starts after it ends.');
+      else if (L.pMin !== null && L.pMax !== null && L.pMin > L.pMax) problems.push('The unit price range starts above where it ends.');
+      else {
+        const flags = scopeFlags();
+        if (!flags.some(Boolean)) problems.push('No item passes all the filters you set.');
+        setup.scope = { on: true, flags: flags, text: scopeText() };
+      }
+    }
+    if (setup.valuation.on) {
+      const price = numOrNull('#vPrice'), land = numOrNull('#vLand');
+      if (Number.isNaN(price) || (price !== null && price <= 0)) problems.push('The audited unit price must be a number above zero, or left blank.');
+      if (land === null || Number.isNaN(land) || land < 0) problems.push('Landing charges must be a number, for example 1.');
+      setup.valuation.price = price; setup.valuation.landingPct = land;
+    }
+    if (setup.classification.on) {
+      const hs = $('#cHs').value.trim();
+      if (!hs) problems.push('Enter the audited HS code.');
+      const rates = {}, modes = {};
+      LEVS.forEach((k) => {
+        const mode = $('#mode_' + k).value;
+        if (mode === 'typed' || mode === 'conc') {
+          const v = numOrNull('#rate_' + k);
+          if (v === null || Number.isNaN(v) || v < 0) problems.push('Enter the ' + (mode === 'conc' ? 'concession ' : '') + k + ' rate as a number of zero or more.');
+          else { modes[k] = { mode: mode, rate: v }; if (mode === 'typed') rates[k] = v; }
+          if (mode === 'conc') {
+            const ns = numOrNull('#nstat_' + k);
+            if (Number.isNaN(ns) || (ns !== null && ns < 0)) problems.push('The ' + k + ' statutory rate at the audited HS code must be a number of zero or more, or left blank.');
+            else if (ns !== null && modes[k]) modes[k].stat = ns;
+          }
+        } else if (mode === 'statutory') modes[k] = { mode: mode };
+      });
+      setup.classification.hs = hs; setup.classification.rates = rates; setup.classification.modes = modes; setup.classification.concScope = $('#cScope').value;
+    }
+    if (setup.exemption.on && !setup.classification.on) {
+      const deny = {};
+      LEVS.forEach((k) => { if ($('#deny_' + k).checked) deny[k] = true; });
+      if (!Object.keys(deny).length) problems.push('Tick at least one levy on which the exemption is not due.');
+      setup.exemption.deny = deny;
+    }
+    if (setup.gst.on) {
+      const up = numOrNull('#gUp');
+      if (up === null || Number.isNaN(up) || up <= 0) problems.push('Enter the retail price uplift, for example 130.');
+      setup.gst.upliftPct = up;
+    }
+    return { setup, problems };
+  }
+
+  function fillOf(argb) { return { type: 'pattern', pattern: 'solid', fgColor: { argb } }; }
+  const YELLOW = 'FFFFF2B3', GREEN = 'FFD7F0DC', GREY = 'FFE3E8ED', LGREEN = 'FFCDEBC8', TOTAL = 'FFD4E6F7';
+  const kindColour = (kind) => (kind === 'input' ? GREEN : kind === 'diff' ? LGREEN : kind === 'total' ? TOTAL : YELLOW);
+  const kindClass = (kind) => (kind === 'input' ? 'input' : kind === 'diff' ? 'diff' : kind === 'total' ? 'tot' : 'calc');
+
+  /* ---------- workbook output ---------- */
+  // Check the setup and work the audit out. No workbook is made here. Returns null when something needs fixing.
+  function prepare() {
+    if (!result || !wb) return null;
+    const msg = $('#auditMsg');
+    const { setup, problems } = readSetup();
+    if (problems.length) { msg.innerHTML = problems.map((p) => '<div class="msg err" role="alert">' + esc(p) + '</div>').join(''); return null; }
+    msg.innerHTML = '';
+    addedSheetIds.forEach((id) => { try { wb.removeWorksheet(id); } catch (e) { /* already gone */ } });
+    addedSheetIds = [];
+    let name = 'Audit Working', k = 2;
+    while (wb.getWorksheet(name)) name = 'Audit Working (' + (k++) + ')';
+    const model = AuditEngine.build(result, setup, { sheetName: name, fileName: fileName });
+    if (model.errors.length) {
+      msg.innerHTML = model.errors.map((p) => '<div class="msg err" role="alert">' + esc(p) + '</div>').join('');
+      return null;
+    }
+    return { model: model, name: name, setup: setup };
+  }
+
+  /* ---------- consolidation of subsets ---------- */
+  let subsets = [], subSeq = 0;
+  const ASP_SHORT = (S) => [S.valuation.on && 'Valuation', S.classification.on && 'Classification', S.exemption.on && !S.classification.on && 'Exemption', S.gst.on && 'GST'].filter(Boolean).join(' + ') || 'No aspect';
+  const fyOf = (d) => { const y = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); const s0 = m >= 7 ? y : y - 1; return s0; };
+  const fyLabel = (s0) => 'FY ' + s0 + '-' + String((s0 + 1) % 100).padStart(2, '0');
+  function fyListText(ys) {
+    ys = [...new Set(ys)].sort((a, b) => a - b);
+    if (!ys.length) return '';
+    const consec = ys.every((y, k) => k === 0 || y === ys[k - 1] + 1);
+    if (ys.length === 1) return fyLabel(ys[0]);
+    return consec ? fyLabel(ys[0]) + ' to ' + fyLabel(ys[ys.length - 1]) : ys.map(fyLabel).join(', ');
+  }
+  // the time basis a subset actually covers, always stated
+  function subsetPeriod(S) {
+    const st = scopeState, days = st.dayKeys || [];
+    const flags = S.scope && S.scope.on ? S.scope.flags : result.rows.map(() => true);
+    const ds = days.filter((d, i) => d && flags[i]).sort();
+    const span = ds.length ? niceDay(ds[0]) + ' to ' + niceDay(ds[ds.length - 1]) : 'no GD dates';
+    const nItems = flags.filter(Boolean).length;
+    if (!(S.scope && S.scope.on)) return 'All dates (' + span + ')';
+    const L = scopeLimits();
+    let basis = '';
+    if (st.fys && st.fys.size) basis = fyListText([...st.fys]);
+    else if (L.from || L.to) {
+      const whole = L.from && L.to && /-07-01$/.test(L.from) && /-06-30$/.test(L.to) && Number(L.to.slice(0, 4)) > Number(L.from.slice(0, 4));
+      if (whole) { const ys = []; for (let y = Number(L.from.slice(0, 4)); y < Number(L.to.slice(0, 4)); y++) ys.push(y); basis = fyListText(ys); }
+      else basis = (L.from ? niceDay(L.from) : 'start (' + (ds[0] ? niceDay(ds[0]) : '-') + ')') + ' to ' + (L.to ? niceDay(L.to) : 'end (' + (ds.length ? niceDay(ds[ds.length - 1]) : '-') + ')');
+    }
+    const manual = st.imp.size || st.hs.size || st.claims.size || L.pMin !== null || L.pMax !== null;
+    const skipped = flags.length && scopeFlags(true).filter(Boolean).length !== nItems;
+    if (!manual && !skipped) return basis;
+    let inner = basis;
+    if (!inner) { const ys = [...new Set(ds.map(fyOf))]; inner = ys.length === 1 ? fyLabel(ys[0]) + ', ' + span : span; }
+    return 'Selected items (' + fmt(nItems) + ') · ' + inner;
+  }
+  function defaultSubsetLabel(S) { return subsetPeriod(S) + ' ' + ASP_SHORT(S); }
+  function setupSig(P) {
+    const flags = P.setup.scope.on ? P.setup.scope.flags : result.rows.map(() => true);
+    const c = JSON.parse(JSON.stringify(P.setup)); if (c.scope) { delete c.scope.flags; delete c.scope.text; }
+    return flags.map((f) => (f ? 1 : 0)).join('') + '|' + JSON.stringify(c);
+  }
+  function updateConsButtons(P) {
+    const sig = P && P.model.summary ? setupSig(P) : null, dup = sig && subsets.some((x) => x.sig === sig);
+    ['#consAdd', '#pvCons'].forEach((id) => { const b = $(id); if (!b) return; b.disabled = !sig || dup; b.textContent = dup ? 'Already in consolidation' : 'Add to consolidation'; });
+  }
+  function resetSubsets() { subsets = []; renderSubsets(); }
+  function addSubset(P, label) {
+    const msg = $('#consMsg');
+    if (!P || !P.model.summary) { msg.innerHTML = '<div class="msg err">Work out an audit first.</div>'; return false; }
+    if (P.model.needsNegChoice) { msg.innerHTML = '<div class="msg err">Choose what to do with the negative differences before you add this subset.</div>'; return false; }
+    const sig = setupSig(P);
+    if (subsets.some((x) => x.sig === sig)) { msg.innerHTML = '<div class="msg warn">This subset, with the same items and settings, is already in the consolidation.</div>'; updateConsButtons(P); return false; }
+    const period = subsetPeriod(P.setup);
+    label = String(label || '').trim() || defaultSubsetLabel(P.setup);
+    let l = label, k = 2; while (subsets.some((x) => x.label === l)) l = label + ' (' + (k++) + ')';
+    const flags = P.setup.scope.on ? P.setup.scope.flags : result.rows.map(() => true);
+    const tev = P.model.store.tev || [];
+    subsets.push({ id: ++subSeq, label: l, period: period, sig: sig, setup: JSON.parse(JSON.stringify(P.setup)), include: true,
+      rows: flags.map((f, i) => (f ? i : -1)).filter((i) => i >= 0), evRows: tev.filter((v, i) => flags[i] && v > 0).length, evaded: P.model.totals.evaded });
+    msg.innerHTML = '<div class="msg ok-box">Added "' + esc(l) + '" to the consolidation. Go back to change the items or the settings and add another subset.</div>';
+    renderSubsets(); updateConsButtons(P);
+    return true;
+  }
+  function consIncluded() { return subsets.filter((x) => x.include); }
+  function itemLabel(i) {
+    const nh = result.headers.map(AuditCore.norm), it = nh.findIndex((h) => h === 'itemid');
+    const row = result.rows[i]; return 'GD ' + row[result.positions.gd] + ', item ' + (it >= 0 && row[it] != null ? row[it] : '(row ' + (i + 2) + ')');
+  }
+  function consDuplicates(subs) {
+    const m = new Map();
+    subs.forEach((s) => s.rows.forEach((i) => { const a = m.get(i) || []; a.push(s.label); m.set(i, a); }));
+    return [...m.entries()].filter(([, a]) => a.length > 1).map(([i, a]) => ({ i, labels: a }));
+  }
+  function renderSubsets() {
+    const box = $('#consList');
+    if (!box) return;
+    if (curStep === 4) docRefresh();
+    box.innerHTML = subsets.length ? '<table class="small"><tr><th>Use</th><th>Subset and period</th><th>Sheet name &amp; description</th><th class="num">Figures</th><th></th></tr>' +
+      subsets.map((s) => '<tr><td><input type="checkbox" class="consInc" data-id="' + s.id + '"' + (s.include ? ' checked' : '') + ' aria-label="Include ' + esc(s.label) + '"></td><td><b>' + esc(s.label) + '</b><div class="muted">' + esc(s.period) + '</div></td><td class="consNames"><input type="text" class="consSheet" data-id="' + s.id + '" maxlength="31" value="' + esc(subsetNames(s).sum) + '" aria-label="Sheet name for ' + esc(s.label) + '"><span class="consErr" role="alert"></span><input type="text" class="consDesc" data-id="' + s.id + '" maxlength="120" placeholder="Short description (optional)" value="' + esc(s.desc || '') + '" aria-label="Description for ' + esc(s.label) + '"></td><td class="num">' + fmt(s.rows.length) + ' items<br>' + fmt(s.evRows) + ' evasion rows<br><b>Rs ' + fmt(s.evaded) + '</b></td><td><button type="button" class="quiet consDel" data-id="' + s.id + '">Remove</button></td></tr>').join('') + '</table>'
+      : '<p class="muted small">No subsets saved yet. The download holds only the audit above.</p>';
+    const inc = consIncluded(), d = consDuplicates(inc);
+    $('#consDup').hidden = !d.length;
+    if (d.length) $('#consDupText').innerHTML = fmt(d.length) + ' item(s) are in more than one ticked subset, so their evasion would be counted more than once: ' +
+      d.slice(0, 8).map((x) => esc(itemLabel(x.i)) + ' (' + esc(x.labels.join('; ')) + ')').join(', ') + (d.length > 8 ? ', ...' : '') + '. Untick a subset, or tick the box to count them anyway.';
+    else $('#dupOk').checked = false;
+    $('#consNote').textContent = inc.length ? 'Download will hold the ' + inc.length + ' ticked subset(s), each as its own Summary, GD Wise Summary (GDW) and GD Wise Differential (GDD) sheets, plus Consolidated Summary, Consolidated GD Wise Differential and Consolidated Working Sheet. Add the audit above first if you want it in too.' : '';
+    try { updateConsButtons(reviewP); if (result) updateScopeCount(); } catch (e) { /* not ready yet */ }
+    const pc = $('#pvConsCount'); if (pc) pc.textContent = subsets.length ? inc.length + ' of ' + subsets.length + ' subset(s) ticked for consolidation' : '';
+  }
+  const BAD_SHEET = /[\[\]:*?\/\\]/;
+  function autoSheet(prefix, label) { return (prefix + ' ' + label).replace(/[\[\]:*?\/\\]/g, '-').replace(/^'+|'+$/g, '').slice(0, 31).trim(); }
+  const suf3 = (b, x) => (b.length + 4 <= 31 ? b : b.slice(0, 27).trim()) + ' ' + x;
+  function subsetNames(s) {
+    if (s.sheet) return { sum: s.sheet, work: s.sheet.length + 3 <= 31 ? s.sheet + ' WS' : s.sheet.slice(0, 28).trim() + ' WS', gdw: suf3(s.sheet, 'GDW'), gdd: suf3(s.sheet, 'GDD') };
+    const sum = autoSheet('Summary', s.label);
+    return { sum, work: autoSheet('Working', s.label), gdw: suf3(sum, 'GDW'), gdd: suf3(sum, 'GDD') };
+  }
+  function checkSheetName(v, s) {
+    if (!v) return 'Give the sheet a name.';
+    if (v.length > 31) return 'Sheet names can be 31 characters at most.';
+    if (BAD_SHEET.test(v)) return 'Sheet names cannot hold [ ] : * ? / \\';
+    if (/^'|'$/.test(v)) return 'Sheet names cannot start or end with an apostrophe.';
+    const low = v.toLowerCase(), mine = subsetNames(Object.assign({}, s, { sheet: v })), wn = mine.work.toLowerCase(), extra = [mine.gdw, mine.gdd].map((x) => x.toLowerCase());
+    const other = [];
+    subsets.forEach((o) => { if (o.id !== s.id) { const n = subsetNames(o); other.push(n.sum.toLowerCase(), n.work.toLowerCase(), n.gdw.toLowerCase(), n.gdd.toLowerCase()); } });
+    if (wb) wb.worksheets.filter((w) => !addedSheetIds.includes(w.id)).forEach((w) => other.push(w.name.toLowerCase()));
+    other.push('consolidated summary', 'consol. gd wise summary', 'consol. gd wise differential', 'consolidated working sheet', 'summary of audit', 'audit working', 'gd wise summary', 'gd wise differential');
+    if (other.includes(low) || other.includes(wn) || extra.some((x) => other.includes(x))) return 'Another sheet already has this name.';
+    return '';
+  }
+  function safeSheet(prefix, label, used) {
+    const base = (prefix + ' ' + label).replace(/[\[\]:*?\/\\]/g, '-').replace(/^'+|'+$/g, '').slice(0, 31).trim();
+    let n = base, k = 2;
+    const taken = (x) => used.has(x.toLowerCase()) || wb.worksheets.some((w) => w.name.toLowerCase() === x.toLowerCase());
+    while (taken(n)) { const suf = ' (' + (k++) + ')'; n = base.slice(0, 31 - suf.length) + suf; }
+    used.add(n.toLowerCase());
+    return n;
+  }
+
+  function gdAggregate(built, q) {
+    const gd = new Map();
+    built.forEach((b) => {
+      const T = b.model.summary.gdTable, sc = T.aiv ? 5 : 4, D = b.model.summary._d, sq = D ? q(D.name) : '', off = D ? D.off : 0;
+      T.rows.forEach((g) => {
+        const it = gd.get(g.gd) || { gd: g.gd, imp: g.importer, paid: [], pay: [], pv: 0, qv: 0 };
+        T.heads.forEach((k, j) => { const pc = sc + 1 + 3 * j; it.paid.push(sq + colLetter(pc) + (g.r - off)); it.pay.push(sq + colLetter(pc + 1) + (g.r - off)); it.pv += g.heads[k].paid; it.qv += g.heads[k].pay; });
+        gd.set(g.gd, it);
+      });
+    });
+    return [...gd.values()];
+  }
+  const GD_HDR = ['Sr. No', 'GD No', 'Importer Name', 'Paid Total', 'Audited Total', 'Evaded Total'];
+  // ---- Consol. GD Wise Summary: own sheet so it can print landscape while the Consolidated Summary stays portrait ----
+  function writeGdSummary(built, q, box, MONEY, opts) {
+    const list = gdAggregate(built, q), BR = AuditEngine.BRAND;
+    const gs = wb.addWorksheet(opts ? opts.name : 'Consol. GD Wise Summary', { views: [{ state: 'frozen', ySplit: 3 }] });
+    addedSheetIds.push(gs.id);
+    [8, 30, 46, 18, 18, 18].forEach((w, i) => { gs.getColumn(i + 1).width = w; });
+    gs.getCell('A1').value = 'GD-wise Summary (Rs)'; gs.getCell('A1').font = { bold: true, size: 14 }; gs.mergeCells('A1:C1');
+    gs.getCell('D1').value = BR.text; gs.getCell('D1').font = { bold: true }; gs.getCell('D1').alignment = { horizontal: 'right' }; gs.mergeCells('D1:E1');
+    gs.getCell('F1').value = BR.box; gs.getCell('F1').font = { bold: true, color: { argb: BR.fg } }; gs.getCell('F1').fill = fillOf(BR.bg); gs.getCell('F1').alignment = { horizontal: 'center' };
+    gs.getCell('A2').value = opts ? opts.desc : 'Every GD with a differential in the ' + built.length + ' ticked subset(s) of ' + fileName + '; a GD found in more than one subset is shown once with its figures added up.';
+    gs.mergeCells('A2:F2'); gs.getCell('A2').alignment = { wrapText: true, vertical: 'top' }; gs.getRow(2).height = 30;
+    GD_HDR.forEach((h, i) => { const c = gs.getRow(3).getCell(i + 1); c.value = h; c.font = { bold: true }; c.fill = fillOf('FFD4E6F7'); c.border = box; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; });
+    let r = 3;
+    list.forEach((it, k) => {
+      const row = gs.getRow(++r), cl = (j, v, o) => { const c = row.getCell(j); c.value = v; c.border = box; if (o) Object.assign(c, o); return c; };
+      cl(1, k + 1, { alignment: { horizontal: 'center' } }); cl(2, it.gd); cl(3, it.imp, { alignment: { wrapText: true, vertical: 'top' } });
+      cl(4, { formula: it.paid.length ? it.paid.join('+') : '0', result: it.pv }, { numFmt: MONEY });
+      cl(5, { formula: it.pay.length ? it.pay.join('+') : '0', result: it.qv }, { numFmt: MONEY });
+      cl(6, { formula: 'E' + r + '-D' + r, result: it.qv - it.pv }, { numFmt: MONEY, font: { bold: true } });
+    });
+    const gT = ++r, n = list.length;
+    gs.getRow(gT).getCell(1).value = 'Total: ' + n + ' GD(s)'; gs.mergeCells(gT, 1, gT, 3);
+    const tv = [list.reduce((a, x) => a + x.pv, 0), list.reduce((a, x) => a + x.qv, 0)]; tv.push(tv[1] - tv[0]);
+    [4, 5, 6].forEach((j, i) => { const c = gs.getRow(gT).getCell(j); c.value = { formula: n ? 'SUM(' + colLetter(j) + '4:' + colLetter(j) + (gT - 1) + ')' : '0', result: tv[i] }; c.numFmt = MONEY; });
+    for (let j = 1; j <= 6; j++) { const c = gs.getRow(gT).getCell(j); c.font = { bold: true }; c.fill = fillOf('FFE3E8ED'); c.border = box; }
+    putPrep(gs, gT + 1, 1, 6);
+    gs.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printArea: 'A1:F' + (gT + 1), printTitlesRow: '3:3', horizontalCentered: true,
+      margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 } };
+    gs.headerFooter.oddFooter = gdFooter();
+  }
+  // ---- Consolidated Summary: same layout as the Summary of Audit, every figure a formula summing the subset Summary sheets ----
+  function writeConsSummary(built, q, box, MONEY, dups) {
+    const ss = wb.addWorksheet(safeSheet('Consolidated Summary', '', new Set()));
+    addedSheetIds.push(ss.id);
+    // where each labelled row sits on a subset's Summary sheet, with its C, D, E values
+    const where = (m) => {
+      const out = {}; let inHeads = false;
+      m.summary.rows.slice(0, m.summary.printRows || m.summary.rows.length).forEach((cells, ri) => {
+        const lab = cells[0] && String(cells[0].v == null ? '' : cells[0].v);
+        if (lab === 'Head') { inHeads = true; return; }
+        if (lab === 'Total' && inHeads) { out['@Total'] = { r: ri + 1, cells }; inHeads = false; return; }
+        if (lab) out[(inHeads ? '#' : '') + lab] = { r: ri + 1, cells };
+      });
+      return out;
+    };
+    const maps = built.map((b) => where(b.model));
+    const val = (c) => (c && typeof c.v === 'number' ? c.v : 0);
+    ss.getColumn(1).width = 34; ss.getColumn(2).width = 12; [3, 4, 5].forEach((c) => { ss.getColumn(c).width = 20; });
+    let r = 0;
+    const put = (cells, o) => {
+      const row = ss.getRow(++r); o = o || {};
+      cells.forEach((c, i) => {
+        const col = i === 0 ? 1 : i + 2, cell = row.getCell(col);
+        if (c && typeof c === 'object' && c.f) cell.value = { formula: c.f, result: c.v }; else cell.value = c;
+        if (o.box) { cell.border = box; if (i === 0) row.getCell(2).border = box; }
+        if (o.fill) { cell.fill = fillOf(o.fill); if (i === 0) row.getCell(2).fill = fillOf(o.fill); }
+        if (i > 0 && (typeof c === 'number' || (c && c.f))) { cell.numFmt = o.fmt || MONEY; cell.alignment = { horizontal: 'right' }; }
+        if (o.bold) cell.font = { bold: true };
+      });
+      if (o.all) ss.mergeCells(r, 1, r, 5);
+      else { if (o.span) ss.mergeCells(r, 3, r, 5); ss.mergeCells(r, 1, r, 2); }
+      return r;
+    };
+    r = 1; const BR = AuditEngine.BRAND, blk = fillOf('FFD5DEE5');
+    ss.getCell('A1').value = 'Consolidated Summary of Audit'; ss.getCell('A1').font = { bold: true, size: 14 };
+    ss.getCell('C1').value = BR.text; ss.getCell('C1').font = { bold: true }; ss.getCell('C1').alignment = { horizontal: 'right', vertical: 'middle' };
+    ss.getCell('E1').value = BR.box; ss.getCell('E1').font = { bold: true, color: { argb: BR.fg } }; ss.getCell('E1').fill = fillOf(BR.bg); ss.getCell('E1').alignment = { horizontal: 'center', vertical: 'middle' };
+    ['A1', 'B1', 'C1', 'D1'].forEach((a) => { ss.getCell(a).fill = blk; }); ['A1', 'B1', 'C1', 'D1', 'E1'].forEach((a) => { ss.getCell(a).border = box; });
+    ss.mergeCells(1, 1, 1, 2); ss.mergeCells(1, 3, 1, 4);
+    const first = maps[0];
+    const ref = (k, lab) => (first[lab] ? { f: q(built[0].sName) + 'C' + first[lab].r, v: first[lab].cells[1] && first[lab].cells[1].v } : '');
+    put(['Importer', ref(0, 'Importer')], { box: true, span: true });
+    put(['NTN', ref(0, 'NTN')], { box: true, span: true });
+    put(['Source file', fileName], { box: true, span: true });
+    put(['Subsets', built.length + ': ' + built.map((b) => b.s.label).join('; ')], { box: true, span: true });
+    ss.getRow(r).getCell(3).alignment = { wrapText: true, vertical: 'top' }; ss.getRow(r).height = Math.min(90, 15 * Math.ceil((built.map((b) => b.s.label).join('; ').length + 4) / 60));
+    if (dups.length) put(['Warning', dups.length + ' item(s) are in more than one subset, so their figures are counted in each.'], { box: true, span: true });
+    r++;
+    put(['Case figures'], { bold: true, fill: 'FFD4E6F7', box: true, span: true });
+    const sumOf = (lab, col) => {
+      const parts = [], v = [];
+      built.forEach((b, j) => { const w = maps[j][lab]; if (w) { parts.push(q(b.sName) + col + w.r); v.push(val(w.cells[{ C: 1, D: 2, E: 3 }[col]])); } });
+      return parts.length ? { f: parts.join('+'), v: v.reduce((a, x) => a + x, 0) } : 0;
+    };
+    ['Items in audit scope', 'GDs in audit scope', 'Assessed import value, items in scope (Rs)', 'Audited import value, items in scope (Rs)'].forEach((lab) => {
+      if (maps.some((m) => m[lab])) put([lab, sumOf(lab, 'C')], { box: true, span: true, fmt: /Rs/.test(lab) ? MONEY : '#,##0' });
+    });
+    r++;
+    put(['Duty and taxes (Rs)'], { bold: true, fill: 'FFD4E6F7', box: true, span: true });
+    put(['Head', 'Paid', 'Audited', 'Difference (evaded)'], { bold: true, box: true });
+    const heads = [];
+    maps.forEach((m) => Object.keys(m).forEach((k) => { if (k[0] === '#' && !heads.includes(k)) heads.push(k); }));
+    const h0 = r + 1;
+    heads.forEach((k) => put([k.slice(1), sumOf(k, 'C'), sumOf(k, 'D'), sumOf(k, 'E')], { box: true }));
+    const h1 = r, tot = (c) => ({ f: 'SUM(' + c + h0 + ':' + c + h1 + ')', v: heads.reduce((a, k) => a + (sumOf(k, c).v || 0), 0) });
+    put(['Total', tot('C'), tot('D'), tot('E')], { box: true, bold: true });
+    r++;
+    put(['By subset (Rs)'], { bold: true, fill: 'FFD4E6F7', box: true, span: true });
+    put(['Subset', 'Paid', 'Audited', 'Difference (evaded)'], { bold: true, box: true });
+    const s0 = r + 1;
+    built.forEach((b, j) => { const w = maps[j]['@Total']; const g = (c, i) => (w ? { f: q(b.sName) + c + w.r, v: val(w.cells[i]) } : 0); put([b.s.label + (b.s.desc && (b.s.label + b.s.desc).length <= 70 ? ' (' + b.s.desc + ')' : ''), g('C', 1), g('D', 2), g('E', 3)], { box: true }); });
+    const s1 = r, bs = (c, i) => ({ f: 'SUM(' + c + s0 + ':' + c + s1 + ')', v: built.reduce((a, b, j) => a + val((maps[j]['@Total'] || { cells: [] }).cells[i]), 0) });
+    put(['Total', bs('C', 1), bs('D', 2), bs('E', 3)], { box: true, bold: true });
+    putPrep(ss, ++r, 1, 5);
+    r++;
+    put(['Notes'], { bold: true });
+    put(['Every figure is a formula adding up the Summary sheets of the subsets listed above, so it updates when a subset changes. The GD-wise detail is on Consol. GD Wise Differential and the evasion rows on Consolidated Working Sheet.'], { all: true });
+    ss.getRow(r).getCell(1).alignment = { wrapText: true, vertical: 'top' }; ss.getRow(r).height = 45;
+    ss.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printArea: 'A1:E' + r, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 } };
+    ss.headerFooter.oddFooter = brandFooter();
+  }
+  // subset downloads keep only each subset's Summary: its Audit Working sheet is built (the formulas are worked out
+  // against it) and then dropped, with every formula that pointed at it replaced by its worked-out value
+  let tmpWorking = [];
+  // Put "Rao" in its own narrow cell just right of the sheet's used columns, with the brand text merged right up to it.
+  function snugBrand(ws) {
+    const BR = AuditEngine.BRAND, r1 = ws.getRow(1);
+    let tc = 0, rc = 0;
+    r1.eachCell({ includeEmpty: false }, (c, j) => { if (c.isMerged && c.master !== c) return; if (c.value === BR.text && !tc) tc = j; if (c.value === BR.box) rc = j; });
+    if (!tc || !rc || rc < tc) return;
+    let L = 0;
+    ws.eachRow((row, i) => { if (i < 2) return; row.eachCell({ includeEmpty: false }, (c, j) => { if (c.value !== null && c.value !== '' && j > L) L = j; }); });
+    const pa = ws.pageSetup && ws.pageSetup.printArea, m = pa && /^A1:([A-Z]+)(\d+)$/.exec(pa);
+    if (m) { let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; L = Math.max(L, n); }
+    if (L < tc) L = tc;
+    const tCell = r1.getCell(tc), style = { font: tCell.font, fill: tCell.fill, border: tCell.border };
+    const rCell = r1.getCell(rc), rs = { font: rCell.font, fill: rCell.fill };
+    Object.keys(ws._merges || {}).forEach((k) => { const m = ws._merges[k].model || ws._merges[k]; if (m.top === 1 && m.right >= tc) ws.unMergeCells(m.top, m.left, m.bottom, m.right); });
+    for (let j = tc; j <= Math.max(rc, L + 1); j++) { const c = r1.getCell(j); c.value = null; c.fill = style.fill || { type: 'pattern', pattern: 'none' }; if (style.border) c.border = style.border; }
+    const t = r1.getCell(tc); t.value = BR.text; t.font = style.font; t.alignment = { horizontal: 'right', vertical: 'middle' };
+    if (L > tc) { try { ws.mergeCells(1, tc, 1, L); } catch (e) { console.error('snugBrand merge', ws.name, e.message); } }
+    const rr = r1.getCell(L + 1); rr.value = BR.box; rr.font = Object.assign({ bold: true }, rs.font || {}, { color: { argb: BR.fg } }); rr.fill = fillOf(BR.bg); rr.alignment = { horizontal: 'center', vertical: 'middle' }; rr.border = undefined;
+    // keep the brand inside the table: split the table's last column L into L (wide) + L+1 (Rao, 5.5)
+    // and merge L:L+1 in every other row, so the table's right edge and the Rao box line up.
+    const RW = 5.5, wL = ws.getColumn(L).width || 9;
+    ws.getColumn(L).width = Math.max(4, wL - RW); ws.getColumn(L + 1).width = RW;
+    const ms = Object.keys(ws._merges || {}).map((k) => ws._merges[k].model || ws._merges[k]).filter((q) => q.top > 1 && q.right === L);
+    const inM = new Set();
+    ms.forEach((q) => { ws.unMergeCells(q.top, q.left, q.bottom, q.right); for (let i = q.top; i <= q.bottom; i++) inM.add(i); });
+    ms.forEach((q) => { for (let i = q.top; i <= q.bottom; i++) { const a = ws.getRow(i).getCell(L), b = ws.getRow(i).getCell(L + 1); b.style = JSON.parse(JSON.stringify(a.style || {})); } ws.mergeCells(q.top, q.left, q.bottom, L + 1); });
+    const last = m ? +m[2] : ws.rowCount;
+    for (let i = 2; i <= Math.max(last, ws.rowCount); i++) {
+      if (inM.has(i)) continue;
+      const a = ws.getRow(i).getCell(L);
+      if (a.isMerged) continue;
+      const st = a.style || {}, has = a.value !== null && a.value !== undefined && a.value !== '';
+      if (!has && !st.border && !(st.fill && st.fill.pattern && st.fill.pattern !== 'none')) continue;
+      ws.getRow(i).getCell(L + 1).style = JSON.parse(JSON.stringify(st));
+      ws.mergeCells(i, L, i, L + 1);
+    }
+    if (m) ws.pageSetup.printArea = 'A1:' + colLetter(L + 1) + m[2];
+  }
+  function dropWorking(list) {
+    const names = (list || tmpWorking).slice(); if (!list) tmpWorking = [];
+    if (!names.length) return;
+    const pats = names.map((n) => [("'" + n.replace(/'/g, "''") + "'!").toLowerCase(), (n + '!').toLowerCase()]);
+    const hits = (f) => { const x = f.toLowerCase(); return pats.some((p) => x.includes(p[0]) || (!/\s/.test(p[1]) && x.includes(p[1]))); };
+    wb.worksheets.forEach((ws) => {
+      if (names.includes(ws.name)) return;
+      ws.eachRow((r) => r.eachCell((c) => {
+        if (c.type === ExcelJS.ValueType.Merge) return;
+        const v = c.value;
+        if (v && typeof v === 'object' && v.formula && hits(v.formula)) c.value = (v.result === undefined || (v.result && v.result.error)) ? null : v.result;
+      }));
+    });
+    names.forEach((n) => { const ws = wb.getWorksheet(n); if (ws) { addedSheetIds = addedSheetIds.filter((id) => id !== ws.id); wb.removeWorksheet(ws.id); } });
+  }
+  async function writeConsolidation(subs) {
+    tmpWorking = [];
+    const used = new Set(), built = [];
+    subs.forEach((s, j) => {
+      const nm = subsetNames(s);
+      const sName = safeSheet(nm.sum, '', used), wName = safeSheet(nm.work, '', used), gdw = safeSheet(nm.gdw, '', used), gdd = safeSheet(nm.gdd, '', used);
+      const model = AuditEngine.build(result, s.setup, { sheetName: wName, fileName: fileName, description: s.desc || '' });
+      if (model.errors.length) throw new Error('Subset "' + s.label + '": ' + model.errors[0]);
+      writeAudit(model, wName, sName, { gdw, gdd, label: s.label });
+      built.push({ s, model, wName, sName });
+      tmpWorking.push(wName);
+    });
+    const q = (n) => "'" + n.replace(/'/g, "''") + "'!";
+    const edge = { style: 'thin', color: { argb: 'FF5F6F7C' } }, box = { top: edge, left: edge, bottom: edge, right: edge };
+    const MONEY = '#,##0;[Red]-#,##0';
+    const dups = consDuplicates(subs);
+    writeConsSummary(built, q, box, MONEY, dups);
+    writeGdSummary(built, q, box, MONEY);
+    // ---- Consolidated GD Wise Differential ----
+    const order = ['CD', 'ACD', 'RD', 'FED', 'ADD', 'ST', 'AST', 'IT', 'GST'];
+    const heads = order.filter((k) => built.some((b) => b.model.summary.gdTable.heads.includes(k)));
+    const anyAiv = built.some((b) => b.model.summary.gdTable.aiv);
+    const gs = wb.addWorksheet('Consol. GD Wise Differential', { views: [{ state: 'frozen', ySplit: 3 }] });
+    addedSheetIds.push(gs.id);
+    gs.getCell('A1').value = 'Consolidated GD Wise Differential: ' + subs.length + ' subset(s) of ' + fileName + ' (GDs where evasion was found)';
+    gs.getCell('A1').font = { bold: true, size: 13 };
+    if (dups.length) gs.getCell('A2').value = 'Warning: ' + dups.length + ' item(s) are in more than one subset, so their evasion is counted in each.';
+    const hdr = ['Sr. No.', 'Subset', 'Period', 'GD No.', 'Importer Name', 'Import Value'].concat(anyAiv ? ['Audited Import Value'] : []);
+    heads.forEach((k) => hdr.push(k + ' Paid', k + ' Payable', 'Evaded ' + k));
+    hdr.push('Total Evaded');
+    const hr = gs.getRow(3); hdr.forEach((h, i) => { const c = hr.getCell(i + 1); c.value = h; c.font = { bold: true }; c.fill = fillOf('FFD4E6F7'); c.border = box; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; });
+    const nC = hdr.length, L = (j) => colLetter(j);
+    let rowNo = 4, sr = 0;
+    const subRows = [];
+    built.forEach((b) => {
+      const T = b.model.summary.gdTable, start = rowNo, D = b.model.summary._d || { name: b.sName, off: 0 }, sq = q(D.name), gR = (g) => g.r - D.off;
+      T.rows.forEach((g) => {
+        const row = gs.getRow(rowNo), put = (j, v, f, fm) => { const c = row.getCell(j); c.value = f ? { formula: f, result: v } : v; c.border = box; if (fm) c.numFmt = fm; };
+        put(1, ++sr); put(2, b.s.label); put(3, b.s.period || ''); put(4, g.gd); put(5, g.importer);
+        put(6, g.iv, sq + 'D' + gR(g), MONEY);
+        let sc; // last column before the levy columns on the subset Summary (D = Import Value, E = Audited Import Value)
+        if (anyAiv) { if (T.aiv) put(7, g.aiv, sq + 'E' + gR(g), MONEY); else put(7, null); }
+        sc = T.aiv ? 5 : 4;
+        let col = 6 + (anyAiv ? 1 : 0) + 1;
+        const evRefs = [];
+        heads.forEach((k) => {
+          const j = T.heads.indexOf(k);
+          if (j >= 0) {
+            const pc = sc + 1 + 3 * j;
+            put(col, g.heads[k].paid, sq + L(pc) + gR(g), MONEY);
+            put(col + 1, g.heads[k].pay, sq + L(pc + 1) + gR(g), MONEY);
+            put(col + 2, g.heads[k].pay - g.heads[k].paid, L(col + 1) + rowNo + '-' + L(col) + rowNo, MONEY);
+            evRefs.push(L(col + 2) + rowNo);
+          } else { put(col, null); put(col + 1, null); put(col + 2, null); }
+          col += 3;
+        });
+        put(col, g.ev, evRefs.length ? evRefs.join('+') : '0', MONEY);
+        row.getCell(col).font = { bold: true };
+        rowNo++;
+      });
+      // subtotal of this subset
+      const row = gs.getRow(rowNo);
+      row.getCell(1).value = 'Total: ' + b.s.label + ' (' + T.rows.length + ' GDs)'; gs.mergeCells(rowNo, 1, rowNo, 5);
+      for (let j = 6; j <= nC; j++) {
+        const c = row.getCell(j), v = T.rows.length ? null : 0;
+        c.value = { formula: T.rows.length ? 'SUBTOTAL(9,' + L(j) + start + ':' + L(j) + (rowNo - 1) + ')' : '0', result: v === null ? sumCol(gs, j, start, rowNo - 1) : 0 };
+        c.numFmt = MONEY;
+      }
+      for (let j = 1; j <= nC; j++) { const c = row.getCell(j); c.font = { bold: true }; c.fill = fillOf('FFE3E8ED'); c.border = box; }
+      subRows.push(rowNo); rowNo++;
+    });
+    const gt = gs.getRow(rowNo);
+    gt.getCell(1).value = 'Grand total: ' + sr + ' GD line(s) in ' + subs.length + ' subset(s)'; gs.mergeCells(rowNo, 1, rowNo, 5);
+    for (let j = 6; j <= nC; j++) { const c = gt.getCell(j); c.value = { formula: 'SUBTOTAL(9,' + L(j) + '4:' + L(j) + (rowNo - 1) + ')', result: subRows.reduce((a, r) => a + (Number(gs.getRow(r).getCell(j).value.result) || 0), 0) }; c.numFmt = MONEY; }
+    for (let j = 1; j <= nC; j++) { const c = gt.getCell(j); c.font = { bold: true }; c.fill = fillOf('FFD4E6F7'); c.border = box; }
+    [8, 30, 30, 28, 30].forEach((w, i) => { gs.getColumn(i + 1).width = w; });
+    for (let j = 6; j <= nC; j++) gs.getColumn(j).width = 16;
+    gs.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+
+    // ---- Consolidated Working Sheet: highlighted (evasion) rows of every subset ----
+    const ws = wb.addWorksheet('Consolidated Working Sheet', { views: [{ state: 'frozen', ySplit: 1 }] });
+    addedSheetIds.push(ws.id);
+    const H = result.headers, nO = H.length;
+    const keys = [], kHead = {};
+    built.forEach((b) => b.model.cols.forEach((c) => { if (!(c.key in kHead)) { keys.push(c.key); kHead[c.key] = c.header; } }));
+    const head = ['Subset', 'Period', 'Source sheet', 'Source row'].concat(H, ['Total Paid'], keys.map((k) => kHead[k]));
+    const hrow = ws.addRow(head); hrow.font = { bold: true }; hrow.alignment = { vertical: 'middle', wrapText: true };
+    hrow.eachCell((c) => { c.fill = fillOf('FFE3E8ED'); });
+    const OFF = 4, tevCol = OFF + nO + 1 + keys.indexOf('tev') + 1;
+    let n = 0, tevSum = 0;
+    built.forEach((b) => {
+      const sq = q(b.wName), tev = b.model.store.tev, flags = b.s.setup.scope.on ? b.s.setup.scope.flags : null;
+      const cIdx = {}; b.model.cols.forEach((c, j) => { cIdx[c.key] = j; });
+      result.rows.forEach((vals, i) => {
+        if (!(tev[i] > 0) || (flags && !flags[i])) return;
+        const src = i + 2;
+        const xr = ws.addRow([b.s.label, b.s.period || '', sheetName, src].concat(vals));
+        vals.forEach((v, c) => { if (v instanceof Date) xr.getCell(OFF + c + 1).numFmt = 'dd-mmm-yyyy'; });
+        const tp = xr.getCell(OFF + nO + 1); tp.value = { formula: sq + colLetter(nO + 1) + src, result: result.meta.reduce((a, m, c) => a + (m.block === 'paid' && typeof vals[c] === 'number' ? vals[c] : 0), 0) }; tp.numFmt = '#,##0.00';
+        keys.forEach((k, j) => {
+          if (!(k in cIdx)) return;
+          const col = b.model.cols[cIdx[k]], x = col.cells[i], cell = xr.getCell(OFF + nO + 2 + j);
+          cell.value = { formula: sq + colLetter(nO + 2 + cIdx[k]) + src, result: x.v === '' ? '' : x.v };
+          cell.numFmt = col.fmt;
+        });
+        for (let c = 1; c <= head.length; c++) xr.getCell(c).fill = fillOf('FFFFF9C4');
+        if (keys.includes('tev')) xr.getCell(tevCol).font = { bold: true, color: { argb: 'FF8B0000' } };
+        tevSum += tev[i]; n++;
+      });
+    });
+    if (keys.includes('tev')) {
+      const tr = ws.addRow([]); tr.getCell(1).value = 'Total: ' + n + ' evasion row(s)'; tr.font = { bold: true };
+      const c = tr.getCell(tevCol); c.value = { formula: 'SUM(' + colLetter(tevCol) + '2:' + colLetter(tevCol) + (n + 1) + ')', result: Math.round(tevSum * 100) / 100 }; c.numFmt = '#,##0.00';
+    }
+    for (let c = 1; c <= head.length; c++) ws.getColumn(c).width = Math.max(11, Math.min(34, String(head[c - 1]).length + 3));
+    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: head.length } };
+  }
+  function sumCol(ws, j, a, z) { let t = 0; for (let r = a; r <= z; r++) { const v = ws.getRow(r).getCell(j).value; const x = v && typeof v === 'object' ? v.result : v; if (typeof x === 'number') t += x; } return t; }
+
+  // Excel page footer: "Yusr Audit Workbench by Ali Rao | file | Page x of y | printed date time", Rao bold blue
+  // sheet protection: only the brand row and the Prepared By row are locked
+  const SHEET_PW = 'YusrAliRao';
+  const PREP_TEXT = () => { const P = AuditEngine.PREP; return P.pre + P.box + P.post; };
+  function prepRich(size) {
+    const P = AuditEngine.PREP, f = { italic: true, size: size || 9, color: { argb: 'FF333333' } };
+    return { richText: [{ text: P.pre, font: f }, { text: P.box, font: Object.assign({}, f, { bold: true, color: { argb: AuditEngine.BRAND.bg } }) }, { text: P.post, font: f }] };
+  }
+  function putPrep(ws, rn, c1, c2) {
+    const c = ws.getRow(rn).getCell(c1); c.value = prepRich(9); c.alignment = { horizontal: 'center', vertical: 'middle' };
+    if (c2 > c1) ws.mergeCells(rn, c1, rn, c2); ws.getRow(rn).height = 16;
+  }
+  const isPrep = (v) => !!(v && v.richText && v.richText.map((t) => t.text).join('') === PREP_TEXT());
+  async function protectSheet(ws) {
+    let pr = 0; ws.eachRow((row, i) => { if (!pr && isPrep(row.getCell(1).value)) pr = i; });
+    if (!pr) return;
+    const nc = Math.max(ws.columnCount, 6) + 2, nr = Math.max(ws.rowCount, pr) + 2;
+    for (let j = 1; j <= nc; j++) ws.getColumn(j).protection = { locked: false };
+    for (let i = 1; i <= nr; i++) { const row = ws.getRow(i); for (let j = 1; j <= nc; j++) row.getCell(j).protection = { locked: i === 1 || i === pr }; }
+    await ws.protect(SHEET_PW, { selectLockedCells: true, selectUnlockedCells: true, formatCells: true, formatColumns: true, formatRows: true, sort: true, autoFilter: true, spinCount: 10000 });
+  }
+  function gdFooter() {
+    const P = AuditEngine.PREP, f = String(fileName || '').replace(/&/g, '&&').slice(0, 30);
+    return '&L&"-,Regular"&8' + f + '&C&"-,Italic"&8' + P.pre + '&"-,Bold Italic"&K' + AuditEngine.BRAND.bg.slice(2) + P.box + '&"-,Italic"&K333333' + P.post + '&R&"-,Regular"&8&K000000Page &P of &N | &D';
+  }
+  function brandFooter() {
+    const B = AuditEngine.BRAND, f = String(fileName || '').replace(/&/g, '&&').slice(0, 80);
+    return '&C&"-,Regular"&9' + B.text + ' &"-,Bold"&K' + B.bg.slice(2) + B.box + '&"-,Regular"&K000000 | ' + f + ' | Page &P of &N | printed &D &T';
+  }
+  // writes one Audit Working sheet (and its Summary sheet) for a worked-out model
+  const SUM_W = [34, 12, 20, 20, 20];
+  // move a formula's own-sheet references up by off rows (text in quotes and references to other sheets are left alone)
+  function rebaseF(f, off) {
+    if (!off) return f;
+    return String(f).split('"').map((seg, i) => (i % 2 ? seg : seg.replace(/('[^']*'|[A-Za-z_][\w.]*)!\$?[A-Z]{1,3}\$?\d+(:\$?[A-Z]{1,3}\$?\d+)?|(?<![A-Za-z_\d$])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\d(!])/g,
+      (m, sh, rg, d1, c, d2, r) => (sh ? m : d1 + c + d2 + (d2 ? r : String(Number(r) - off)))))).join('"');
+  }
+  // write Summary-model rows onto a sheet; with off, the slice starts at row 3 and every own-sheet reference moves up by off rows
+  function writeSumRows(ss, rows, off, notesSpan) {
+    const edge = { style: 'thin', color: { argb: 'FF5F6F7C' } };
+    rows.forEach((cells, k) => {
+      const rn = k + 1 + (off ? 2 : 0), row = ss.getRow(rn);
+      let col = 1;
+      if (cells.length === 1 && cells[0].prep) { putPrep(ss, rn, 1, notesSpan || 5); return; }
+      const single = cells.length === 1 && !cells[0].box && !cells[0].span && notesSpan;
+      cells.forEach((c) => {
+        const span = single ? notesSpan : (c.span || 1);
+        const cell = row.getCell(col);
+        if (c.f) cell.value = { formula: rebaseF(c.f, off), result: c.v }; else cell.value = c.v;
+        for (let j = 0; j < span; j++) {
+          const cc = row.getCell(col + j);
+          if (c.box) cc.border = { top: edge, left: edge, bottom: edge, right: edge };
+          if (c.fill) cc.fill = fillOf(c.fill);
+        }
+        if (span > 1) ss.mergeCells(rn, col, rn, col + span - 1);
+        if (c.fmt) cell.numFmt = c.fmt;
+        if (c.bold || c.size || c.color) cell.font = Object.assign({ bold: !!c.bold, size: c.size || 11 }, c.color ? { color: { argb: c.color } } : {});
+        cell.alignment = { vertical: single ? 'top' : 'middle', wrapText: !!c.wrap || single, horizontal: c.align || ((col > 1 && typeof c.v === 'number') ? 'right' : 'left') };
+        if (single) row.height = Math.max(15, 15 * Math.ceil(String(c.v || '').length / 105));
+        else if (!c.box && typeof c.v === 'string' && span >= 1 && off !== undefined) {
+          let w = 0; for (let j = 0; j < span; j++) w += ss.getColumn(col + j).width || 9;
+          const lines = Math.ceil(c.v.length / Math.max(1, w * 1.05));
+          if (lines > 1) { cell.alignment = Object.assign({}, cell.alignment, { wrapText: true }); row.height = Math.max(row.height || 15, 15 * lines); }
+        }
+        col += span;
+      });
+    });
+  }
+  function writeAudit(model, name, sumName, names) {
+      const r = result;
+      const extra = model.cols;
+      const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] });
+      addedSheetIds.push(ws.id);
+
+      const ncols = r.headers.length, calcCol = ncols + 1, totalCols = calcCol + extra.length;
+      const headRow = ws.addRow(r.headers.concat(['Total Paid'], extra.map((c) => c.header)));
+      headRow.font = { bold: true };
+      headRow.alignment = { vertical: 'middle', wrapText: true };
+      headRow.eachCell((cell, c) => {
+        const argb = c <= ncols ? GREY : (c === calcCol ? YELLOW : kindColour(extra[c - calcCol - 1].kind));
+        cell.fill = fillOf(argb);
+        cell.border = { bottom: { style: 'thin', color: { argb: 'FF8FA0AC' } } };
+      });
+
+      const paidPos = r.meta.map((m, i) => (m.block === 'paid' ? i + 1 : -1)).filter((i) => i > 0);
+      const contiguous = paidPos.length > 0 && paidPos.every((p, i) => i === 0 || p === paidPos[i - 1] + 1);
+      const moneyCols = new Set();
+      r.meta.forEach((m, i) => { if (m.block === 'paid' || m.block === 'statutory' || m.block === 'exempted') moneyCols.add(i + 1); });
+      if (r.positions.importValue >= 0) moneyCols.add(r.positions.importValue + 1);
+
+      r.rows.forEach((vals, idx) => {
+        const rowNo = idx + 2;
+        const xr = ws.addRow(vals);
+        vals.forEach((v, c) => {
+          const cell = xr.getCell(c + 1);
+          if (v instanceof Date) cell.numFmt = 'dd-mmm-yyyy';
+          else if (moneyCols.has(c + 1) && typeof v === 'number') cell.numFmt = '#,##0.00';
+        });
+        let formula = '0', result0 = 0;
+        if (paidPos.length) {
+          formula = contiguous
+            ? 'SUM(' + colLetter(paidPos[0]) + rowNo + ':' + colLetter(paidPos[paidPos.length - 1]) + rowNo + ')'
+            : paidPos.map((p) => colLetter(p) + rowNo).join('+');
+          result0 = paidPos.reduce((a, p) => a + (typeof vals[p - 1] === 'number' ? vals[p - 1] : 0), 0);
+        }
+        const cc = xr.getCell(calcCol);
+        cc.value = { formula: formula, result: result0 };
+        cc.numFmt = '#,##0.00';
+        cc.fill = fillOf(YELLOW);
+        extra.forEach((col, j) => {
+          const cell = xr.getCell(calcCol + 1 + j);
+          const x = col.cells[idx];
+          if (x.f) cell.value = { formula: x.f, result: x.v };
+          else if (x.v !== null && x.v !== undefined) cell.value = x.v;
+          cell.numFmt = col.fmt;
+          cell.fill = fillOf(kindColour(col.kind));
+        });
+      });
+
+      if (model.scopeCol) {
+        const last = r.rows.length + 1, sl = colLetter(model.scopeCol);
+        // one validation for the whole column (setting it cell by cell made overlapping ranges)
+        ws.dataValidations.add(sl + '2:' + sl + last, { type: 'list', allowBlank: false, formulae: ['"Yes,No"'] });
+        // light pink on the data of every item whose scope cell says Yes (updates itself if you change a cell)
+        ws.addConditionalFormatting({
+          ref: 'A2:' + colLetter(calcCol) + last,
+          rules: [{ type: 'expression', priority: 4, formulae: ['$' + sl + '2="Yes"'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFF8D7DF' } } } }]
+        });
+      }
+
+      // negative differences in red (updates itself if a cell is changed); priority 1 so it wins over the row highlight
+      (model.negCols || []).forEach((c) => {
+        ws.addConditionalFormatting({ ref: colLetter(c) + '2:' + colLetter(c) + (r.rows.length + 1),
+          rules: [{ type: 'cellIs', operator: 'lessThan', priority: 1, formulae: ['0'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFF4B6BE' } }, font: { color: { argb: 'FF9C0006' } } } }] });
+      });
+
+      // every item with evasion: whole row soft pale yellow, its Total Evaded cell bold dark red
+      if (model.tevCol) {
+        const tl = colLetter(model.tevCol), last = r.rows.length + 1;
+        ws.addConditionalFormatting({ ref: tl + '2:' + tl + last,
+          rules: [{ type: 'expression', priority: 2, formulae: ['$' + tl + '2>0'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFF9C4' } }, font: { bold: true, color: { argb: 'FF8B0000' } } } }] });
+        ws.addConditionalFormatting({ ref: 'A2:' + colLetter(totalCols) + last,
+          rules: [{ type: 'expression', priority: 3, formulae: ['$' + tl + '2>0'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFF9C4' } } } }] });
+      }
+
+      for (let c = 1; c <= totalCols; c++) {
+        const h = c <= ncols ? String(r.headers[c - 1]) : (c === calcCol ? 'Total Paid' : extra[c - calcCol - 1].header);
+        ws.getColumn(c).width = Math.max(11, Math.min(c > ncols ? 34 : 40, h.length + 3));
+      }
+      ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: totalCols } };
+
+      if (model.summary) {
+        const S = model.summary, pr = S.printRows || S.rows.length;
+        const ss = wb.addWorksheet(sumName || 'Summary of Audit');
+        addedSheetIds.push(ss.id);
+        // same look as the Consolidated Summary: five columns, portrait, notes merged across
+        SUM_W.forEach((w, i) => { ss.getColumn(i + 1).width = w; });
+        writeSumRows(ss, S.rows.slice(0, pr), 0, 5);
+        ss.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+          printArea: 'A1:E' + (pr - 1), margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 } };
+        ss.headerFooter.oddFooter = brandFooter();
+        // the importer-wise and GD-wise tables: their own sheet (like Consol. GD Wise Differential), rows moved up to start at row 3
+        const sub = S.rows.slice(pr), off = pr - 2;
+        S._d = null;
+        const gdwName = (names && names.gdw) || 'GD Wise Summary', gddName = (names && names.gdd) || 'GD Wise Differential';
+        if (sub.some((c) => c.length)) {
+          S._d = { name: gddName, off };
+          const edge = { style: 'thin', color: { argb: 'FF5F6F7C' } }, box = { top: edge, left: edge, bottom: edge, right: edge };
+          writeGdSummary([{ model, sName: sumName || 'Summary of Audit' }], (n) => "'" + n.replace(/'/g, "''") + "'!", box, '#,##0;[Red]-#,##0',
+            { name: gdwName, desc: 'Every GD with a differential in ' + (names && names.label ? 'the subset ' + names.label : 'this audit') + ' of ' + fileName + '.' });
+          const ds = wb.addWorksheet(gddName);
+          addedSheetIds.push(ds.id);
+          S.widths.forEach((w, i) => { ds.getColumn(i + 1).width = w; });
+          ds.getCell('A1').value = 'GD Wise Differential' + (names && names.label ? ': ' + names.label : '') + ' (' + fileName + ')'; ds.getCell('A1').font = { bold: true, size: 13 };
+          writeSumRows(ds, sub, off, 0);
+          ds.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 } };
+          ds.headerFooter.oddFooter = brandFooter();
+        }
+      }
+
+  }
+
+  const DL_DEFAULT = { sum: true, work: false, cons: true, sum1: true, work1: true };
+  let dlChoice = Object.assign({}, DL_DEFAULT);
+  function askSheets() {
+    return new Promise((res) => {
+      const d = $('#dlDialog'), withSubs = consIncluded().length > 0, ch = Object.assign({}, DL_DEFAULT, dlChoice);
+      $('#dlRawName').textContent = 'Original sheet' + (wb && wb.worksheets.length > 1 ? 's (' : ' (') + (wb ? wb.worksheets.filter((w) => !addedSheetIds.includes(w.id)).map((w) => w.name).join(', ') : '') + ')';
+      $('#dlSubOpts').hidden = !withSubs; $('#dlOneOpts').hidden = withSubs;
+      $('#dlSum').checked = ch.sum; $('#dlWork').checked = ch.work; $('#dlCons').checked = ch.cons; $('#dlSum1').checked = ch.sum1; $('#dlWork1').checked = ch.work1;
+      const sync = () => { $('#dlOk').disabled = withSubs ? !($('#dlSum').checked || $('#dlWork').checked || $('#dlCons').checked) : !($('#dlSum1').checked || $('#dlWork1').checked); };
+      d.onchange = sync; sync();
+      const done = (ok) => {
+        d.hidden = true; $('#dlOk').onclick = null; $('#dlCancel').onclick = null; document.removeEventListener('keydown', esc_, true);
+        if (ok) { if (withSubs) Object.assign(dlChoice, { sum: $('#dlSum').checked, work: $('#dlWork').checked, cons: $('#dlCons').checked }); else Object.assign(dlChoice, { sum1: $('#dlSum1').checked, work1: $('#dlWork1').checked }); saveSoon(); }
+        res(ok);
+      };
+      const esc_ = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+      $('#dlOk').onclick = () => done(true); $('#dlCancel').onclick = () => done(false);
+      document.addEventListener('keydown', esc_, true);
+      d.hidden = false; $('#dlOk').focus();
+    });
+  }
+  async function download(prepared) {
+    if (!result || !wb) return;
+    if (!(await askSheets())) return;
+    const r = result;
+    const msg = $('#reviewMsg');
+    const P = prepared || prepare();
+    if (!P) { goStep(3); return; }
+    const model = P.model, name = P.name;
+    if (model.needsNegChoice && !consIncluded().length) { msg.innerHTML = '<div class="msg err" role="alert">Choose what to do with the negative differences before you download.</div>'; return; }
+    msg.innerHTML = '<div class="msg ok-box">Building the workbook...</div>';
+    await new Promise((res) => setTimeout(res, 20));
+    try {
+      addedSheetIds.forEach((id) => { try { wb.removeWorksheet(id); } catch (e) { /* already gone */ } });
+      addedSheetIds = [];
+      const subs = consIncluded();
+      const ch = Object.assign({}, DL_DEFAULT, dlChoice);
+      const before = new Set(wb.worksheets.map((w) => w.name));
+      const drop = [];
+      if (subs.length) {
+        const dups = consDuplicates(subs);
+        if (dups.length && !$('#dupOk').checked) throw new Error('The same item is in more than one ticked subset. Untick a subset, or tick "Count them anyway" under the consolidation list.');
+        await writeConsolidation(subs);
+        const works = tmpWorking.slice(); tmpWorking = [];
+        const added = wb.worksheets.map((w) => w.name).filter((n) => !before.has(n));
+        const cons = ['Consolidated Summary', 'Consol. GD Wise Summary', 'Consol. GD Wise Differential', 'Consolidated Working Sheet'];
+        const sums = added.filter((n) => !works.includes(n) && !cons.includes(n));
+        if (!ch.work) drop.push(...works);
+        if (!ch.sum) drop.push(...sums);
+        if (!ch.cons) drop.push(...cons);
+      } else {
+        { const u = new Set([name.toLowerCase()]); writeAudit(model, name, undefined, { gdw: safeSheet('GD Wise Summary', '', u), gdd: safeSheet('GD Wise Differential', '', u) }); }
+        if (!ch.work1) drop.push(name);
+        if (!ch.sum1) drop.push(...wb.worksheets.map((w) => w.name).filter((n) => !before.has(n) && n !== name));
+      }
+      if (drop.length) dropWorking(drop);
+      wb.worksheets.forEach(snugBrand);
+      for (const ws of wb.worksheets) await protectSheet(ws);
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName.replace(/\.xlsx$/i, '') + '_audit.xlsx';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      msg.innerHTML = '<div class="msg ok-box">Downloaded ' + esc(a.download) + '.' + (model.summary
+        ? ' ' + (model.scopeCol ? fmt(model.itemsInScope) + ' items in scope. ' : '') + 'Paid Rs ' + fmt(model.totals.paid) + '. Audited Rs ' + fmt(model.totals.audited) + '. Difference (evaded) Rs ' + fmt(model.totals.evaded) + '.' : '') + '</div>';
+      $('#status').textContent = 'Downloaded ' + a.download + '.';
+    } catch (e) {
+      msg.innerHTML = '<div class="msg err" role="alert">The workbook could not be built. ' + esc(e.message) + '</div>';
+    }
+  }
+
+  /* ---------- preview ---------- */
+  const pv = { P: null, tab: 'sum', page: 0, size: 100, rows: [], sumLimit: 400, query: '', opener: null };
+  const hex = (argb) => '#' + String(argb).slice(2);
+
+  function fmtVal(v, f) {
+    if (v === null || v === undefined || v === '') return '';
+    if (v instanceof Date) return isNaN(v) ? '' : niceDay(v.toISOString().slice(0, 10));
+    if (typeof v !== 'number') return String(v);
+    switch (f) {
+      case '#,##0': return Math.round(v).toLocaleString('en-US');
+      case '#,##0.00': return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      case '#,##0.00##': return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+      case '0.0000': return v.toFixed(4);
+      case '0.00"%"': return v.toFixed(2) + '%';
+      case '0.00': return v.toFixed(2);
+      case '0': return String(Math.round(v));
+      default: return String(v);
+    }
+  }
+
+  function previewSummary() {
+    const S = pv.P.model.summary, rows = S.rows, nW = S.widths.length;
+    const limit = Math.min(rows.length, pv.sumLimit);
+    let html = '<table class="pvs"><colgroup>' + S.widths.map((w) => '<col style="width:' + Math.round(w * 7.4 + 8) + 'px">').join('') + '</colgroup>';
+    for (let i = 0; i < limit; i++) {
+      const cells = rows[i];
+      if (!cells.length) { html += '<tr class="gap"><td colspan="' + nW + '"></td></tr>'; continue; }
+      html += '<tr>';
+      let used = 0;
+      cells.forEach((c, idx) => {
+        if (c.brand && c.v === AuditEngine.BRAND.box && idx > 0 && cells[idx - 1].brand) return; // drawn inside the brand cell
+        const single = cells.length === 1 && !c.box;
+        let span = single ? nW : (c.span || 1);
+        if (c.brand && c.v === AuditEngine.BRAND.text && cells[idx + 1] && cells[idx + 1].brand) {
+          span += cells[idx + 1].span || 1; used += span;
+          html += '<td colspan="' + span + '" class="bx brandcell" style="text-align:right;font-weight:700' + (c.fill ? ';background:' + hex(c.fill) : '') + '">' + esc(c.v) + '<span class="raobox">' + esc(AuditEngine.BRAND.box) + '</span></td>';
+          return;
+        }
+        used += span;
+        const align = c.align || (typeof c.v === 'number' && used - span > 0 ? 'right' : 'left');
+        const st = 'text-align:' + align + (c.bold ? ';font-weight:700' : '') + (c.size ? ';font-size:' + c.size + 'px' : '') + (c.fill ? ';background:' + hex(c.fill) : '') + (c.color ? ';color:' + hex(c.color) : '');
+        html += '<td colspan="' + span + '" class="' + (c.box ? 'bx' : '') + (single || c.wrap ? ' wrapt' : '') + '" style="' + st + '">' + esc(fmtVal(c.v, c.fmt)) + '</td>';
+      });
+      if (used < nW) html += '<td colspan="' + (nW - used) + '"></td>';
+      html += '</tr>';
+    }
+    html += '</table>';
+    if (rows.length > limit) html += '<p><button type="button" class="quiet" id="pvMore">Show ' + Math.min(400, rows.length - limit) + ' more rows (' + (rows.length - limit) + ' not shown yet)</button></p>';
+    $('#pvBody').innerHTML = html;
+    const more = $('#pvMore');
+    if (more) more.addEventListener('click', () => { pv.sumLimit += 400; previewSummary(); });
+  }
+
+  // Print Summary: the Summary of Audit from its top through the importer-wise table (not the GD-wise table)
+  const prepHtml = () => { const P = AuditEngine.PREP; return esc(P.pre) + '<b style="color:#1F4E79">' + esc(P.box) + '</b>' + esc(P.post); };
+  function printSummaryHtml(model) {
+    const S = model.summary, end = (S.printRows || S.rows.length) - 1;
+    const cgOf = (W) => '<colgroup>' + W.map((w) => '<col style="width:' + (w / W.reduce((a, x) => a + x, 0) * 100).toFixed(2) + '%">').join('') + '</colgroup>';
+    let nW = SUM_W.length, cg = cgOf(SUM_W);
+    const tr = (cells, tag) => {
+      if (!cells.length) return '<tr><td colspan="' + nW + '">&nbsp;</td></tr>';
+      let used = 0, h = '<tr>';
+      cells.forEach((c, idx) => {
+        if (c.brand && c.v === AuditEngine.BRAND.box && idx > 0 && cells[idx - 1].brand) return;
+        if (c.brand && c.v === AuditEngine.BRAND.text && cells[idx + 1] && cells[idx + 1].brand) {
+          const sp = Math.max(1, nW - used); used += sp;
+          h += '<' + tag + ' colspan="' + sp + '" style="text-align:right;font-weight:700' + (c.fill ? ';background:' + hex(c.fill) : '') + '">' + esc(c.v) + '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(AuditEngine.BRAND.box) + '</span></' + tag + '>';
+          return;
+        }
+        if (c.prep) { used = nW; h += '<td colspan="' + nW + '" class="prep" style="text-align:center;font-style:italic;font-size:8pt;color:#333">' + prepHtml() + '</td>'; return; }
+        const single = cells.length === 1 && !c.box, span = single ? nW : (c.span || 1);
+        used += span;
+        const align = c.align || (typeof c.v === 'number' && used - span > 0 ? 'right' : 'left');
+        const st = 'text-align:' + align + (c.bold ? ';font-weight:700' : '') + (c.size ? ';font-size:' + Math.round(c.size * 0.85) + 'pt' : '') + (c.fill ? ';background:' + hex(c.fill) : '') + (c.color ? ';color:' + hex(c.color) + ' !important' : '');
+        h += '<' + tag + ' colspan="' + span + '" class="' + (c.box ? 'bx' : '') + (single || c.wrap ? ' wrapt' : '') + '" style="' + st + '">' + esc(fmtVal(c.v, c.fmt)) + '</' + tag + '>';
+      });
+      if (used < nW) h += '<td colspan="' + (nW - used) + '"></td>';
+      return h + '</tr>';
+    };
+    // an empty table footer repeats on every page and keeps room for the fixed page footer
+    const tf = '<tfoot><tr><td colspan="' + nW + '"></td></tr></tfoot>';
+    let html = '<div class="pbody"><table>' + cg + tf + '<tbody>';
+    for (let i = 0; i < end; i++) {
+      const cells = S.rows[i], first = cells[0] && String(cells[0].v || '');
+      if (/^Importer-wise differential/.test(first) && i + 1 < end) {
+        // the importer-wise table gets its own table so its heading row repeats on every printed page
+        html += '</tbody></table><table id="pImp">' + cg + '<thead>' + tr(cells, 'th') + tr(S.rows[i + 1], 'th') + '</thead>' + tf + '<tbody>';
+        i++; continue;
+      }
+      if (i > 0 && !cells.length && /pImp/.test(html.slice(html.lastIndexOf('<table')))) { html += '</tbody></table><table>' + cg + tf + '<tbody>'; continue; }
+      html += tr(cells, 'td');
+    }
+    // the importer-wise table (now on the GD Wise Differential sheet) prints on a landscape page
+    const i0 = S.printRows || S.rows.length;
+    let i1 = i0; while (i1 < S.rows.length && !/^GD-wise differential/.test(String((S.rows[i1][0] || {}).v || ''))) i1++;
+    if (i1 > i0 + 1 && /^Importer-wise differential/.test(String((S.rows[i0][0] || {}).v || ''))) {
+      nW = S.widths.length; cg = cgOf(S.widths.slice(0, Math.max(5, S.rows[i0 + 1].length)));
+      nW = Math.max(5, S.rows[i0 + 1].length);
+      html += '</tbody></table><section class="gdland" id="pImpL"><table id="pImp">' + cg + '<thead>' + tr(S.rows[i0], 'th') + tr(S.rows[i0 + 1], 'th') + '</thead>' + tf + '<tbody>';
+      for (let i = i0 + 2; i < i1 && S.rows[i].length; i++) html += tr(S.rows[i], 'td');
+      html += '</tbody></table></section><table><tbody>';
+    }
+    const B = AuditEngine.BRAND;
+    html += '</tbody></table></div><div class="pfoot">' + esc(B.text) + ' <span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(B.box) + '</span> | ' + esc(fileName || '') + ' | printed ' + esc(new Date().toLocaleString()) + '</div>';
+    return { html: html, landscape: false };
+  }
+
+  const RAO_BOX = () => '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:3px">' + esc(AuditEngine.BRAND.box) + '</span>';
+  // GD-wise summary table (Sr. No, GD No, Importer, Paid, Audited, Evaded) used by Print Summary, Print GD Wise Summary and the preview tab
+  function gdSummaryHtml(model, subs, id, label) {
+    try {
+      const built = subs.length ? subs.map((s) => ({ s, sName: '', model: AuditEngine.build(result, s.setup, { sheetName: 'x', fileName: fileName }) })).filter((b) => !b.model.errors.length) : [{ sName: '', model: model }];
+      const list = gdAggregate(built, () => ''), f = (v) => fmt(Math.round(v));
+      const tp = list.reduce((a, x) => a + x.pv, 0), tq = list.reduce((a, x) => a + x.qv, 0);
+      return '<section class="gdland gdsec" id="' + (id || 'pGdSum') + '"><h2>' + (label ? esc(label) + ' ' : subs.length ? 'Consolidated ' : '') + 'GD-wise Summary (Rs) <span class="small gdbrand">' + esc(AuditEngine.BRAND.text) + RAO_BOX() + '</span></h2><p class="small">' + (subs.length ? built.length + ' ticked subset(s); a GD found in more than one subset is shown once with its figures added up.' : 'Every GD with a differential in this audit of ' + esc(fileName || '') + '.') + '</p>' +
+        '<table class="gdt"><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><thead><tr>' + GD_HDR.map((h) => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+        list.map((x, i) => '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(x.gd) + '</td><td>' + esc(x.imp || '') + '</td><td class="n">' + f(x.pv) + '</td><td class="n">' + f(x.qv) + '</td><td class="n"><b>' + f(x.qv - x.pv) + '</b></td></tr>').join('') +
+        '<tr class="gdtot" style="background:#DDEBF7"><td colspan="3"><b>Total: ' + list.length + ' GD(s)</b></td><td class="n"><b>' + f(tp) + '</b></td><td class="n"><b>' + f(tq) + '</b></td><td class="n"><b>' + f(tq - tp) + '</b></td></tr></tbody><tfoot class="fspace"><tr><td colspan="6"></td></tr></tfoot></table><p class="prep" id="' + (!id || id === 'pGdSum' ? 'pGdPrep' : id + 'Prep') + '" style="text-align:center;font-style:italic;font-size:8pt;color:#333;margin-top:4pt">' + prepHtml() + '</p></section>';
+    } catch (e) { return ''; }
+  }
+  const GDW_CSS = '#printArea table.gdt { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9pt; } #printArea table.gdt th, #printArea table.gdt td { border: 1px solid #5F6F7C; padding: 2pt 4pt; white-space: normal; word-break: break-word; } #printArea table.gdt thead { display: table-header-group; } #printArea table.gdt td.n { text-align: right; white-space: nowrap; } #printArea table.gdt th { background: #1F4E79; color: #fff; } #printArea table.gdt col.c0 { width: 5%; } #printArea table.gdt col.c1 { width: 17%; } #printArea table.gdt col.c2 { width: 36%; } #printArea table.gdt col.c3, #printArea table.gdt col.c4, #printArea table.gdt col.c5 { width: 14%; }';
+  function printGdw() {
+    const P = reviewP;
+    if (!P || !P.model.summary) return;
+    const B = AuditEngine.BRAND;
+    $('#printArea').innerHTML = '<div class="pbody gdonly">' + gdSummaryHtml(P.model, consIncluded(), 'pGdOnly').replace('gdland gdsec', 'gdsec') + '</div>';
+    const foot = B.text + ' ' + B.box + ' | ' + (fileName || '') + ' | printed ' + new Date().toLocaleString();
+    $('#pageStyle').textContent = '@page { size: landscape; margin: 12mm 10mm 18mm 10mm; @top-right { content: ' + JSON.stringify(B.text + ' ' + B.box) + '; font: bold 8pt Arial, Helvetica, sans-serif; color: #1F4E79; } @bottom-center { content: ' + JSON.stringify(foot + '\n' + PREP_TEXT()).replace('\\n', '\\A ') + '; white-space: pre; font: 7.5pt/1.4 Arial, Helvetica, sans-serif; color: #222; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Arial, Helvetica, sans-serif; color: #222; } } } #printArea .gdonly { padding-bottom: 0; } ' + GDW_CSS;
+    document.body.classList.add('printing');
+    window.print();
+  }
+  function previewGdw() {
+    const subs = consIncluded();
+    let html = gdSummaryHtml(pv.P.model, [], 'pvGdSum', 'This audit:');
+    if (subs.length) html += '<hr>' + gdSummaryHtml(pv.P.model, subs, 'pvGdCons');
+    $('#pvBody').innerHTML = '<div class="pvgd">' + html + '</div>';
+  }
+
+  function printSummary() {
+    const P = reviewP;
+    if (!P || !P.model.summary) return;
+    const out = printSummaryHtml(P.model);
+    const gdHtml = gdSummaryHtml(P.model, consIncluded());
+    $('#printArea').innerHTML = out.html + gdHtml;
+    $('#pageStyle').textContent = '@page { size: ' + (out.landscape ? 'landscape' : 'portrait') + '; margin: 12mm 10mm 14mm 10mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, Helvetica, sans-serif; color: #333; } } ' +
+      '@page gdland { size: landscape; margin: 12mm 10mm 14mm 10mm; @bottom-center { content: ' + JSON.stringify(PREP_TEXT()) + '; font: italic 8pt Arial, Helvetica, sans-serif; color: #333; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Arial, Helvetica, sans-serif; color: #333; } } ' +
+      '#printArea .gdland { page: gdland; break-before: page; } ' + GDW_CSS;
+    document.body.classList.add('printing');
+    window.print();
+  }
+  window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
+
+  function awPrepare() {
+    const r = result, m = pv.P.model;
+    const paidPos = r.meta.map((x, i) => (x.block === 'paid' ? i : -1)).filter((i) => i >= 0);
+    const money = new Set();
+    r.meta.forEach((x, i) => { if (x.block === 'paid' || x.block === 'statutory' || x.block === 'exempted') money.add(i); });
+    if (r.positions.importValue >= 0) money.add(r.positions.importValue);
+    pv.aw = {
+      paidPos, money,
+      flags: m.scopeCol && pv.P.setup.scope && pv.P.setup.scope.flags ? pv.P.setup.scope.flags : null
+    };
+    pv.query = '';
+    pv.page = 0;
+    pv.rows = r.rows.map((_, i) => i);
+  }
+
+  function previewAudit() {
+    const r = result, m = pv.P.model, A = pv.aw, nOrig = r.headers.length, gd = r.positions.gd;
+    const total = pv.rows.length, pages = Math.max(1, Math.ceil(total / pv.size));
+    pv.page = Math.min(Math.max(0, pv.page), pages - 1);
+    const from = pv.page * pv.size, slice = pv.rows.slice(from, from + pv.size);
+
+    let html = '<div class="pv-pager">' +
+      '<input type="search" id="pvFind" placeholder="Find a GD number" aria-label="Find a GD number" value="' + esc(pv.query) + '">' +
+      '<button type="button" class="quiet" id="pvFirst"' + (pv.page === 0 ? ' disabled' : '') + '>First</button>' +
+      '<button type="button" class="quiet" id="pvPrev"' + (pv.page === 0 ? ' disabled' : '') + '>Previous</button>' +
+      '<span class="small">' + (total ? fmt(from + 1) + ' to ' + fmt(from + slice.length) : '0') + ' of ' + fmt(total) + ' items &middot; page ' + (pv.page + 1) + ' of ' + pages + '</span>' +
+      '<button type="button" class="quiet" id="pvNext"' + (pv.page >= pages - 1 ? ' disabled' : '') + '>Next</button>' +
+      '<button type="button" class="quiet" id="pvLast"' + (pv.page >= pages - 1 ? ' disabled' : '') + '>Last</button>' +
+      '</div><div class="pv-scroll"><table class="pvw"><thead><tr>';
+    r.headers.forEach((x) => { html += '<th>' + esc(x) + '</th>'; });
+    html += '<th class="calc">Total Paid</th>';
+    m.cols.forEach((c) => { html += '<th class="' + kindClass(c.kind) + '">' + esc(c.header) + '</th>'; });
+    html += '</tr></thead><tbody>';
+    slice.forEach((i) => {
+      const row = r.rows[i], pink = A.flags && A.flags[i];
+      html += '<tr>';
+      row.forEach((v, c) => {
+        const money = A.money.has(c) && typeof v === 'number';
+        html += '<td class="' + (pink ? 'pink ' : '') + (typeof v === 'number' ? 'num' : '') + '">' + esc(fmtVal(v, money ? '#,##0.00' : '')) + '</td>';
+      });
+      const tp = A.paidPos.reduce((a, p) => a + (typeof row[p] === 'number' ? row[p] : 0), 0);
+      html += '<td class="calc num">' + fmtVal(tp, '#,##0.00') + '</td>';
+      m.cols.forEach((c) => {
+        const v = c.cells[i].v;
+        html += '<td class="' + kindClass(c.kind) + (typeof v === 'number' ? ' num' : '') + '">' + esc(fmtVal(v, c.fmt)) + '</td>';
+      });
+      html += '</tr>';
+    });
+    if (!slice.length) html += '<tr><td colspan="' + (nOrig + 1 + m.cols.length) + '">No item matches.</td></tr>';
+    html += '</tbody></table></div>';
+    $('#pvBody').innerHTML = html;
+
+    const go = (p) => { pv.page = p; previewAudit(); };
+    $('#pvFirst').addEventListener('click', () => go(0));
+    $('#pvPrev').addEventListener('click', () => go(pv.page - 1));
+    $('#pvNext').addEventListener('click', () => go(pv.page + 1));
+    $('#pvLast').addEventListener('click', () => go(pages - 1));
+    const find = $('#pvFind');
+    find.addEventListener('input', () => {
+      pv.query = find.value;
+      const q = pv.query.trim().toLowerCase();
+      pv.rows = r.rows.map((_, i) => i).filter((i) => !q || String(r.rows[i][gd]).toLowerCase().includes(q));
+      pv.page = 0;
+      previewAudit();
+      const f2 = $('#pvFind'); f2.focus(); f2.setSelectionRange(f2.value.length, f2.value.length);
+    });
+  }
+
+  function previewTab(t) {
+    pv.tab = t;
+    $('#tabSum').setAttribute('aria-selected', t === 'sum' ? 'true' : 'false');
+    $('#tabAw').setAttribute('aria-selected', t === 'aw' ? 'true' : 'false');
+    $('#tabGdw').setAttribute('aria-selected', t === 'gdw' ? 'true' : 'false');
+    if (t === 'sum') previewSummary(); else if (t === 'gdw') previewGdw(); else previewAudit();
+    $('#pvBody').scrollTop = 0;
+  }
+
+  async function openPreview() {
+    const P = reviewP || prepare();
+    if (!P) { goStep(3); return; }
+    if (!P.model.summary) return;
+    setStatus('Preparing the preview...');
+    await new Promise((res) => setTimeout(res, 20));
+    pv.P = P; pv.sumLimit = 400;
+    awPrepare();
+    const n = result.rows.length;
+    $('#pvSub').textContent = fileName + (P.model.scopeCol ? ' | ' + fmt(P.model.itemsInScope) + ' of ' + fmt(n) + ' items in audit scope' : ' | ' + fmt(n) + ' items') +
+      ' | Difference (evaded) Rs ' + fmt(P.model.totals.evaded);
+    $('#pvMsg').textContent = '';
+    pv.opener = document.activeElement;
+    $('#pvOverlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    previewTab('sum');
+    setStatus('');
+    $('#pvClose').focus();
+  }
+
+  function closePreview() {
+    $('#pvOverlay').hidden = true;
+    document.body.style.overflow = '';
+    pv.P = null; pv.rows = [];
+    $('#pvBody').innerHTML = '';
+    if (pv.opener && pv.opener.focus) pv.opener.focus();
+  }
+
+  /* ---------- steps, theme and review ---------- */
+  const STEP_COPY = {
+    1: { k: 'Start here', t: 'Good audits start with clean data.', s: 'Keep what matters. Review every change.' },
+    2: { k: 'Prepare with confidence', t: 'Good audits start with clean data.', s: 'Keep what matters. Review every change.' },
+    3: { k: 'Decide what to audit', t: 'Choose the items and the aspects.', s: 'Every rate and rule is yours to set.' },
+    4: { k: 'Review before you download', t: 'See the findings first.', s: 'Preview the workbook, then download it.' }
+  };
+  let curStep = 1, maxStep = 1, reviewP = null;
+
+  /* ---------- Documents module ---------- */
+  const DOC_KEY = 'yusrDocsForm', DOC_FIELDS = ['importer', 'ntn', 'address', 'issueType', 'goods', 'declPct', 'correctPct', 'phone', 'noticeNo', 'noticeDate', 'obsNo', 'obsDate', 'sigName', 'sigDesig', 'notice03', 'docsList', 'replyDate', 'crux', 'extDate', 'extDays', 'finding', 'rebuttal'];
+  let docCache = null;
+  function docModels() {
+    const inc = consIncluded();
+    if (inc.length) return { models: inc.map((s) => AuditEngine.build(result, s.setup, { sheetName: 'Audit Working', fileName: fileName })), text: 'Figures from the consolidation of ' + inc.length + ' ticked subset(s)' };
+    if (reviewP && reviewP.model.summary) return { models: [reviewP.model], text: 'Figures from the audit worked out above' };
+    return null;
+  }
+  function docForm() {
+    const f = {};
+    DOC_FIELDS.forEach((k) => { const el = $('#dc_' + k); if (el) f[k] = el.value; });
+    f.replied = $('#dc_replied_yes').checked ? 'yes' : 'no';
+    f.issueTypeSet = !!$('#dc_issueType').dataset.touched;
+    return f;
+  }
+  function docSave() { try { localStorage.setItem(DOC_KEY, JSON.stringify(docForm())); } catch (e) { /* storage may be unavailable */ } }
+  function docLoad(data, force) {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(DOC_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    const d = AuditDocs.defaults(data);
+    DOC_FIELDS.forEach((k) => {
+      const el = $('#dc_' + k); if (!el) return;
+      const fromData = ['importer', 'ntn', 'declPct', 'correctPct', 'issueType'].includes(k);
+      if (force || (el.value === '' && !el.dataset.touched)) el.value = saved[k] != null && saved[k] !== '' && !force ? saved[k] : (d[k] || '');
+      if (fromData && el.value === '' && d[k]) el.value = d[k];
+      if (k === 'issueType' && !el.dataset.touched && !(saved.issueTypeSet && !force)) el.value = d.issueType;
+      if (k === 'issueType' && saved.issueTypeSet && !force && !el.dataset.touched && saved.issueType) { el.value = saved.issueType; el.dataset.touched = '1'; }
+    });
+    const rep = force ? 'no' : (saved.replied || 'no');
+    if (!$('#dc_replied_yes').dataset.touched || force) { $('#dc_replied_' + (rep === 'yes' ? 'yes' : 'no')).checked = true; }
+  }
+  function docRefresh() {
+    const box = $('#docBox'); if (!box || box.hidden) return;
+    docCache = null;
+    const src = docModels();
+    if (!src) { $('#docSrc').textContent = 'Work out the audit first.'; return; }
+    try {
+      docCache = AuditDocs.collect(src.models);
+      $('#docSrc').textContent = src.text + ': ' + docCache.gds.length + ' GD(s) with a differential, total evaded Rs ' + AuditDocs.fmtAmt(docCache.total.ev) + '.';
+      docLoad(docCache, false);
+    } catch (e) { $('#docSrc').textContent = 'Could not read the figures: ' + e.message; }
+  }
+  function docDownload(kind) {
+    const msg = $('#docMsg');
+    try {
+      docRefresh();
+      if (!docCache || !docCache.gds.length) { msg.innerHTML = '<div class="msg err">No GD with a differential was found, so there is nothing to put in the documents.</div>'; return; }
+      const f = docForm(); docSave();
+      const B = AuditDocs.BUILDERS[kind], name = B.file;
+      const bytes = B.build(docCache, f);
+      const safe = String(f.importer || 'importer').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
+      const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '_' + safe + '.docx';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      msg.innerHTML = '<div class="msg ok">' + name.replace(/_/g, ' ') + ' made.</div>';
+    } catch (e) { msg.innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; }
+  }
+  if ($('#docBox')) {
+    $('#docBox').addEventListener('input', (e) => { if (e.target && e.target.id) e.target.dataset.touched = '1'; docSave(); });
+    $('#docBox').addEventListener('change', (e) => { if (e.target && e.target.name === 'dc_replied') $('#dc_replied_yes').dataset.touched = '1'; docSave(); });
+    function docShow(kind) {
+      const box = $('#docBox');
+      if (!kind) { box.hidden = true; ['#pickNotice', '#pickObs'].forEach((b) => $(b).setAttribute('aria-expanded', 'false')); return; }
+      box.hidden = false; box.dataset.doc = kind;
+      $('#docTitle').textContent = kind === 'notice' ? 'Prepare Audit Notice u/s 26A' : 'Prepare Audit Observation';
+      box.querySelectorAll('[data-doc]').forEach((el) => { el.hidden = el.dataset.doc !== kind; });
+      $('#pickNotice').setAttribute('aria-expanded', String(kind === 'notice')); $('#pickObs').setAttribute('aria-expanded', String(kind === 'observation'));
+      $('#docMsg').innerHTML = ''; docRefresh();
+      box.scrollIntoView({ block: 'nearest' });
+    }
+    $('#pickNotice').addEventListener('click', () => docShow('notice'));
+    $('#pickObs').addEventListener('click', () => docShow('observation'));
+    $('#docClose').addEventListener('click', () => { docShow(null); $('#pickNotice').focus(); });
+    $('#docNotice').addEventListener('click', () => docDownload('notice'));
+    $('#docObs').addEventListener('click', () => docDownload('observation'));
+    $('#docReset').addEventListener('click', () => { try { localStorage.removeItem(DOC_KEY); } catch (e) { /* ignore */ } document.querySelectorAll('#docBox [data-touched]').forEach((x) => delete x.dataset.touched); docLoad(docCache, true); });
+  }
+
+  function aspectsText(S) {
+    const a = [];
+    if (S.valuation.on) a.push('Valuation' + (S.valuation.price !== null ? ', audited unit price ' + S.valuation.price : ', audited prices to be typed in Excel'));
+    if (S.classification.on) a.push('Classification, audited HS code ' + S.classification.hs);
+    if (S.exemption.on && !S.classification.on) a.push('Exemption disallowed on ' + Object.keys(S.exemption.deny).join(', '));
+    if (S.gst.on) a.push('GST on Third Schedule goods, uplift ' + S.gst.upliftPct + '%');
+    return a.length ? a.join('; ') : 'No audit aspect ticked';
+  }
+
+  function renderReview(P) {
+    const m = P.model, n = result.rows.length, S = P.setup;
+    const tile = (label, v) => '<div><dt>' + label + '</dt><dd>' + v + '</dd></div>';
+    if (!m.summary) {
+      $('#reviewStats').innerHTML = tile('Item rows', fmt(n)) + tile('Unique GDs', fmt(result.stats.gds));
+      $('#reviewRecap').innerHTML = '<li>No audit aspect is ticked, so the workbook will hold your original sheet and the cleaned Audit Working sheet only.</li>';
+      $('#previewBtn').disabled = true;
+    } else {
+      const inScope = m.scopeCol ? m.itemsInScope : n;
+      $('#reviewStats').innerHTML = tile('Items in scope', fmt(inScope)) + tile('Paid (Rs)', fmt(m.totals.paid)) +
+        tile('Audited (Rs)', fmt(m.totals.audited)) + tile('Difference, evaded (Rs)', fmt(m.totals.evaded));
+      $('#reviewRecap').innerHTML = '<li><strong>Aspects:</strong> ' + esc(aspectsText(S)) + '</li>' +
+        '<li><strong>Items:</strong> ' + esc(S.scope.on ? S.scope.text : 'All items in the sheet') + '</li>';
+      $('#previewBtn').disabled = false;
+    }
+    $('#reviewMsg').innerHTML = (m.warnings || []).map((w) => '<div class="msg warn">' + esc(w) + '</div>').join('');
+    // negative differences (valuation, classification, exemption): list them and make the user choose what to do
+    const negs = m.negatives || [];
+    $('#negBox').hidden = !negs.length;
+    if (negs.length) {
+      const tot = negs.reduce((a, x) => a + x.amount, 0);
+      $('#negHead').textContent = fmt(negs.length) + ' item levy(ies) were audited below what was paid (negative difference, total Rs ' + fmt(tot) + '). GST is always set to 0 when negative.';
+      $('#negTable').innerHTML = '<tr><th>Row</th><th>GD</th><th>Item</th><th>Importer</th><th>Levy</th><th class="num">Difference (Rs)</th></tr>' +
+        negs.slice(0, 500).map((x) => '<tr style="background:#F8D7DA;color:#7A1020"><td>' + x.row + '</td><td>' + esc(String(x.gd == null ? '' : x.gd)) + '</td><td>' + x.item + '</td><td>' + esc(String(x.importer == null ? '' : x.importer)) + '</td><td>' + x.levy + '</td><td class="num">' + fmt(x.amount) + '</td></tr>').join('') +
+        (negs.length > 500 ? '<tr><td colspan="6">... and ' + fmt(negs.length - 500) + ' more</td></tr>' : '');
+    }
+    $('#download').disabled = !!m.needsNegChoice; $('#pvDownload').disabled = !!m.needsNegChoice;
+    $('#printSum').disabled = !m.summary;
+    $('#printGdw').disabled = !m.summary;
+    updateConsButtons(P);
+    if (m.summary) $('#consLabel').value = defaultSubsetLabel(S);
+    renderSubsets();
+    if (m.needsNegChoice) $('#reviewMsg').innerHTML += '<div class="msg err" role="alert">Choose what to do with the negative differences before you download.</div>';
+  }
+
+  function goStep(n, quiet) {
+    if (!result) n = 1;
+    let back = false;
+    if (n === 4) {
+      const P = prepare();
+      if (!P) { n = 3; reviewP = null; back = true; } else { reviewP = P; renderReview(P); docRefresh(); }
+    } else reviewP = null;
+    curStep = n; if (n > maxStep) maxStep = n;
+    document.querySelectorAll('.step').forEach((el) => { el.hidden = Number(el.dataset.step) !== n; });
+    document.querySelectorAll('#steps li').forEach((li) => {
+      const k = Number(li.dataset.step), b = li.querySelector('button');
+      li.classList.toggle('active', k === n); li.classList.toggle('done', k < n);
+      li.querySelector('.num').textContent = k < n ? '\u2713' : '0' + k;
+      b.disabled = k > maxStep || (!result && k > 1);
+      if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    const c = STEP_COPY[n];
+    $('#heroKicker').textContent = c.k; $('#heroTitle').textContent = c.t; $('#heroSub').textContent = c.s;
+    if (!quiet) {
+      window.scrollTo(0, 0);
+      $('#heroTitle').focus({ preventScroll: true });
+      if (back) { const am = $('#auditMsg'); if (am.firstChild) am.scrollIntoView({ block: 'center' }); }
+    }
+  }
+
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('yusrTheme', t); } catch (e) { /* storage may be unavailable */ }
+    $('#themeLabel').textContent = t === 'light' ? 'Dark mode' : 'Light mode';
+  }
+
+
+  /* ---------- session: autosave (IndexedDB), resume, saved audits, project file ---------- */
+  const PROJ_FORMAT = 'yusr-audit-project', PROJ_VERSION = 1, CUR_KEY = 'yusrCurrentSession';
+  const idb = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('IndexedDB unavailable')); return; }
+      const rq = indexedDB.open('yusrAuditWorkbench', 1);
+      rq.onupgradeneeded = () => { rq.result.createObjectStore('sessions', { keyPath: 'id' }); };
+      rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+    }));
+    const tx = (mode, fn) => open().then((db) => new Promise((res, rej) => {
+      const t = db.transaction('sessions', mode), st = t.objectStore('sessions'), rq = fn(st);
+      t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    }));
+    return {
+      put: (rec) => tx('readwrite', (st) => st.put(rec)),
+      get: (id) => tx('readonly', (st) => st.get(id)),
+      del: (id) => tx('readwrite', (st) => st.delete(id)),
+      all: () => tx('readonly', (st) => st.getAll()),
+    };
+  })();
+  function ctlKey(el) {
+    if (el.type === 'file') return null;
+    if (el.id) return '#' + el.id;
+    if ((el.type === 'radio' || el.type === 'checkbox') && el.name) return el.name + '=' + el.value;
+    if (el.classList.contains('fyChk')) return 'fy=' + el.value;
+    return null;
+  }
+  function sessMeta() {
+    const st = scopeState;
+    let importer = ($('#dc_importer') && $('#dc_importer').value.trim()) || '';
+    if (!importer && st.impItems && st.impItems.length) {
+      const pick = st.imp.size ? st.impItems.filter((x) => st.imp.has(x.key)) : st.impItems;
+      importer = String(pick[0].key || '').split('||')[0] + (pick.length > 1 ? ' + ' + (pick.length - 1) + ' more' : '');
+    }
+    const days = (st.dayKeys || []).filter(Boolean);
+    const period = days.length ? fyListText(days.map(fyOf)) : '';
+    return { importer: importer || fileName || 'Audit', period: period, fileName: fileName };
+  }
+  function snapshot() {
+    const controls = {};
+    document.querySelectorAll('#main input, #main select, #main textarea').forEach((el) => {
+      const k = ctlKey(el); if (!k) return;
+      controls[k] = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+    });
+    const touched = [...document.querySelectorAll('#main [data-touched]')].map((x) => x.id).filter(Boolean);
+    const st = scopeState, box = $('#docBox');
+    return {
+      fileName: fileName, sheetName: sheetName, buf: fileBuf, dropList: dropList.slice(), controls: controls, touched: touched,
+      scope: { imp: [...st.imp], hs: [...st.hs], claims: [...st.claims], fys: [...(st.fys || [])], hsPick: st.hsPick },
+      subsets: JSON.parse(JSON.stringify(subsets)), subSeq: subSeq, step: curStep, maxStep: maxStep,
+      doc: box && !box.hidden ? box.dataset.doc : null, dlChoice: Object.assign({}, dlChoice),
+    };
+  }
+  const sessKey = (m) => (AuditCore.norm(m.importer) + '|' + m.period).toLowerCase();
+  async function saveNow() {
+    clearTimeout(saveTimer);
+    if (restoring || !wb || !fileBuf || !result) return;
+    try {
+      const m = sessMeta(), k = sessKey(m);
+      if (!sessId) sessId = k;
+      const old = await idb.get(sessId).catch(() => null);
+      const rec = { id: sessId, key: k, importer: m.importer, period: m.period, fileName: m.fileName, name: (old && old.name) || '', savedAt: new Date().toISOString(), snap: snapshot() };
+      await idb.put(rec);
+      try { localStorage.setItem(CUR_KEY, sessId); } catch (e) { /* ignore */ }
+      $('#saveState').textContent = 'Saved ' + new Date(rec.savedAt).toLocaleTimeString();
+      if (!$('#savedBox').hidden) renderSaved();
+    } catch (e) { $('#saveState').textContent = 'Autosave unavailable'; }
+  }
+  function saveSoon() { if (restoring) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); }
+  async function restoreSnap(s, id) {
+    restoring = true;
+    try {
+      if (!(await loadBuffer(s.fileName, s.buf))) return false;
+      $('#railFile').textContent = s.fileName;
+      if (s.sheetName && s.sheetName !== sheetName) { sheetName = s.sheetName; $('#sheetSel').value = s.sheetName; gridCache = null; }
+      dropList = (s.dropList || []).slice(); saveDropList(dropList);
+      run();
+      if (!result) return false;
+      const all = [...document.querySelectorAll('#main input, #main select, #main textarea')];
+      const apply = () => all.forEach((el) => {
+        const k = ctlKey(el); if (!k || !(k in s.controls)) return;
+        if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!s.controls[k]; else el.value = s.controls[k];
+      });
+      apply();
+      const st = scopeState, sc = s.scope || {};
+      st.hsPick = Number(sc.hsPick) || 0; if ($('#hsCol')) $('#hsCol').value = String(st.hsPick);
+      st.imp = new Set(sc.imp || []); st.hs = new Set(sc.hs || []); st.claims = new Set(sc.claims || []); st.fys = new Set(sc.fys || []);
+      renderScopeLists();
+      document.querySelectorAll('.fyChk').forEach((x) => { x.checked = st.fys.has(Number(x.value)); });
+      apply();
+      (s.touched || []).forEach((t) => { const el = document.getElementById(t); if (el) el.dataset.touched = '1'; });
+      $('#dropBox').value = dropList.join('\n');
+      updateLevyCards(); updateAuditPanels();
+      // work the audit out as it stood before the saved subsets were added (so "skip items already consolidated" does not empty it)
+      subsets = []; maxStep = Math.max(1, s.maxStep || 1);
+      goStep(s.step || 1, true);
+      subsets = s.subsets || []; subSeq = s.subSeq || subsets.reduce((a, x) => Math.max(a, x.id), 0);
+      renderSubsets(); updateScopeCount();
+      if (s.doc) { const b = $(s.doc === 'notice' ? '#pickNotice' : '#pickObs'); if (b && !b.closest('[hidden]')) b.click(); }
+      try { localStorage.setItem(DOC_KEY, JSON.stringify(docForm())); } catch (e) { /* ignore */ }
+      dlChoice = Object.assign({}, DL_DEFAULT, s.dlChoice || {});
+      sessId = id || null;
+      $('#resumeBox').hidden = true;
+      setStatus('Restored ' + s.fileName + '.');
+      return true;
+    } catch (e) {
+      showError('The saved audit could not be restored. ' + e.message);
+      return false;
+    } finally { restoring = false; }
+  }
+  const when = (iso) => { const d = new Date(iso); return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+  const recTitle = (r) => r.name || (r.importer + (r.period ? ' ' + r.period : ''));
+  async function renderSaved() {
+    let recs = [];
+    try { recs = await idb.all(); } catch (e) { recs = []; }
+    recs.sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
+    $('#savedBox').hidden = !recs.length;
+    $('#savedList').innerHTML = recs.length ? '<table class="small"><tr><th>Audit</th><th>Period</th><th>File</th><th>Last saved</th><th></th></tr>' + recs.map((r) =>
+      '<tr><td>' + esc(recTitle(r)) + '</td><td>' + esc(r.period || '-') + '</td><td>' + esc(r.fileName) + '</td><td>' + esc(when(r.savedAt)) + '</td><td>' +
+      '<button type="button" class="quiet svOpen" data-id="' + esc(r.id) + '">Open</button> <button type="button" class="quiet svRen" data-id="' + esc(r.id) + '">Rename</button> <button type="button" class="quiet svDel" data-id="' + esc(r.id) + '">Delete</button></td></tr>').join('') + '</table>' : '';
+    return recs;
+  }
+  async function openSaved(id) {
+    const r = await idb.get(id).catch(() => null);
+    if (!r) return;
+    setStatus('Restoring ' + recTitle(r) + '...');
+    if (await restoreSnap(r.snap, r.id)) { try { localStorage.setItem(CUR_KEY, r.id); } catch (e) { /* ignore */ } $('#saveState').textContent = 'Restored, last saved ' + when(r.savedAt); }
+  }
+  async function initSession() {
+    const recs = await renderSaved();
+    if (!recs.length) return;
+    let cur = null; try { cur = localStorage.getItem(CUR_KEY); } catch (e) { /* ignore */ }
+    const r = recs.find((x) => x.id === cur) || recs[0];
+    $('#resumeText').innerHTML = 'Resume your last audit? <strong>' + esc(r.name || r.importer) + '</strong>' + (r.period ? ', ' + esc(r.period) : '') + ' (' + esc(r.fileName) + '), last saved ' + esc(when(r.savedAt)) + '.';
+    $('#resumeBtn').dataset.id = r.id;
+    $('#resumeBox').hidden = false;
+  }
+  const b64 = {
+    enc(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); },
+    dec(t) { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; },
+  };
+  function saveProject() {
+    if (!wb || !fileBuf) return;
+    const m = sessMeta(), snap = snapshot();
+    const proj = { format: PROJ_FORMAT, version: PROJ_VERSION, app: 'Yusr Audit Workbench', savedAt: new Date().toISOString(), meta: m, session: Object.assign({}, snap, { buf: b64.enc(snap.buf) }) };
+    const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (m.importer + (m.period ? ' ' + m.period : '')).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '.yusr';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    setStatus('Project saved as ' + a.download + '. Open it with Open Project on any computer.');
+  }
+  async function openProject(file) {
+    if (!file) return;
+    try {
+      const p = JSON.parse(await file.text());
+      if (!p || p.format !== PROJ_FORMAT || !p.session) throw new Error('This is not a Yusr project file.');
+      if (p.version > PROJ_VERSION) throw new Error('This project was saved by a newer version of the workbench. Reload the page to update.');
+      const s = Object.assign({}, p.session, { buf: b64.dec(p.session.buf) });
+      sessId = null;
+      if (await restoreSnap(s, null)) { await saveNow(); setStatus('Opened project ' + file.name + '.'); }
+    } catch (e) { showError('The project file could not be opened. ' + e.message); }
+  }
+
+  /* ---------- wiring ---------- */
+  $('#file').addEventListener('change', (e) => handleFile(e.target.files[0]));
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => handleFile(e.dataTransfer.files[0]));
+  $('#sheetSel').addEventListener('change', (e) => { sheetName = e.target.value; gridCache = null; scopeState.init = false; $('#scopeAll').checked = true; resetSubsets(); run(); });
+  wireScope();
+  LEVS.forEach((k) => $('#mode_' + k).addEventListener('change', updateLevyCards));
+  updateLevyCards();
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('.chip-btn') : null;
+    if (!b || b.disabled) return;
+    toggleName(b.dataset.name);
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    $('#dropBox').value = dropList.join('\n');
+    saveDropList(dropList);
+    runSoon();
+  });
+  $('#reset').addEventListener('click', () => { dropList = AuditCore.DEFAULT_DROP.slice(); run(); });
+  ['#aspV', '#aspC', '#aspE', '#aspG'].forEach((id) => $(id).addEventListener('change', updateAuditPanels));
+  $('#download').addEventListener('click', () => download(reviewP));
+  $('#printSum').addEventListener('click', printSummary);
+  $('#consAdd').addEventListener('click', () => addSubset(reviewP, $('#consLabel').value));
+  $('#pvCons').addEventListener('click', () => { if (addSubset(pv.P || reviewP, $('#consLabel').value)) $('#pvMsg').textContent = 'Added to the consolidation.'; });
+  $('#consList').addEventListener('change', (e) => { if (!e.target.classList.contains('consInc')) return; const s0 = subsets.find((x) => x.id === Number(e.target.dataset.id)); if (s0) s0.include = e.target.checked; renderSubsets(); });
+  $('#consList').addEventListener('input', (e) => {
+    const t = e.target, s0 = subsets.find((x) => x.id === Number(t.dataset.id)); if (!s0) return;
+    if (t.classList.contains('consDesc')) { s0.desc = t.value.trim(); saveSoon(); return; }
+    if (!t.classList.contains('consSheet')) return;
+    const v = t.value.trim(), err = checkSheetName(v, s0), sp = t.nextElementSibling;
+    t.classList.toggle('bad', !!err); t.setAttribute('aria-invalid', err ? 'true' : 'false'); if (sp) sp.textContent = err;
+    if (!err) { s0.sheet = v === autoSheet('Summary', s0.label) ? '' : v; saveSoon(); }
+  });
+  $('#consList').addEventListener('focusout', (e) => { const t = e.target; if (t.classList && t.classList.contains('consSheet') && t.classList.contains('bad')) { const s0 = subsets.find((x) => x.id === Number(t.dataset.id)); if (s0) { t.value = subsetNames(s0).sum; t.classList.remove('bad'); t.nextElementSibling.textContent = ''; } } });
+  $('#consList').addEventListener('click', (e) => { if (!e.target.classList.contains('consDel')) return; subsets = subsets.filter((x) => x.id !== Number(e.target.dataset.id)); renderSubsets(); });
+  document.querySelectorAll('input[name="negMode"]').forEach((x) => x.addEventListener('change', () => { if (curStep === 4) { const P = prepare(); if (P) { reviewP = P; renderReview(P); docRefresh(); } } }));
+  $('#previewBtn').addEventListener('click', openPreview);
+  $('#pvClose').addEventListener('click', closePreview);
+  $('#tabSum').addEventListener('click', () => previewTab('sum'));
+  $('#tabAw').addEventListener('click', () => previewTab('aw'));
+  $('#tabGdw').addEventListener('click', () => previewTab('gdw'));
+  $('#printGdw').addEventListener('click', printGdw);
+  $('#pvDownload').addEventListener('click', async () => {
+    if (!pv.P) return;
+    $('#pvMsg').textContent = 'Building the workbook...';
+    await download(pv.P);
+    $('#pvMsg').textContent = $('#status').textContent;
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#pvOverlay').hidden && $('#dlDialog').hidden) closePreview(); });
+  setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  $('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+  document.querySelectorAll('#steps .stepbtn').forEach((b) => b.addEventListener('click', () => goStep(Number(b.closest('li').dataset.step))));
+  $('#back2').addEventListener('click', () => goStep(1));
+  $('#toAudit').addEventListener('click', () => goStep(3));
+  $('#back3').addEventListener('click', () => goStep(2));
+  $('#back4').addEventListener('click', () => goStep(3));
+  $('#toReview').addEventListener('click', async (e) => {
+    const b = e.currentTarget, label = b.innerHTML;
+    b.disabled = true; b.textContent = 'Working out the audit...';
+    await new Promise((res) => setTimeout(res, 30));
+    goStep(4);
+    if (reviewP && $('#autoCons').checked && $('#scopeSel').checked) addSubset(reviewP, $('#consLabel').value);
+    b.innerHTML = label; b.disabled = false;
+  });
+  goStep(1, true);
+  $('#saveProject').addEventListener('click', saveProject);
+  $('#openProjectBtn').addEventListener('click', () => $('#openProject').click());
+  $('#openProject').addEventListener('change', (e) => { openProject(e.target.files[0]); e.target.value = ''; });
+  $('#resumeBtn').addEventListener('click', (e) => openSaved(e.currentTarget.dataset.id));
+  $('#freshBtn').addEventListener('click', () => { $('#resumeBox').hidden = true; try { localStorage.removeItem(CUR_KEY); } catch (e) { /* ignore */ } });
+  $('#savedList').addEventListener('click', async (e) => {
+    const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+    if (e.target.classList.contains('svOpen')) openSaved(id);
+    else if (e.target.classList.contains('svRen')) {
+      const r = await idb.get(id); if (!r) return;
+      const n = window.prompt('New name for this saved audit', recTitle(r));
+      if (n != null && n.trim()) { r.name = n.trim(); await idb.put(r); renderSaved(); }
+    } else if (e.target.classList.contains('svDel')) {
+      const r = await idb.get(id); if (!r) return;
+      if (!window.confirm('Delete the saved audit "' + recTitle(r) + '" from this browser?')) return;
+      await idb.del(id); if (sessId === id) sessId = null; $('#resumeBox').hidden = true; renderSaved();
+    }
+  });
+  // autosave after each meaningful step: any edit, tick, button or step change in the workbench
+  ['change', 'input', 'click'].forEach((ev) => $('#main').addEventListener(ev, (e) => { if (e.target && e.target.closest && e.target.closest('#savedBox, #resumeBox')) return; saveSoon(); }));
+  ['#pvCons', '#steps'].forEach((id) => { const el = $(id); if (el) el.addEventListener('click', saveSoon); });
+  window.addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
+  initSession();
+  window.YusrSession = { saveNow: saveNow, list: () => idb.all() };
+
+})();
+</script>
+<div id="printArea" aria-hidden="true"></div>
+<style id="pageStyle"></style>
+</body>
+</html>
