@@ -10,6 +10,8 @@
  * audit-exemptions.js) is kept here too, with its own lines in the same log, and so is the officer's result on
  * each item checked against the valuation rulings (one per GD item, see audit-valuation.js).
  *
+ * The HS flags (see audit-hs.js) keep the officer's result on each group of items with different PCTs (hs, by group id),
+ * with the correct PCT the officer set, and the word groups the officer kept (hsWords).
  * Each Notice u/s 26A made is kept here too (notices), with what the later stages reuse: C. No., date, GD list and the
  * paid, payable and difference of every duty and tax per GD (see AuditDocs.noticeRecord).
  */
@@ -29,11 +31,17 @@
   // the officer's result on an item checked against the valuation rulings
   const VR_RESULTS = ['open', 'applies', 'notapply'];
   const VR_LABEL = { open: 'Not recorded', applies: 'Ruling applies', notapply: 'Ruling does not apply' };
+  // the officer's result on a group of items under different PCTs (HS flags)
+  const HS_RESULTS = ['open', 'same', 'different'];
+  const HS_LABEL = { open: 'Not recorded', same: 'Same goods: one PCT is correct', different: 'Not the same goods, or every PCT is right' };
+  const RULING_LABEL = { open: 'Not recorded', same: 'The ruling covers these goods', different: 'The ruling does not cover these goods' };
+  const hsLabel = (e) => (e.kind === 'ruling' ? RULING_LABEL : HS_LABEL);
+  const isPct = (v) => /^\d{4}\.\d{4}$/.test(String(v == null ? '' : v).trim());
 
   const txt = (v) => (v == null ? '' : String(v).trim());
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-  function emptyState() { return { findings: {}, exemptions: {}, valuation: {}, notices: [], log: [] }; }
+  function emptyState() { return { findings: {}, exemptions: {}, valuation: {}, hs: {}, hsWords: [], notices: [], log: [] }; }
 
   // the same GD written with other spacing or case is the same finding
   function gdKey(gd) { return txt(gd).replace(/\s+/g, ' ').toUpperCase(); }
@@ -61,6 +69,18 @@
       out.valuation[k] = { gd: txt(d.gd), importer: txt(d.importer), item: txt(d.item), result: d.result, row: txt(d.row), rowText: txt(d.rowText),
         value: typeof d.value === 'number' && Number.isFinite(d.value) && d.value > 0 ? d.value : null, note: txt(d.note), by: txt(d.by), at: txt(d.at) };
     });
+    const h = s.hs && typeof s.hs === 'object' ? s.hs : {};
+    Object.keys(h).forEach((k) => {
+      const d = h[k];
+      if (!d || HS_RESULTS.indexOf(d.result) < 0 || (d.result === 'same' && !isPct(d.pct))) return;
+      out.hs[k] = { label: txt(d.label), kind: txt(d.kind), result: d.result, pct: d.result === 'same' ? txt(d.pct) : '', basis: txt(d.basis), note: txt(d.note), by: txt(d.by), at: txt(d.at) };
+    });
+    if (Array.isArray(s.hsWords)) {
+      s.hsWords.forEach((w) => {
+        if (!w || !txt(w.id) || !Array.isArray(w.words) || !w.words.length || out.hsWords.some((x) => x.id === txt(w.id))) return;
+        out.hsWords.push({ id: txt(w.id), words: w.words.map(txt).filter(Boolean), by: txt(w.by), at: txt(w.at) });
+      });
+    }
     if (Array.isArray(s.notices)) {
       s.notices.forEach((n) => {
         if (!n || typeof n !== 'object' || !Array.isArray(n.gds)) return;
@@ -69,7 +89,7 @@
     }
     if (Array.isArray(s.log)) {
       s.log.forEach((e) => {
-        if (!e || (e.type !== 'decision' && e.type !== 'audit' && e.type !== 'exemption' && e.type !== 'valuation' && e.type !== 'notice')) return;
+        if (!e || (e.type !== 'decision' && e.type !== 'audit' && e.type !== 'exemption' && e.type !== 'valuation' && e.type !== 'hs' && e.type !== 'hsgroup' && e.type !== 'notice')) return;
         out.log.push(Object.assign({}, e));
       });
     }
@@ -182,6 +202,51 @@
     return { ok: true, entry: entry };
   }
 
+  /* Record the officer's result on one group of items under different PCTs (HS flags).
+   * g = { id, label }; d = { to, pct, basis, note, by, at }. 'same' needs the correct PCT as 0000.0000. Returns { ok, error, entry }. */
+  function recordHs(state, g, d) {
+    if (!state.hs) state.hs = {};
+    const key = txt(g && g.id), to = d && d.to, note = txt(d && d.note), by = txt(d && d.by);
+    const pct = to === 'same' ? txt(d.pct) : '', basis = txt(d && d.basis), kind = txt(g && g.kind);
+    if (!key) return { ok: false, error: 'This group has no key.' };
+    if (HS_RESULTS.indexOf(to) < 0) return { ok: false, error: 'Choose a result for this group.' };
+    if (to === 'same' && !isPct(pct)) return { ok: false, error: 'Type the correct PCT as eight digits, for example 8419.8990.' };
+    if (!by) return { ok: false, error: 'Type your name first. It is written in the log with each result.' };
+    if (!note) return { ok: false, error: 'Write what you checked (for example the invoice, catalogue or a ruling). It is written in the log.' };
+    const old = state.hs[key], from = old ? old.result : 'open';
+    if (old && from === to && old.note === note && old.pct === pct) return { ok: false, error: 'Nothing has changed for this group.' };
+    if (!old && to === 'open') return { ok: false, error: 'Nothing has changed for this group.' };
+    const at = txt(d.at) || new Date().toISOString();
+    const entry = { type: 'hs', at: at, by: by, gd: '', importer: '', group: txt(g.label), kind: kind, key: key, from: from, to: to, pct: pct, oldPct: old ? old.pct : '', basis: basis,
+      oldReason: old ? old.note : '', reason: note };
+    state.hs[key] = { label: txt(g.label), kind: kind, result: to, pct: pct, basis: basis, note: note, by: by, at: at };
+    state.log.push(entry);
+    return { ok: true, entry: entry };
+  }
+
+  /* Keep (or drop) a word group the officer made for the HS flags. words = the words as matched (upper case). */
+  function addHsWords(state, id, words, d) {
+    if (!state.hsWords) state.hsWords = [];
+    const by = txt(d && d.by), list = (words || []).map(txt).filter(Boolean);
+    if (!txt(id) || !list.length) return { ok: false, error: 'Type at least one word of two letters or more.' };
+    if (!by) return { ok: false, error: 'Type your name first. It is written in the log.' };
+    if (state.hsWords.some((w) => w.id === txt(id))) return { ok: false, error: 'This word group is already kept.' };
+    const at = txt(d && d.at) || new Date().toISOString();
+    state.hsWords.push({ id: txt(id), words: list, by: by, at: at });
+    const entry = { type: 'hsgroup', at: at, by: by, gd: '', importer: '', key: txt(id), group: list.join(' '), action: 'kept' };
+    state.log.push(entry);
+    return { ok: true, entry: entry };
+  }
+  function dropHsWords(state, id, d) {
+    const by = txt(d && d.by), i = (state.hsWords || []).findIndex((w) => w.id === txt(id));
+    if (i < 0) return { ok: false, error: 'This word group is not kept.' };
+    if (!by) return { ok: false, error: 'Type your name first. It is written in the log.' };
+    const w = state.hsWords.splice(i, 1)[0];
+    const entry = { type: 'hsgroup', at: txt(d && d.at) || new Date().toISOString(), by: by, gd: '', importer: '', key: w.id, group: w.words.join(' '), action: 'dropped' };
+    state.log.push(entry);
+    return { ok: true, entry: entry };
+  }
+
   /* Keep a Notice u/s 26A that was made (rec from AuditDocs.noticeRecord) for the later stages, and write a log line.
    * A notice made again with the same C. No. and importer replaces the earlier one (a notice with no C. No. yet
    * replaces the earlier one of that importer with no C. No.); the log keeps every line. Returns { ok, entry, replaced }. */
@@ -231,6 +296,11 @@
       return 'Audit worked out: ' + (e.aspects || 'no aspect') + (e.scope ? ', ' + e.scope : '') + ', ' + money(e.items) + ' item(s), difference Rs ' + money(e.evaded) +
         (e.prevEvaded == null ? '' : ' (before: Rs ' + money(e.prevEvaded) + ')');
     }
+    if (e.type === 'hs') {
+      return 'HS flags, ' + (e.kind === 'ruling' ? e.group : 'group "' + e.group + '"') + ': ' + hsLabel(e)[e.from] + (e.oldPct ? ' (' + e.oldPct + ')' : '') + ' to ' + hsLabel(e)[e.to] + (e.pct ? ', correct PCT ' + e.pct : '') +
+        (e.oldReason && e.oldReason !== e.reason ? ' (earlier note: ' + e.oldReason + ')' : '');
+    }
+    if (e.type === 'hsgroup') return 'HS flags: word group "' + e.group + '" ' + (e.action === 'dropped' ? 'dropped' : 'kept');
     if (e.type === 'valuation') {
       return 'GD ' + e.gd + (e.importer ? ' (' + e.importer + ')' : '') + ', valuation ruling, ' + e.item + ': ' + VR_LABEL[e.from] + ' to ' + VR_LABEL[e.to] +
         (e.rowText ? ' (' + e.rowText + (e.value ? '; value used US$ ' + e.value : '') + ')' : '') +
@@ -251,7 +321,11 @@
     const lines = [['Date and time', 'By', 'Type', 'GD number', 'Importer', 'From', 'To', 'Reason', 'Earlier reason', 'Difference (Rs)', 'Before (Rs)', 'Audit aspects', 'Items', 'Details'].join(',')];
     state.log.forEach((e) => {
       const at = time(e.at);
-      if (e.type === 'notice') {
+      if (e.type === 'hs') {
+        lines.push([at, e.by, 'HS flags', '', '', hsLabel(e)[e.from] + (e.oldPct ? ' (' + e.oldPct + ')' : ''), hsLabel(e)[e.to] + (e.pct ? ' (' + e.pct + ')' : ''), e.reason, e.oldReason, '', '', '', '', (e.kind === 'ruling' ? '' : 'Group: ') + e.group].map(q).join(','));
+      } else if (e.type === 'hsgroup') {
+        lines.push([at, e.by, 'HS flags', '', '', '', '', '', '', '', '', '', '', describe(e)].map(q).join(','));
+      } else if (e.type === 'notice') {
         lines.push([at, e.by, 'Notice u/s 26A', e.gd, e.importer, '', '', '', '', Math.round(num(e.ev)), '', e.kind, e.gds, describe(e)].map(q).join(','));
       } else if (e.type === 'valuation') {
         lines.push([at, e.by, 'Valuation ruling', e.gd, e.importer, VR_LABEL[e.from], VR_LABEL[e.to], e.reason, e.oldReason, '', '', '', '',
@@ -267,5 +341,5 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  return { STATUSES, LABEL, EX_RESULTS, EX_LABEL, VR_RESULTS, VR_LABEL, recordExemption, recordValuation, recordNotice, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
+  return { STATUSES, LABEL, EX_RESULTS, EX_LABEL, VR_RESULTS, VR_LABEL, HS_RESULTS, HS_LABEL, recordExemption, recordValuation, recordHs, addHsWords, dropHsWords, recordNotice, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
 });

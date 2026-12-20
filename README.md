@@ -55,6 +55,20 @@ The ruling values are C&F and the assessed price is CIF; they are compared as th
 
 The ruling data is `vr-data.js`. To rebuild it after the VR Library changes, put a copy of the Yusr-VR-Library repository beside this one and run `node tools/build-vr-data.js ..\Yusr-VR-Library` in this folder.
 
+## HS flags
+Step 2 has an **HS flags** card, so a likely misclassification shows up without searching. Only GDs dated 1 July 2022 (FY 2022-23) or later are looked at. The tool never picks a PCT: whether goods are the same goods, and which PCT is right, is yours to say.
+- **Compare by**: the assessed HS code (the default) or the declared HS code, when the file has both.
+- **Same description, different PCTs**: items whose descriptions are the same word for word, once case, spaces and punctuation are set aside, but which were cleared under more than one PCT, are put in one group. The card shows each PCT with its items, GDs and importers, and says when one importer used more than one PCT.
+- **Find goods by words**: type words from the goods description (for example *solvent extraction plant*). An item is found when its description has every word, and a word also finds longer words that start with it (*boiler* finds *boilers*). **Keep as a group** to record a result for those items; **Drop this group** removes it (the log keeps both).
+- **Classification rulings**: a Classification Committee ruling of the Yusr Classification Library is shown beside the items whose description has every word of the ruling's title (the goods named before its PCT; *and*, *of*, *for*, *with*, *the*, *in*, *on*, *to*, *by*, *or* are not needed). The ruling's PCT is the one in its file name, which is the PCT the Committee decided (your confirmation, 20 Dec 2026). A ruling whose file name gives two codes, a 4- or 6-digit code or none is "To check": read the PCT in the PDF. A ruling binds GDs cleared after its date; for GDs cleared before it, it is supporting evidence or an argument for the classification discrepancy only (your decision, 20 Dec 2026). Each item is marked after the ruling (binding) or before it (supporting evidence only) by the ruling's issue date as the library holds it. Where the library has no clear date for a ruling (only the year), an item in that year is marked "date to check in the PDF"; an item on the ruling's own date is marked to check too. The findings card counts them apart.
+- For each group or ruling, choose **Same goods: one PCT is correct** (for a ruling, **The ruling covers these goods**) and type the correct PCT, or **Not the same goods** (**The ruling does not cover these goods**), write what you checked and click **Record**. Every item of the group under another PCT is then counted as **Under another PCT**. Each result goes into the change log with your name and time.
+- **HS code changed at assessment**: items whose declared and assessed HS codes differ, for information.
+- **WCO classification opinions** of the library are listed for the 6-digit subheadings in your file, for reading only. No item is flagged from them.
+
+The Findings and decisions card shows an **HS flags** column per GD (items under another PCT, items flagged to check, items changed at assessment). **Download the flags** saves one CSV line per item of each group and per item changed at assessment.
+
+The classification data is `cl-data.js`. To rebuild it after the Classification Library changes, put a copy of the Yusr-classification-library repository beside this one and run `node tools/build-cl-data.js ..\Yusr-classification-library` in this folder.
+
 ## Findings and decisions
 Step 4 has a **Findings and decisions** card with one line for each GD where the audit found a difference (the same GDs as the GD-wise tables).
 1. Type your name once in **Your name**. It is written in the log with every decision and remembered in this browser.
@@ -63,7 +77,7 @@ Step 4 has a **Findings and decisions** card with one line for each GD where the
 
 The **Change log** lists every decision with its date and time, your name, the old and new decision, the reason and the difference at that moment. It also gets an "Audit worked out" line whenever the audit is worked out with different settings or figures, with the difference before and after. Lines are only ever added. If a GD's difference changes after you decided it (for example after a rate change), it is marked "was ..." so you can look at it again. **Download the log** saves it as a CSV file for Excel.
 
-Decisions, exemption results and valuation ruling results do not change the figures or the workbook. The **Notice u/s 26A** holds only the GDs marked **Accepted** (see below); the Observation is unchanged. They are saved with the audit in this browser (autosave) and in the `.yusr` project file, and start empty when you upload a new file. A decision is kept per GD number, so it stays when you change the settings or move between subsets.
+Decisions, exemption results, valuation ruling results and HS flag results do not change the figures or the workbook. The **Notice u/s 26A** holds only the GDs marked **Accepted** (see below); the Observation is unchanged. They are saved with the audit in this browser (autosave) and in the `.yusr` project file, and start empty when you upload a new file. A decision is kept per GD number, so it stays when you change the settings or move between subsets.
 
 ## Tests
 With Node.js 18 or later installed, open a terminal in the repository folder and run `node --test`.
