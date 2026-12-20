@@ -2,7 +2,7 @@
 
 A browser-based tool for Pakistan Customs post-clearance audits, built from a copy of the Yusr Audit Workbench as the first part of Yusr AI tools for Customs. Everything runs in your browser. Your data is never uploaded anywhere.
 
-To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-engine.js` and `audit-docs.js` beside it, and an internet connection the first time to load the Excel library).
+To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-engine.js`, `audit-docs.js` and `audit-decisions.js` beside it, and an internet connection the first time to load the Excel library).
 
 ## Audits supported
 - **Valuation**: duty and tax difference on a revised assessed value
@@ -16,7 +16,7 @@ To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-
 - ADD is left out of the ST, IT and GST bases
 
 ## How to use
-1. Open `index.html`, with `audit-core.js`, `audit-engine.js` and `audit-docs.js` in the same folder.
+1. Open `index.html`, with `audit-core.js`, `audit-engine.js`, `audit-docs.js` and `audit-decisions.js` in the same folder.
 2. Upload your GD data in Excel and choose the audit type.
 3. Preview the results (tabs: Summary of Audit, GD Wise Summary, Audit Working), use **Print Summary** (it prints through the importer-wise table) or **Print GD Wise Summary** (the GD-wise summary alone, A4 landscape), and download `_audit.xlsx`.
 
@@ -28,6 +28,16 @@ When a sheet is loaded, every row is checked before the audit, and step 2 opens 
 - **For information**: numbers typed as text in value columns, which are read as numbers.
 
 Blank tax cells are read as 0; the Checks section shows how many are blank in each column and where.
+
+## Findings and decisions
+Step 4 has a **Findings and decisions** card with one line for each GD where the audit found a difference (the same GDs as the GD-wise tables).
+1. Type your name once in **Your name**. It is written in the log with every decision and remembered in this browser.
+2. For each GD choose **Accepted**, **Rejected**, **Deferred** (or back to **Open**), type the reason and click **Record**. A reason is always needed. **Set every open finding shown to** does the same for all open findings in the list, with one reason, and still writes one log line per GD.
+3. Use **Show** and **Find** to narrow the list (for example only Deferred, or one importer).
+
+The **Change log** lists every decision with its date and time, your name, the old and new decision, the reason and the difference at that moment. It also gets an "Audit worked out" line whenever the audit is worked out with different settings or figures, with the difference before and after. Lines are only ever added. If a GD's difference changes after you decided it (for example after a rate change), it is marked "was ..." so you can look at it again. **Download the log** saves it as a CSV file for Excel.
+
+Decisions do not change the figures, the workbook or the Notice and Observation. They are saved with the audit in this browser (autosave) and in the `.yusr` project file, and start empty when you upload a new file. A decision is kept per GD number, so it stays when you change the settings or move between subsets.
 
 ## Tests
 With Node.js 18 or later installed, open a terminal in the repository folder and run `node --test`.

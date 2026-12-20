@@ -158,6 +158,18 @@
   .lvl.error { background: var(--err-bg); color: var(--err-ink); }
   .lvl.warn { background: var(--warn-bg); color: var(--warn-ink); }
   .lvl.info { background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
+  /* decision log */
+  .dec { display: inline-block; padding: 0 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+  .dec.open { background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
+  .dec.accepted { background: var(--ok-bg); color: var(--ok-ink); }
+  .dec.rejected { background: var(--err-bg); color: var(--err-ink); }
+  .dec.deferred { background: var(--warn-bg); color: var(--warn-ink); }
+  .decscroll { max-height: 460px; }
+  #decList td, #decLog td { white-space: normal; vertical-align: top; }
+  #decList input.decReason { width: 100%; min-width: 220px; }
+  #decList .decWho { display: block; margin-top: 3px; }
+  .decbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; margin: 10px 0; }
+  .decbar label { display: flex; flex-direction: column; gap: 3px; font-size: 0.85rem; }
 
   /* column choosing */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px 12px; }
@@ -762,6 +774,29 @@
           </div>
           <p class="muted small" style="margin-top:10px">The workbook keeps your original sheet exactly as it was and adds Audit Working (the cleaned data with the audit columns), Summary of Audit, GD Wise Summary and GD Wise Differential.</p>
         </div>
+        <div class="card" id="decCard">
+          <div class="card-head"><h2>Findings and decisions</h2><span class="pill" id="decPill"></span></div>
+          <p class="muted small">One line for each GD where this audit found a difference. Accept, reject or defer each finding and give the reason. Every decision goes into the change log with your name, the date and time, and the difference at that moment. Decisions do not change the figures or the workbook. They are saved with this audit in this browser and in the .yusr project file.</p>
+          <div class="decbar">
+            <label>Your name (written in the log) <input type="text" id="decOfficer" size="26" maxlength="60" autocomplete="name"></label>
+            <label>Show <select id="decFilter"><option value="all">All findings</option><option value="open">Open</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="deferred">Deferred</option><option value="changed">Difference changed since the decision</option></select></label>
+            <label>Find GD or importer <input type="search" id="decSearch" size="24"></label>
+          </div>
+          <div id="decMsg" role="status" aria-live="polite"></div>
+          <p class="small muted" id="decNote"></p>
+          <div class="scroll decscroll"><table class="small" id="decList"></table></div>
+          <div class="decbar" id="decBulk">
+            <label>Set every open finding shown to <select id="decBulkTo"><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="deferred">Deferred</option></select></label>
+            <label>Reason <input type="text" id="decBulkReason" size="40" maxlength="300"></label>
+            <button type="button" id="decBulkApply" class="quiet">Apply</button>
+          </div>
+          <details id="decLogBox">
+            <summary id="decLogTitle">Change log</summary>
+            <p class="small muted">Newest first. Entries are only ever added: a later decision on the same GD is a new line. "Audit worked out" lines are added when the settings or the figures differ from the last time.</p>
+            <div class="scroll decscroll"><table class="small" id="decLog"></table></div>
+          </details>
+          <div class="row"><button type="button" id="decCsv" class="quiet">Download the log (CSV, opens in Excel)</button></div>
+        </div>
         <div class="nav">
           <span class="stepcount">Step 4 of 4</span>
           <span class="navbtns"><button type="button" id="back4" class="quiet">Back</button></span>
@@ -824,6 +859,7 @@
 <script src="audit-core.js"></script>
 <script src="audit-engine.js"></script>
 <script src="audit-docs.js"></script>
+<script src="audit-decisions.js"></script>
 <script>
 (function () {
   'use strict';
@@ -904,6 +940,7 @@
       dropList = loadDropList();
       gridCache = null;
       maxStep = 1; reviewP = null; $('#railFile').textContent = file.name;
+      decState = AuditDecisions.emptyState(); decFind = []; $('#decMsg').innerHTML = '';
       document.querySelectorAll('input[name="negMode"]').forEach((x) => { x.checked = false; });
       $('#loadMsg').innerHTML = ''; $('#auditMsg').innerHTML = ''; $('#reviewMsg').innerHTML = '';
       scopeState.init = false; $('#scopeAll').checked = true;
@@ -2481,6 +2518,7 @@
     if (m.summary) $('#consLabel').value = defaultSubsetLabel(S);
     renderSubsets();
     if (m.needsNegChoice) $('#reviewMsg').innerHTML += '<div class="msg err" role="alert">Choose what to do with the negative differences before you download.</div>';
+    decAfterReview(P);
   }
 
   function goStep(n, quiet) {
@@ -2514,6 +2552,94 @@
     $('#themeLabel').textContent = t === 'light' ? 'Dark mode' : 'Light mode';
   }
 
+
+  /* ---------- findings and decisions (decision and change log) ---------- */
+  const DEC = AuditDecisions, OFFICER_KEY = 'yusrOfficerName';
+  let decState = DEC.emptyState(), decFind = [], decAspects = '';
+  const decWhen = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso); if (isNaN(d)) return String(iso);
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  };
+  const decOfficer = () => $('#decOfficer').value.trim();
+  function decSay(text, kind) { $('#decMsg').innerHTML = text ? '<div class="msg ' + (kind || 'warn') + '">' + esc(text) + '</div>' : ''; }
+  // called each time the review step is worked out
+  function decAfterReview(P) {
+    const m = P.model, S = P.setup;
+    decAspects = ASP_SHORT(S);
+    decFind = m.summary ? DEC.findingsFromModel(m) : [];
+    if (m.summary && !restoring) {
+      DEC.noteRevision(decState, { sig: setupSig(P), by: decOfficer(), aspects: decAspects, scope: S.scope.on ? S.scope.text : 'all items',
+        items: m.scopeCol ? m.itemsInScope : result.rows.length, paid: m.totals.paid, audited: m.totals.audited, evaded: m.totals.evaded });
+    }
+    decSay('');
+    renderDecisions();
+  }
+  function decShown(v) {
+    const f = $('#decFilter').value, q = $('#decSearch').value.trim().toLowerCase();
+    return v.rows.filter((r) => (f === 'all' || (f === 'changed' ? r.changed : r.status === f)) &&
+      (!q || r.gd.toLowerCase().includes(q) || r.importer.toLowerCase().includes(q)));
+  }
+  function renderDecisions() {
+    const v = DEC.view(decState, decFind), c = v.counts;
+    $('#decPill').textContent = !decFind.length ? 'No findings' : fmt(c.open) + ' open, ' + fmt(c.accepted) + ' accepted, ' + fmt(c.rejected) + ' rejected, ' + fmt(c.deferred) + ' deferred';
+    const shown = decShown(v), list = shown.slice(0, 500);
+    const notes = [];
+    if (!decFind.length) notes.push('No GD in this audit has a difference, so there is nothing to decide.');
+    else if (shown.length > list.length) notes.push('The first ' + list.length + ' of ' + fmt(shown.length) + ' are shown. Use Show or Find to narrow the list.');
+    if (c.changed) notes.push(fmt(c.changed) + ' finding(s) have a different difference now than when they were decided (marked below). Look at them again.');
+    if (v.elsewhere) notes.push(fmt(v.elsewhere) + ' decision(s) are on GDs that are not in the audit shown (another subset or other settings). They are kept in the log.');
+    $('#decNote').textContent = notes.join(' ');
+    const opt = (st, cur) => '<option value="' + st + '"' + (st === cur ? ' selected' : '') + '>' + DEC.LABEL[st] + '</option>';
+    $('#decList').innerHTML = !decFind.length ? '' : '<tr><th>GD No.</th><th>Importer</th><th class="num">Difference (Rs)</th><th>Decision</th><th>Reason</th><th></th></tr>' +
+      list.map((r) => '<tr data-key="' + esc(r.key) + '"><td>' + esc(r.gd) + '</td><td>' + esc(r.importer) + '</td><td class="num">' + fmt(r.ev) +
+        (r.changed ? '<br><span class="lvl warn" title="The difference was Rs ' + fmt(r.decidedEv) + ' when this was decided">was ' + fmt(r.decidedEv) + '</span>' : '') + '</td>' +
+        '<td><span class="dec ' + r.status + '">' + DEC.LABEL[r.status] + '</span>' + (r.by ? '<span class="small muted decWho">' + esc(r.by) + ', ' + esc(decWhen(r.at)) + '</span>' : '') + '</td>' +
+        '<td><select class="decTo" aria-label="Decision for GD ' + esc(r.gd) + '">' + DEC.STATUSES.map((st) => opt(st, r.status)).join('') + '</select> ' +
+        '<input type="text" class="decReason" maxlength="300" aria-label="Reason for GD ' + esc(r.gd) + '" value="' + esc(r.reason) + '"></td>' +
+        '<td><button type="button" class="quiet decSave">Record</button></td></tr>').join('');
+    $('#decBulk').hidden = !shown.some((r) => r.status === 'open');
+    const log = decState.log.slice().reverse();
+    $('#decLogTitle').textContent = 'Change log (' + fmt(log.length) + ' entr' + (log.length === 1 ? 'y' : 'ies') + ')';
+    $('#decLog').innerHTML = '<tr><th>Date and time</th><th>By</th><th>What</th><th>Reason</th></tr>' +
+      log.slice(0, 500).map((e) => '<tr><td>' + esc(decWhen(e.at)) + '</td><td>' + esc(e.by || '-') + '</td><td>' + esc(DEC.describe(e)) + '</td><td>' + esc(e.reason || '') + '</td></tr>').join('') +
+      (log.length > 500 ? '<tr><td colspan="4">... and ' + fmt(log.length - 500) + ' older entries (in the CSV)</td></tr>' : '');
+    $('#decCsv').disabled = !log.length;
+  }
+  $('#decList').addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('.decSave') : null; if (!b) return;
+    const tr = b.closest('tr'), f = decFind.find((x) => x.key === tr.dataset.key); if (!f) return;
+    const r = DEC.decide(decState, f, { to: tr.querySelector('.decTo').value, reason: tr.querySelector('.decReason').value, by: decOfficer(), aspects: decAspects });
+    if (!r.ok) { decSay(r.error, 'err'); if (/name/.test(r.error)) $('#decOfficer').focus(); return; }
+    renderDecisions();
+    decSay('GD ' + f.gd + ': ' + DEC.LABEL[r.entry.to] + ', written in the log.', 'ok-box');
+    saveSoon();
+  });
+  $('#decBulkApply').addEventListener('click', () => {
+    const v = DEC.view(decState, decFind), open = decShown(v).filter((r) => r.status === 'open');
+    if (!open.length) { decSay('No open finding is shown.'); return; }
+    const to = $('#decBulkTo').value;
+    if (!window.confirm('Set ' + open.length + ' open finding(s) to ' + DEC.LABEL[to] + '? Each one gets its own line in the log.')) return;
+    const r = DEC.decideMany(decState, open, { to: to, reason: $('#decBulkReason').value, by: decOfficer(), aspects: decAspects });
+    if (r.error) { decSay(r.error, 'err'); return; }
+    $('#decBulkReason').value = '';
+    renderDecisions();
+    decSay(fmt(r.done) + ' finding(s) set to ' + DEC.LABEL[to] + ' and written in the log.', 'ok-box');
+    saveSoon();
+  });
+  ['#decFilter', '#decSearch'].forEach((id) => $(id).addEventListener('input', renderDecisions));
+  $('#decFilter').addEventListener('change', renderDecisions);
+  $('#decOfficer').addEventListener('input', () => { try { localStorage.setItem(OFFICER_KEY, decOfficer()); } catch (e) { /* storage may be unavailable */ } });
+  try { $('#decOfficer').value = localStorage.getItem(OFFICER_KEY) || ''; } catch (e) { /* storage may be unavailable */ }
+  $('#decCsv').addEventListener('click', () => {
+    if (!decState.log.length) return;
+    const blob = new Blob(['\ufeff' + DEC.logToCsv(decState, { time: decWhen })], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = String(fileName || 'audit').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '_decision_log.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
 
   /* ---------- session: autosave (IndexedDB), resume, saved audits, project file ---------- */
   const PROJ_FORMAT = 'yusr-audit-project', PROJ_VERSION = 1, CUR_KEY = 'yusrCurrentSession';
@@ -2567,6 +2693,7 @@
       scope: { imp: [...st.imp], hs: [...st.hs], claims: [...st.claims], fys: [...(st.fys || [])], hsPick: st.hsPick },
       subsets: JSON.parse(JSON.stringify(subsets)), subSeq: subSeq, step: curStep, maxStep: maxStep,
       doc: box && !box.hidden ? box.dataset.doc : null, dlChoice: Object.assign({}, dlChoice),
+      decisions: JSON.parse(JSON.stringify(decState)),
     };
   }
   const sessKey = (m) => (AuditCore.norm(m.importer) + '|' + m.period).toLowerCase();
@@ -2589,6 +2716,7 @@
     restoring = true;
     try {
       if (!(await loadBuffer(s.fileName, s.buf))) return false;
+      decState = AuditDecisions.normalize(s.decisions);
       $('#railFile').textContent = s.fileName;
       if (s.sheetName && s.sheetName !== sheetName) { sheetName = s.sheetName; $('#sheetSel').value = s.sheetName; gridCache = null; }
       dropList = (s.dropList || []).slice(); saveDropList(dropList);

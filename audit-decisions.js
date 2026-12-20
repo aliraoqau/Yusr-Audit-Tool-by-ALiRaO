@@ -1,0 +1,158 @@
+/* Yusr Audit Tool: decision and change log.
+ *
+ * A finding is a GD where the audit worked out a difference (the GD-wise differential table).
+ * The officer accepts, rejects or defers each finding with a reason. Every decision, and every
+ * time the audit is worked out with different figures or settings, is written to a log that is
+ * only ever added to. The log is saved with the audit (autosave and the .yusr project file);
+ * nothing leaves the browser. Decisions do not change the audit figures.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AuditDecisions = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const STATUSES = ['open', 'accepted', 'rejected', 'deferred'];
+  const LABEL = { open: 'Open', accepted: 'Accepted', rejected: 'Rejected', deferred: 'Deferred' };
+  // the amount is compared to the rupee, as the GD-wise tables are
+  const CHANGED_BY = 1;
+
+  const txt = (v) => (v == null ? '' : String(v).trim());
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+
+  function emptyState() { return { findings: {}, log: [] }; }
+
+  // the same GD written with other spacing or case is the same finding
+  function gdKey(gd) { return txt(gd).replace(/\s+/g, ' ').toUpperCase(); }
+
+  // a state read back from a saved audit or a .yusr file: keep only what is understood
+  function normalize(s) {
+    const out = emptyState();
+    if (!s || typeof s !== 'object') return out;
+    const f = s.findings && typeof s.findings === 'object' ? s.findings : {};
+    Object.keys(f).forEach((k) => {
+      const d = f[k];
+      if (!d || STATUSES.indexOf(d.status) < 0) return;
+      out.findings[k] = { gd: txt(d.gd), importer: txt(d.importer), status: d.status, reason: txt(d.reason), by: txt(d.by), at: txt(d.at), ev: num(d.ev) };
+    });
+    if (Array.isArray(s.log)) {
+      s.log.forEach((e) => {
+        if (!e || (e.type !== 'decision' && e.type !== 'audit')) return;
+        out.log.push(Object.assign({}, e));
+      });
+    }
+    return out;
+  }
+
+  // the findings of one worked-out audit: one per GD in the GD-wise differential table
+  function findingsFromModel(model) {
+    const rows = model && model.summary && model.summary.gdTable ? model.summary.gdTable.rows || [] : [];
+    const seen = new Set(), out = [];
+    rows.forEach((r) => {
+      const key = gdKey(r.gd);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      out.push({ key: key, gd: txt(r.gd), importer: txt(r.importer), ev: num(r.ev) });
+    });
+    return out;
+  }
+
+  function statusOf(state, key) { const d = state.findings[key]; return d ? d.status : 'open'; }
+
+  /* Record one decision. f = { gd, importer, ev } (the finding as it stands now);
+   * d = { to, reason, by, at, aspects }. Returns { ok, error, entry }. */
+  function decide(state, f, d) {
+    const key = gdKey(f && f.gd);
+    const to = d && d.to, reason = txt(d && d.reason), by = txt(d && d.by);
+    if (!key) return { ok: false, error: 'This finding has no GD number.' };
+    if (STATUSES.indexOf(to) < 0) return { ok: false, error: 'Choose Accept, Reject, Defer or Open.' };
+    if (!by) return { ok: false, error: 'Type your name first. It is written in the log with each decision.' };
+    if (!reason) return { ok: false, error: 'Give a reason. It is written in the log with the decision.' };
+    const old = state.findings[key], from = old ? old.status : 'open';
+    if (from === to && (old ? old.reason : '') === reason) return { ok: false, error: 'Nothing has changed for GD ' + txt(f.gd) + '.' };
+    const at = txt(d.at) || new Date().toISOString(), ev = num(f.ev);
+    const entry = { type: 'decision', at: at, by: by, gd: txt(f.gd), importer: txt(f.importer), from: from, to: to,
+      oldReason: old ? old.reason : '', reason: reason, ev: ev, aspects: txt(d.aspects) };
+    state.findings[key] = { gd: txt(f.gd), importer: txt(f.importer), status: to, reason: reason, by: by, at: at, ev: ev };
+    state.log.push(entry);
+    return { ok: true, entry: entry };
+  }
+
+  // the same decision for several findings (one log line each); findings already at that status with that reason are skipped
+  function decideMany(state, list, d) {
+    let done = 0, first = '';
+    for (const f of list) {
+      const r = decide(state, f, d);
+      if (r.ok) done++;
+      else if (!first && !/^Nothing has changed/.test(r.error)) { first = r.error; break; }
+    }
+    return { done: done, error: first };
+  }
+
+  // the findings of the audit shown, each with its decision, and whether the amount moved since the decision
+  function view(state, findings) {
+    const here = new Set();
+    const rows = findings.map((f) => {
+      here.add(f.key);
+      const d = state.findings[f.key];
+      const status = d ? d.status : 'open';
+      const changed = !!d && Math.abs(num(d.ev) - num(f.ev)) >= CHANGED_BY;
+      return Object.assign({}, f, { status: status, reason: d ? d.reason : '', by: d ? d.by : '', at: d ? d.at : '', decidedEv: d ? d.ev : null, changed: changed });
+    });
+    const counts = { open: 0, accepted: 0, rejected: 0, deferred: 0, changed: 0 };
+    rows.forEach((r) => { counts[r.status]++; if (r.changed) counts.changed++; });
+    // decisions on GDs that are not in the audit shown (another subset, or other settings)
+    const elsewhere = Object.keys(state.findings).filter((k) => !here.has(k) && state.findings[k].status !== 'open').length;
+    return { rows: rows, counts: counts, elsewhere: elsewhere };
+  }
+
+  // small string hash, so a revision entry does not have to hold the whole setup
+  function hash(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+
+  /* Note that the audit was worked out. r = { sig, at, by, aspects, items, paid, audited, evaded }.
+   * A line is added only when the settings or the figures differ from the last time. */
+  function noteRevision(state, r) {
+    const sig = hash(txt(r.sig) + '|' + [num(r.paid), num(r.audited), num(r.evaded)].join('|'));
+    let last = null;
+    for (let i = state.log.length - 1; i >= 0; i--) if (state.log[i].type === 'audit') { last = state.log[i]; break; }
+    if (last && last.sig === sig) return null;
+    const entry = { type: 'audit', at: txt(r.at) || new Date().toISOString(), by: txt(r.by), sig: sig, aspects: txt(r.aspects), scope: txt(r.scope),
+      items: num(r.items), paid: num(r.paid), audited: num(r.audited), evaded: num(r.evaded), prevEvaded: last ? last.evaded : null };
+    state.log.push(entry);
+    return entry;
+  }
+
+  const money = (n) => Math.round(num(n)).toLocaleString('en-US');
+
+  // one line of plain words for a log entry
+  function describe(e) {
+    if (e.type === 'audit') {
+      return 'Audit worked out: ' + (e.aspects || 'no aspect') + (e.scope ? ', ' + e.scope : '') + ', ' + money(e.items) + ' item(s), difference Rs ' + money(e.evaded) +
+        (e.prevEvaded == null ? '' : ' (before: Rs ' + money(e.prevEvaded) + ')');
+    }
+    return 'GD ' + e.gd + (e.importer ? ' (' + e.importer + ')' : '') + ': ' + LABEL[e.from] + ' to ' + LABEL[e.to] + ', difference Rs ' + money(e.ev) +
+      (e.oldReason && e.oldReason !== e.reason ? ' (earlier reason: ' + e.oldReason + ')' : '');
+  }
+
+  // opts.time(iso) writes a date and time (the page passes one in local time); the default is UTC
+  function logToCsv(state, opts) {
+    const time = opts && typeof opts.time === 'function' ? opts.time : (iso) => (iso ? iso.replace('T', ' ').replace(/\.\d+Z$|Z$/, ' UTC') : '');
+    const q = (v) => { const t = String(v == null ? '' : v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const lines = [['Date and time', 'By', 'Type', 'GD number', 'Importer', 'From', 'To', 'Reason', 'Earlier reason', 'Difference (Rs)', 'Before (Rs)', 'Audit aspects', 'Items', 'Details'].join(',')];
+    state.log.forEach((e) => {
+      const at = time(e.at);
+      if (e.type === 'audit') {
+        lines.push([at, e.by, 'Audit worked out', '', '', '', '', '', '', Math.round(num(e.evaded)), e.prevEvaded == null ? '' : Math.round(num(e.prevEvaded)), e.aspects, e.items, e.scope].map(q).join(','));
+      } else {
+        lines.push([at, e.by, 'Decision', e.gd, e.importer, LABEL[e.from], LABEL[e.to], e.reason, e.oldReason, Math.round(num(e.ev)), '', e.aspects, '', ''].map(q).join(','));
+      }
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  return { STATUSES, LABEL, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
+});

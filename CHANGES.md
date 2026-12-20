@@ -1,5 +1,16 @@
 # Changes
 
+## Decision and change log (Yusr Audit Tool, second MVP step)
+- New **Findings and decisions** card on step 4 (Review findings). Each GD with a difference in the audit shown (the GDs of the GD-wise tables) is a finding. The officer marks it Accepted, Rejected or Deferred (or back to Open) with a reason, and **Record** writes it to the log. A name and a reason are required. The name is remembered in this browser.
+- **Set every open finding shown to ...** applies one decision and reason to all open findings in the filtered list, one log line per GD, after a confirmation.
+- **Show** (All, Open, Accepted, Rejected, Deferred, Difference changed since the decision) and **Find** (GD or importer) narrow the list. The card shows the first 500.
+- **Change log**: date and time, name, old and new decision, reason, earlier reason and the difference at that moment. An "Audit worked out" line is added whenever the audit is worked out with settings or totals that differ from the last time (aspects, items, difference, and the difference before). Lines are only added, never changed. **Download the log** gives a CSV for Excel.
+- A finding whose difference has moved by Rs 1 or more since it was decided is marked with the old amount. Decisions on GDs not in the audit shown (another subset or other settings) are kept and counted.
+- Saved with the audit: autosave and the `.yusr` project file carry the decisions and the log (new `decisions` field; older `.yusr` files open with an empty log, and the file version is unchanged). Uploading a new file starts an empty log.
+- Decisions do not change any figure, the workbook, or the Notice and Observation.
+- Code: new `audit-decisions.js` (loaded after `audit-docs.js`); tests in `tests/decisions.test.js`.
+- Not done yet: decisions in the downloaded workbook (a Decision Log sheet or a Decision column on the GD-wise sheets), and leaving rejected findings out of the totals.
+
 ## Yusr Audit Tool branding, blue colours
 - The page is now **Yusr Audit Tool**: header "Yusr Audit Tool by MuhammadAli" with **Rao** in a blue box directly beside it (no gap), and the footer "Yusr Audit Tool by MuhammadAli[Rao]" with "Appraising Officer (muhammadalicustoms@gmail.com)" on the next line. The browser tab reads "Yusr Audit Tool by MuhammadAliRao".
 - The same name is on every sheet and print that carried the old one: the brand row with the Rao box on Summary and GD Wise sheets, the Excel page footers, the print headers, and the "Prepared By" line ("Prepared By: Yusr Audit Tool by MuhammadAliRao | Appraising Officer | muhammadalicustoms@gmail.com"). Sheet protection still finds the Prepared By row. The Rao box (or bold blue Rao in plain-text footers) follows "MuhammadAli" with no gap in the page, preview, print and Excel footers.
