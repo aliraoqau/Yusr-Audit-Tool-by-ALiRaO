@@ -784,17 +784,22 @@
           </div>
           <div id="docBox" class="consbox" hidden>
             <h4 id="docTitle">Document</h4>
-            <p class="small muted">Makes an editable Word file in the departmental style from the figures worked out above. When subsets are ticked for consolidation, the consolidated figures are used. The notice never states an amount. What you type here is kept in this browser only.</p>
+            <p class="small muted">Makes an editable Word file in the departmental style from the figures worked out above. When subsets are ticked for consolidation, the consolidated figures are used. What you type here is kept in this browser only.</p>
+            <p class="small muted" data-doc="notice">The Notice u/s 26A holds the GDs you marked <b>Accepted</b> under Findings and decisions on this step, for one importer. Para 03 states their total short payment worked out by this tool. Anything you leave blank here (C. No., date, address, phone, signer, goods) is printed as a yellow [placeholder] to fill in Word.</p>
             <p class="small" id="docSrc"></p>
             <div class="docgrid">
               <fieldset><legend>Case</legend>
+                <label data-doc="notice">Notice for <select id="dc_pickImp"></select></label>
                 <label>Importer <input type="text" id="dc_importer" size="40"></label>
                 <label>NTN <input type="text" id="dc_ntn" size="14"></label>
                 <label>Address (one line each) <textarea id="dc_address" rows="3" cols="40"></textarea></label>
-                <label>Issue <select id="dc_issueType"><option value="classification">Misclassification</option><option value="valuation">Valuation</option><option value="exemption">Exemption</option><option value="gst">GST (Third Schedule)</option></select></label>
+                <label>Issue <select id="dc_issueType"><option value="classification">Misclassification</option><option value="valuation">Valuation (ruling not applied)</option><option value="exemption">Exemption</option><option value="gst">GST (Third Schedule)</option><option value="other">Other</option></select></label>
+                <label data-doc="notice">Ground, first paragraph ("on account of ..."; {EX_REF} is filled in) <input type="text" id="dc_ground" size="50"></label>
                 <label>Goods description <input type="text" id="dc_goods" size="40" placeholder="e.g. Electronic Volume Correctors (EVCs)"></label>
                 <label>Declared PCT <input type="text" id="dc_declPct" size="14"></label>
                 <label>Correct PCT <input type="text" id="dc_correctPct" size="14"></label>
+                <label data-doc="notice" data-issue="valuation">Valuation Ruling No. and date <input type="text" id="dc_vrRef" size="40" placeholder="e.g. No. 2035/2026 dated 05.11.2025"></label>
+                <label data-doc="notice" data-issue="exemption">Inadmissible benefit of (exemption, SRO or Schedule and serial) <input type="text" id="dc_exRef" size="50"></label>
                 <label>Office phone <input type="text" id="dc_phone" size="16"></label>
               </fieldset>
               <fieldset><legend>Numbers, dates, signatories</legend>
@@ -802,9 +807,11 @@
                 <span data-doc="observation"><label>Observation C. No. <input type="text" id="dc_obsNo" size="30"></label> <label>dated <input type="date" id="dc_obsDate"></label></span>
                 <label>Signed by (name) <input type="text" id="dc_sigName" size="28"></label> <label>designation <input type="text" id="dc_sigDesig" size="20"></label>
               </fieldset>
-              <fieldset data-doc="notice"><legend>Audit Notice</legend>
-                <label>Para 03 (leave blank for the standard wording; {GOODS}, {DECL_PCT}, {CORRECT_PCT} are filled in) <textarea id="dc_notice03" rows="4" cols="60"></textarea></label>
-                <label>Documents asked for <input type="text" id="dc_docsList" size="60"></label>
+              <fieldset data-doc="notice"><legend>Notice u/s 26A</legend>
+                <label>Para 02 (blank = the approved wording for the issue; {GOODS}, {DECL_PCT}, {CORRECT_PCT}, {VR_REF}, {EX_REF} are filled in) <textarea id="dc_n02" rows="4" cols="60"></textarea></label>
+                <label>Para 03 (blank = the approved wording; {AMOUNT} is the total short payment) <textarea id="dc_n03" rows="3" cols="60"></textarea></label>
+                <label>Documents asked for, para 04 <input type="text" id="dc_docsList" size="80"></label>
+                <div id="docNotices"></div>
               </fieldset>
               <fieldset data-doc="observation"><legend>Reply to the notice and Audit Observation</legend>
                 <label><input type="radio" name="dc_replied" value="no" id="dc_replied_no"> No reply</label> <label><input type="radio" name="dc_replied" value="yes" id="dc_replied_yes"> Importer replied</label>
@@ -816,7 +823,7 @@
               </fieldset>
             </div>
             <div class="row">
-              <button type="button" id="docNotice" data-doc="notice">Make Audit Notice (.docx)</button>
+              <button type="button" id="docNotice" data-doc="notice">Make Notice u/s 26A (.docx)</button>
               <button type="button" id="docObs" data-doc="observation">Make Audit Observation (.docx)</button>
               <button type="button" id="docReset" class="quiet">Clear form</button> <button type="button" id="docClose" class="quiet">Close</button>
             </div>
@@ -2460,8 +2467,14 @@
   let curStep = 1, maxStep = 1, reviewP = null;
 
   /* ---------- Documents module ---------- */
-  const DOC_KEY = 'yusrDocsForm', DOC_FIELDS = ['importer', 'ntn', 'address', 'issueType', 'goods', 'declPct', 'correctPct', 'phone', 'noticeNo', 'noticeDate', 'obsNo', 'obsDate', 'sigName', 'sigDesig', 'notice03', 'docsList', 'replyDate', 'crux', 'extDate', 'extDays', 'finding', 'rebuttal'];
-  let docCache = null;
+  const DOC_KEY = 'yusrDocsForm', DOC_V = 2;
+  const DOC_FIELDS = ['importer', 'ntn', 'address', 'issueType', 'ground', 'goods', 'declPct', 'correctPct', 'vrRef', 'exRef', 'phone', 'noticeNo', 'noticeDate', 'obsNo', 'obsDate', 'sigName', 'sigDesig', 'n02', 'n03', 'docsList', 'replyDate', 'crux', 'extDate', 'extDays', 'finding', 'rebuttal'];
+  // filled from the figures (and filled again when another importer is picked for the notice), unless typed over
+  const DOC_FROM_DATA = ['importer', 'ntn', 'declPct', 'correctPct', 'issueType', 'ground', 'goods', 'vrRef', 'exRef'];
+  let docCache = null, docImps = [];
+  const docKind = () => ($('#docBox') && $('#docBox').dataset.doc) || 'notice';
+  // the notice holds the GDs accepted under Findings and decisions
+  const docAccepted = (gd) => DEC.statusOf(decState, DEC.gdKey(gd)) === 'accepted';
   function docModels() {
     const inc = consIncluded();
     if (inc.length) return { models: inc.map((s) => AuditEngine.build(result, s.setup, { sheetName: 'Audit Working', fileName: fileName })), text: 'Figures from the consolidation of ' + inc.length + ' ticked subset(s)' };
@@ -2469,44 +2482,107 @@
     return null;
   }
   function docForm() {
-    const f = {};
+    const f = { v: DOC_V };
     DOC_FIELDS.forEach((k) => { const el = $('#dc_' + k); if (el) f[k] = el.value; });
     f.replied = $('#dc_replied_yes').checked ? 'yes' : 'no';
     f.issueTypeSet = !!$('#dc_issueType').dataset.touched;
+    f.pickImp = $('#dc_pickImp').value;
     return f;
   }
   function docSave() { try { localStorage.setItem(DOC_KEY, JSON.stringify(docForm())); } catch (e) { /* storage may be unavailable */ } }
-  function docLoad(data, force) {
+  function docSaved() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(DOC_KEY) || '{}') || {}; } catch (e) { saved = {}; }
-    const d = AuditDocs.defaults(data);
+    if (saved.v !== DOC_V) {
+      // forms kept by earlier versions held the tool's own phone, C. No. and signer: those are the officer's to type now
+      const OLD = { phone: '021-99214482', sigDesig: 'Assistant Director', noticeNo: 'PCA/    /2026/Audit/East', obsNo: 'PCA/    /2026/Audit/East', docsList: 'invoices, Banking contracts/LC and manufacturer\'s catalogue/brochure' };
+      Object.keys(OLD).forEach((k) => { if (saved[k] === OLD[k]) delete saved[k]; });
+      delete saved.notice03;
+    }
+    return saved;
+  }
+  // the reason the check cards give for the GDs of the notice: the ruling picked where it was not applied, and the claims that do not match
+  function docRefs(data) {
+    const keys = new Set(data.gds.map((g) => DEC.gdKey(g.gd))), vr = [], ex = [];
+    if (vrView && VR_DATA) vrView.items.forEach((g) => {
+      if (g.final !== 'notapplied' || !keys.has(DEC.gdKey(g.gd))) return;
+      const row = VR_DATA.byId.get(g.officerRow); if (!row) return;
+      const t = 'No. ' + row.vr + (row.rulingDate ? ' dated ' + AuditDocs.fmtDate(row.rulingDate) : '');
+      if (!vr.includes(t)) vr.push(t);
+    });
+    if (exView) exView.groups.forEach((g) => {
+      if (g.final !== 'fail' || !keys.has(DEC.gdKey(g.gd))) return;
+      const t = (g.sro || '').trim() + (g.serial ? ', serial ' + g.serial : '');
+      if (t && !ex.includes(t)) ex.push(t);
+    });
+    return { vrRef: vr.join(' and '), exRef: ex.join(' and ') };
+  }
+  function docLoad(data, force) {
+    const saved = force ? {} : docSaved(), kind = docKind();
+    // the importer, goods and PCTs kept from the last time count only for the same importer
+    if (kind === 'notice' && saved.pickImp !== $('#dc_pickImp').value) DOC_FROM_DATA.filter((k) => k !== 'issueType').forEach((k) => { delete saved[k]; });
+    const d = Object.assign({}, AuditDocs.defaults(data), kind === 'notice' && data ? Object.assign(AuditDocs.noticeDefaults(data), docRefs(data)) : {});
     DOC_FIELDS.forEach((k) => {
       const el = $('#dc_' + k); if (!el) return;
-      const fromData = ['importer', 'ntn', 'declPct', 'correctPct', 'issueType'].includes(k);
-      if (force || (el.value === '' && !el.dataset.touched)) el.value = saved[k] != null && saved[k] !== '' && !force ? saved[k] : (d[k] || '');
-      if (fromData && el.value === '' && d[k]) el.value = d[k];
-      if (k === 'issueType' && !el.dataset.touched && !(saved.issueTypeSet && !force)) el.value = d.issueType;
-      if (k === 'issueType' && saved.issueTypeSet && !force && !el.dataset.touched && saved.issueType) { el.value = saved.issueType; el.dataset.touched = '1'; }
+      if (force || (el.value === '' && !el.dataset.touched)) el.value = saved[k] != null && saved[k] !== '' ? saved[k] : (d[k] || '');
+      if (DOC_FROM_DATA.includes(k) && el.value === '' && !el.dataset.touched && d[k]) el.value = d[k];
+      if (k === 'issueType' && !el.dataset.touched && !saved.issueTypeSet) el.value = d.issueType || 'classification';
+      if (k === 'issueType' && saved.issueTypeSet && !el.dataset.touched && saved.issueType) { el.value = saved.issueType; el.dataset.touched = '1'; }
     });
-    const rep = force ? 'no' : (saved.replied || 'no');
+    const rep = saved.replied || 'no';
     if (!$('#dc_replied_yes').dataset.touched || force) { $('#dc_replied_' + (rep === 'yes' ? 'yes' : 'no')).checked = true; }
+  }
+  // only the reason field of the issue picked is shown
+  function docIssueShow() {
+    const kind = docKind(), t = $('#dc_issueType').value;
+    document.querySelectorAll('#docBox [data-issue]').forEach((el) => { el.hidden = kind !== 'notice' || el.dataset.issue !== t; });
+  }
+  function docNoticesRender() {
+    const list = (decState.notices || []).slice().reverse();
+    $('#docNotices').innerHTML = !list.length ? '' : '<p class="small"><b>Notices made in this audit</b> (saved with the audit for the observation and the contravention report)</p><div class="scroll"><table class="small"><tr><th>C. No.</th><th>Dated</th><th>Importer</th><th class="num">GDs</th><th class="num">Short payment (Rs)</th><th>Made</th></tr>' +
+      list.map((n) => '<tr><td>' + esc(n.cno || '(not typed yet)') + '</td><td>' + esc(AuditDocs.fmtDate(n.date) || '-') + '</td><td>' + esc(n.importer) + '</td><td class="num">' + fmt(n.gds.length) + '</td><td class="num">' + fmt(n.total ? n.total.ev : 0) + '</td><td>' + esc(decWhen(n.at)) + (n.by ? ', ' + esc(n.by) : '') + '</td></tr>').join('') + '</table></div>';
   }
   function docRefresh() {
     const box = $('#docBox'); if (!box || box.hidden) return;
     docCache = null;
-    const src = docModels();
+    const src = docModels(), kind = docKind();
+    docIssueShow();
+    if (kind === 'notice') docNoticesRender();
     if (!src) { $('#docSrc').textContent = 'Work out the audit first.'; return; }
     try {
-      docCache = AuditDocs.collect(src.models);
-      $('#docSrc').textContent = src.text + ': ' + docCache.gds.length + ' GD(s) with a differential, total evaded Rs ' + AuditDocs.fmtAmt(docCache.total.ev) + '.';
+      if (kind !== 'notice') {
+        docCache = AuditDocs.collect(src.models);
+        $('#docSrc').textContent = src.text + ': ' + docCache.gds.length + ' GD(s) with a differential, total evaded Rs ' + AuditDocs.fmtAmt(docCache.total.ev) + '.';
+        docLoad(docCache, false);
+        return;
+      }
+      // notice: the accepted findings, for the importer picked
+      const all = AuditDocs.collect(src.models);
+      docImps = AuditDocs.importers(src.models, { only: docAccepted });
+      const sel = $('#dc_pickImp'), was = sel.value || (docSaved().pickImp || '');
+      sel.innerHTML = (docImps.length > 1 ? '<option value="">Choose the importer</option>' : '') +
+        docImps.map((m) => '<option value="' + esc(m.key) + '">' + esc((m.importer || '(no name)') + (m.ntn ? ' (NTN ' + m.ntn + ')' : '') + ', ' + m.gds + ' accepted GD(s)') + '</option>').join('');
+      if (docImps.some((m) => m.key === was)) sel.value = was;
+      sel.disabled = docImps.length < 2;
+      const pick = docImps.length === 1 ? docImps[0].key : sel.value;
+      const accAll = all.gds.filter((g) => docAccepted(g.gd)).length, left = all.gds.length - accAll;
+      const leftText = left ? ' ' + left + ' GD(s) with a difference are not accepted, so they stay out of the notice.' : '';
+      if (!docImps.length) { $('#docSrc').textContent = src.text + ': no finding is accepted yet. Mark the GDs to put in the notice as Accepted under Findings and decisions on this step.' + leftText; return; }
+      if (!pick) { $('#docSrc').textContent = src.text + ': the accepted findings are of ' + docImps.length + ' importers. Choose the importer this notice is for.' + leftText; return; }
+      docCache = AuditDocs.collect(src.models, { only: docAccepted, importer: pick });
+      $('#docSrc').textContent = src.text + ': ' + docCache.gds.length + ' accepted GD(s) of this importer, total short payment Rs ' + AuditDocs.fmtAmt(docCache.total.ev) + ' (para 03).' + leftText;
       docLoad(docCache, false);
+      docIssueShow();
     } catch (e) { $('#docSrc').textContent = 'Could not read the figures: ' + e.message; }
   }
   function docDownload(kind) {
     const msg = $('#docMsg');
     try {
       docRefresh();
-      if (!docCache || !docCache.gds.length) { msg.innerHTML = '<div class="msg err">No GD with a differential was found, so there is nothing to put in the documents.</div>'; return; }
+      if (!docCache || !docCache.gds.length) {
+        msg.innerHTML = '<div class="msg err">' + (kind === 'notice' ? (docImps.length > 1 && !$('#dc_pickImp').value ? 'Choose the importer the notice is for.' : 'No accepted finding to put in the notice. Mark the GDs as Accepted under Findings and decisions on this step.') : 'No GD with a differential was found, so there is nothing to put in the documents.') + '</div>';
+        return;
+      }
       const f = docForm(); docSave();
       const B = AuditDocs.BUILDERS[kind], name = B.file;
       const bytes = B.build(docCache, f);
@@ -2514,17 +2590,35 @@
       const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '_' + safe + '.docx';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      msg.innerHTML = '<div class="msg ok">' + name.replace(/_/g, ' ') + ' made.</div>';
+      let note = '';
+      if (kind === 'notice') {
+        const r = DEC.recordNotice(decState, AuditDocs.noticeRecord(docCache, f), { by: decOfficer() || String(f.sigName || '').trim() });
+        const miss = AuditDocs.noticeParts(docCache, f);
+        const blanks = [].concat(miss.phone, miss.cno, miss.date, miss.to, [].concat.apply([], miss.address), [].concat.apply([], miss.paras), miss.signer, miss.desig).filter((x) => x.hl).map((x) => x.t);
+        note = (r.replaced ? ' It replaces the earlier notice with the same C. No. in the list below.' : ' It is saved with this audit for the later stages.') +
+          (blanks.length ? ' Still to fill in Word (yellow): ' + [...new Set(blanks)].join(', ') + '.' : '');
+        renderDecisions(); docNoticesRender(); saveSoon();
+      }
+      msg.innerHTML = '<div class="msg ok">' + esc(name.replace(/_/g, ' ').replace('Notice 26A', 'Notice u/s 26A') + ' made.' + note) + '</div>';
     } catch (e) { msg.innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; }
   }
   if ($('#docBox')) {
-    $('#docBox').addEventListener('input', (e) => { if (e.target && e.target.id) e.target.dataset.touched = '1'; docSave(); });
-    $('#docBox').addEventListener('change', (e) => { if (e.target && e.target.name === 'dc_replied') $('#dc_replied_yes').dataset.touched = '1'; docSave(); });
+    $('#docBox').addEventListener('input', (e) => { if (e.target && e.target.id && e.target.id !== 'dc_pickImp') e.target.dataset.touched = '1'; docSave(); });
+    $('#docBox').addEventListener('change', (e) => {
+      if (e.target && e.target.name === 'dc_replied') $('#dc_replied_yes').dataset.touched = '1';
+      if (e.target && e.target.id === 'dc_issueType') { e.target.dataset.touched = '1'; docIssueShow(); }
+      if (e.target && e.target.id === 'dc_pickImp') {
+        // another importer: what came from the figures is filled again for it
+        DOC_FROM_DATA.filter((k) => k !== 'issueType').forEach((k) => { const el = $('#dc_' + k); delete el.dataset.touched; el.value = ''; });
+        docSave(); docRefresh(); return;
+      }
+      docSave();
+    });
     function docShow(kind) {
       const box = $('#docBox');
       if (!kind) { box.hidden = true; ['#pickNotice', '#pickObs'].forEach((b) => $(b).setAttribute('aria-expanded', 'false')); return; }
       box.hidden = false; box.dataset.doc = kind;
-      $('#docTitle').textContent = kind === 'notice' ? 'Prepare Audit Notice u/s 26A' : 'Prepare Audit Observation';
+      $('#docTitle').textContent = kind === 'notice' ? 'Prepare Notice u/s 26A' : 'Prepare Audit Observation';
       box.querySelectorAll('[data-doc]').forEach((el) => { el.hidden = el.dataset.doc !== kind; });
       $('#pickNotice').setAttribute('aria-expanded', String(kind === 'notice')); $('#pickObs').setAttribute('aria-expanded', String(kind === 'observation'));
       $('#docMsg').innerHTML = ''; docRefresh();
@@ -2535,7 +2629,7 @@
     $('#docClose').addEventListener('click', () => { docShow(null); $('#pickNotice').focus(); });
     $('#docNotice').addEventListener('click', () => docDownload('notice'));
     $('#docObs').addEventListener('click', () => docDownload('observation'));
-    $('#docReset').addEventListener('click', () => { try { localStorage.removeItem(DOC_KEY); } catch (e) { /* ignore */ } document.querySelectorAll('#docBox [data-touched]').forEach((x) => delete x.dataset.touched); docLoad(docCache, true); });
+    $('#docReset').addEventListener('click', () => { try { localStorage.removeItem(DOC_KEY); } catch (e) { /* ignore */ } document.querySelectorAll('#docBox [data-touched]').forEach((x) => delete x.dataset.touched); docLoad(docCache, true); docIssueShow(); });
   }
 
   function aspectsText(S) {
@@ -2670,6 +2764,7 @@
       log.slice(0, 500).map((e) => '<tr><td>' + esc(decWhen(e.at)) + '</td><td>' + esc(e.by || '-') + '</td><td>' + esc(DEC.describe(e)) + '</td><td>' + esc(e.reason || '') + '</td></tr>').join('') +
       (log.length > 500 ? '<tr><td colspan="4">... and ' + fmt(log.length - 500) + ' older entries (in the CSV)</td></tr>' : '');
     $('#decCsv').disabled = !log.length;
+    if ($('#docBox') && !$('#docBox').hidden && $('#docBox').dataset.doc === 'notice') docRefresh();
   }
   $('#decList').addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('.decSave') : null; if (!b) return;
