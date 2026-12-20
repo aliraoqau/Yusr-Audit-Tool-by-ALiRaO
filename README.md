@@ -64,10 +64,13 @@ Step 2 has an **HS flags** card, so a likely misclassification shows up without 
 - For each group or ruling, choose **Same goods: one PCT is correct** (for a ruling, **The ruling covers these goods**) and type the correct PCT, or **Not the same goods** (**The ruling does not cover these goods**), write what you checked and click **Record**. Every item of the group under another PCT is then counted as **Under another PCT**. Each result goes into the change log with your name and time.
 - **HS code changed at assessment**: items whose declared and assessed HS codes differ, for information.
 - **WCO classification opinions** of the library are listed for the 6-digit subheadings in your file, for reading only. No item is flagged from them.
+- **Your Explanatory Notes** are shown beside each group as buttons, one per heading: the heading of each PCT in the group, the ruling's PCT and the correct PCT you record (8419.8990 opens heading 84.19). Click one to read the note in a window over the page, with the Section Notes and Chapter Notes above it; **Close** or Esc closes it. The notes are for reading only: no item is flagged from them. A heading whose chapter is not in your notes yet shows **No note yet**; nothing is put in its place.
 
 The Findings and decisions card shows an **HS flags** column per GD (items under another PCT, items flagged to check, items changed at assessment). **Download the flags** saves one CSV line per item of each group and per item changed at assessment.
 
 The classification data is `cl-data.js`. To rebuild it after the Classification Library changes, put a copy of the Yusr-classification-library repository beside this one and run `node tools/build-cl-data.js ..\Yusr-classification-library` in this folder.
+
+The Explanatory Notes are `en-data.js` (chapters 28 to 40, 84 and 85 as of 20 December 2026). When you add chapters to the HS-Code-Pakistan-Explanatory-Notes repository, put a copy of it beside this one and run `node tools/build-en-data.js ..\HS-Code-Pakistan-Explanatory-Notes` in this folder; the new chapters are picked up and the tool shows them after a reload. Keep `en-data.js` beside `index.html`.
 
 ## Findings and decisions
 Step 4 has a **Findings and decisions** card with one line for each GD where the audit found a difference (the same GDs as the GD-wise tables).

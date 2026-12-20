@@ -1,5 +1,11 @@
 # Changes
 
+## Explanatory Notes beside the HS flags
+- Each group on the **HS flags** card now shows Ali's Explanatory Notes for the heading of each PCT in the group, the ruling's PCT and the correct PCT recorded (a PCT is linked to its 4-digit heading: 8419.8990 -> 84.19). A click opens the note in a reading window with the Section Notes and Chapter Notes above it.
+- Reading only: no item is flagged from the notes, and nothing is guessed. A heading whose chapter is not in the notes yet shows "No note yet"; a deleted heading shows "Deleted heading".
+- Notes data: new `en-data.js`, built by `tools/build-en-data.js` from the chapter pages of aliraoqau/HS-Code-Pakistan-Explanatory-Notes. Built 20 Dec 2026: chapters 28 to 40, 84 and 85, 361 headings (5 deleted), 3 Section Notes, 55 pictures (about 2.9 MB). Run the script again when chapters are added (Ali, 21 Dec 2026: go with what is there now, update as chapters are finished). Only plain note markup is copied; scripts, links, buttons and events are taken out.
+- Code: `audit-hs.js` (`prepareEn`, `headingOf`, `enFor`), `index.html` (button list per group, reading window, source line). Tests in `tests/en.test.js` (made-up notes and pages).
+
 ## HS flags (Yusr Audit Tool, roadmap step 6)
 - New **HS flags** card on step 2, under Valuation ruling checks. It looks at items with a GD date from 1 July 2022 (FY 2022-23) onwards and compares the assessed HS code (or, by choice, the declared HS code). The tool never picks a PCT.
 - **Same description, different PCTs**: items whose descriptions are identical once case, spaces and punctuation are set aside, cleared under more than one PCT, form a flagged group, with each PCT's items, GDs and importers, and a note when one importer used more than one PCT.

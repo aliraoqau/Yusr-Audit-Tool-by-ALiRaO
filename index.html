@@ -192,6 +192,33 @@
   #hfList .vrdesc { max-width: 260px; white-space: normal; }
   #hfList input.hfNote { width: 190px; }
   #hfList select.hfTo { max-width: 300px; }
+  /* Ali's Explanatory Notes beside the HS flags (reading only) */
+  #hfList .enlist { display: block; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+  #hfList button.enopen { display: block; margin-top: 4px; padding: 4px 8px; text-align: left; font-weight: 400; font-size: 0.82rem; white-space: normal; }
+  #enDialog { width: min(980px, 94vw); max-height: 90vh; padding: 0; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  #enDialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+  #enDialog .enhead { position: sticky; top: 0; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 14px 18px; background: var(--card); border-bottom: 1px solid var(--line); }
+  #enDialog .enhead h2 { margin: 0; font-size: 1.05rem; }
+  .enbody { padding: 12px 18px 18px; white-space: normal; font-size: 0.92rem; line-height: 1.55; }
+  .enbody p { margin: 0 0 7px; }
+  .enbody .li1 { padding-left: 1.2em; } .enbody .li2 { padding-left: 2.4em; }
+  .enbody .mk { display: inline-block; min-width: 2.1em; font-weight: 600; }
+  .enbody h2, .enbody h4 { font-size: 0.92rem; margin: 12px 0 6px; }
+  .enbody .sh.subnote { border-top: 1px solid var(--line); padding-top: 8px; }
+  .enbody .small { border-left: 3px solid var(--line); padding: 6px 10px 1px; margin: 8px 0; border-radius: 4px; }
+  .enbody .small.ex { border-left-color: #d98a2b; }
+  .enbody .small.ex[data-label]::before { content: attr(data-label); display: block; font-weight: 700; font-size: 0.78rem; color: #d98a2b; margin-bottom: 3px; }
+  .enbody .sep { text-align: center; color: var(--muted); letter-spacing: .4em; }
+  .enbody .subcode { font-weight: 700; margin-top: 10px; }
+  .enbody table { border-collapse: collapse; margin: 6px 0; } .enbody td, .enbody th { border-top: 1px solid var(--line); padding: 3px 6px; vertical-align: top; text-align: left; }
+  .enbody td.sc { white-space: nowrap; font-weight: 700; }
+  .enbody tr.lbl td { color: var(--muted); font-style: italic; }
+  .enbody .tbl-wrap { overflow-x: auto; }
+  .enbody img { max-width: 100%; height: auto; background: #fff; vertical-align: middle; }
+  .enbody .figure { text-align: center; margin: 8px 0; }
+  .enbody .tblnote, .enbody .applies { color: var(--muted); }
+  .enbody details { margin-top: 4px; } .enbody details summary { font-weight: 600; }
+  .enbody .enref { font-weight: 600; }
   #decList td, #decLog td { white-space: normal; vertical-align: top; }
   #decList input.decReason { width: 100%; min-width: 220px; }
   #decList .decWho { display: block; margin-top: 3px; }
@@ -520,6 +547,7 @@
             <div class="card-head"><h2>HS flags</h2><span class="pill" id="hfPill"></span></div>
             <p class="muted small">Items that look like the same goods but were cleared under different PCTs, so a likely misclassification shows up without searching (GDs from 1 July 2022, FY 2022-23, onwards). Items are put together when their descriptions are the same word for word (case, spaces and punctuation set aside), or by words you type below. Whether they really are the same goods, and which PCT is right, is yours to say: the tool never picks a PCT. Record the correct PCT for a group and every item of it under another PCT is counted on the findings card. Nothing is changed in your file.</p>
             <p class="muted small">Classification Committee rulings of the Yusr Classification Library are shown beside the items whose description has every word of the ruling's title (joining words such as <i>and</i>, <i>of</i>, <i>for</i>, <i>with</i> are not needed). The ruling's PCT is the one in its file name. Whether the ruling covers the goods is yours to confirm. A ruling binds GDs cleared after its date; for GDs cleared before it, it is supporting evidence only. Where the library has no clear date for a ruling (only its year), a GD in that year is marked for you to check the date in the PDF. WCO classification opinions are listed for the subheadings in your file, as reading only.</p>
+            <p class="muted small">Your Explanatory Notes are shown beside each group, for the heading of each PCT in it, the ruling's PCT and the PCT you record (8419.8990 opens heading 84.19). They are for reading only: no item is flagged from them. A heading whose chapter is not in your notes yet shows <i>No note yet</i>.</p>
             <p class="small muted" id="hfSource"></p>
             <div class="decbar">
               <label>Compare by <select id="hfBasis"></select></label>
@@ -961,6 +989,10 @@
     document.write('<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"><\/script>');
   }
 </script>
+<dialog id="enDialog" aria-labelledby="enTitle">
+  <div class="enhead"><div><h2 id="enTitle"></h2><p class="small muted" id="enWhy"></p></div><button type="button" class="quiet" id="enClose">Close</button></div>
+  <div class="enbody" id="enBody"></div>
+</dialog>
 <script src="audit-core.js"></script>
 <script src="audit-engine.js"></script>
 <script src="audit-docs.js"></script>
@@ -970,6 +1002,7 @@
 <script src="vr-data.js"></script>
 <script src="audit-valuation.js"></script>
 <script src="cl-data.js"></script>
+<script src="en-data.js"></script>
 <script src="audit-hs.js"></script>
 <script>
 (function () {
@@ -3094,6 +3127,35 @@
   /* ---------- HS flags (audit-hs.js): the same goods under different PCTs, worked out from the file ---------- */
   const HFM = window.AuditHS, HS_BASIS_KEY = 'yusrHsBasis';
   const CL_DATA = HFM ? HFM.prepareCl(window.YUSR_CL_DATA) : null;
+  const EN_DATA = HFM && HFM.prepareEn ? HFM.prepareEn(window.YUSR_EN_DATA) : null;
+  // the Explanatory Notes of a group's headings, each opened on demand (reading only)
+  function hfEnList(g) {
+    const list = HFM.enFor(g, EN_DATA);
+    if (!list.length) return '';
+    return '<span class="enlist"><span class="small muted">Your Explanatory Notes (reading only):</span>' + list.map((x) => {
+      const why = '<span class="muted"> (' + esc(x.roles.map((r) => HFM.EN_ROLE[r]).join('; ') + ': ' + x.pcts.join(', ')) + ')</span>';
+      if (x.status === 'note' || x.status === 'deleted') {
+        return '<button type="button" class="quiet enopen" data-h="' + esc(x.heading) + '" data-why="' + esc(x.roles.map((r) => HFM.EN_ROLE[r]).join('; ') + ': ' + x.pcts.join(', ')) + '"><b>' + esc(x.heading) + '</b> ' +
+          (x.status === 'deleted' ? '<span class="lvl warn">' + esc(HFM.EN_STATUS.deleted) + '</span>' : esc(x.title.length > 55 ? x.title.slice(0, 55) + '...' : x.title)) +
+          (x.roles.indexOf('file') < 0 ? '<span class="muted"> (' + esc(x.roles.map((r) => HFM.EN_ROLE[r]).join('; ')) + ')</span>' : '') + '</button>';
+      }
+      return '<span class="exnote small"><b>' + esc(x.heading) + '</b> ' + esc(HFM.EN_STATUS[x.status]) + why + '</span>';
+    }).join('') + '</span>';
+  }
+  // a note opens in a reading window over the page, as the notes are long
+  function hfEnOpen(btn) {
+    const h = btn.dataset.h, n = EN_DATA && EN_DATA.headings[h], dlg = $('#enDialog');
+    if (!n || !dlg) return;
+    const ch = EN_DATA.chapters[n.ch] || {}, sec = ch.section && EN_DATA.sections[ch.section];
+    $('#enTitle').textContent = h + ' ' + n.title;
+    $('#enWhy').textContent = 'Your Explanatory Note, for reading only (' + btn.dataset.why + '). Chapter ' + (+ch.no) + ': ' + (ch.title || '') + '.';
+    // the notes are Ali's own pages, copied in by tools/build-en-data.js with scripts, links and events taken out
+    $('#enBody').innerHTML = (sec ? '<details><summary>' + esc(sec.title) + '</summary>' + sec.html + '</details>' : '') +
+      (ch.notes ? '<details><summary>Chapter ' + esc(+ch.no) + ' Notes</summary>' + ch.notes + '</details>' : '') + n.html;
+    $('#enBody').scrollTop = 0;
+    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+    dlg.scrollTop = 0;
+  }
   let hfCol = null, hfView = null, hfBasis = (() => { try { return localStorage.getItem(HS_BASIS_KEY) || ''; } catch (e) { return ''; } })();
   const hfSay = (text, kind) => { $('#hfMsg').innerHTML = text ? '<div class="msg ' + (kind || 'warn') + '">' + esc(text) + '</div>' : ''; };
   const HF_CLS = { misclass: 'error', flag: 'warn', check: 'warn', clear: 'info', single: 'info' };
@@ -3128,6 +3190,8 @@
     $('#hfPill').textContent = fmt(c.flag + c.check) + ' group(s) or ruling(s) to check, ' + fmt(c.misItems) + ' item(s) under another PCT';
     $('#hfSource').innerHTML = !CL_DATA ? '<span class="lvl error">No ruling data</span> cl-data.js was not found beside index.html, so no classification ruling or WCO opinion can be shown. Keep it in the same folder.' :
       esc('Classification data built ' + CL_DATA.built + ' from ' + CL_DATA.from + ': ' + fmt(CL_DATA.pk.length) + ' Pakistan rulings (' + fmt(CL_DATA.unclear.length) + ' of them with no single 8-digit PCT in the file name) and ' + fmt(CL_DATA.wco) + ' WCO opinions.');
+    $('#hfSource').innerHTML += ' ' + (!EN_DATA ? '<span class="lvl warn">No Explanatory Notes</span> en-data.js was not found beside index.html, so no Explanatory Note can be shown. Keep it in the same folder.' :
+      esc('Explanatory Notes built ' + EN_DATA.built + ' from ' + EN_DATA.from + ': chapters ' + EN_DATA.chapterList.map((c) => +c).join(', ') + ' (' + fmt(EN_DATA.count) + ' headings).'));
     const sum = [];
     if (hfCol.missing.length) sum.push('<div class="msg warn">These columns were not found, so goods cannot be compared: ' + esc(hfCol.missing.join(', ')) + '.</div>');
     if (hfCol.before) sum.push('<p class="small muted">' + fmt(hfCol.before) + ' item(s) have a GD date before 1 July 2022 and are not looked at.</p>');
@@ -3153,7 +3217,7 @@
         const found = g.notes.map((t) => '<span class="exnote">' + esc(t) + '</span>').join('') +
           (g.final === 'misclass' ? '<span class="exnote fail">' + fmt(g.mis.length) + ' item(s) in ' + fmt(new Set(g.mis.map((it) => it.gdKey)).size) + ' GD(s) are under another PCT than ' + esc(g.officerPct) + '.</span>' : '') +
           '<details><summary>Items (' + fmt(g.items.length) + ')</summary>' + g.items.slice(0, 150).map((it) => '<div class="extext small">' + hfItemLine(it, hfBasis, g.timing && g.timing.get(it.key)) + '</div>').join('') +
-          (g.items.length > 150 ? '<div class="small muted">... and ' + fmt(g.items.length - 150) + ' more (in the CSV)</div>' : '') + '</details>';
+          (g.items.length > 150 ? '<div class="small muted">... and ' + fmt(g.items.length - 150) + ' more (in the CSV)</div>' : '') + '</details>' + hfEnList(g);
         const pctOpts = [...new Set((g.ruling ? g.ruling.codes.filter(HFM.isPct) : []).concat(g.pcts.map((x) => x.pct)).filter(Boolean))].map((p) => '<option value="' + esc(p) + '">');
         return '<tr data-key="' + esc(g.id) + '"><td>' + hfPill(g) + '<span class="exnote small muted">' + (g.kind === 'words' ? 'Your word group' : g.kind === 'ruling' ? 'Classification ruling' : 'Same description') + '</span></td>' +
           '<td class="vrdesc">' + esc(g.label.slice(0, 200)) + (g.ruling ? '<span class="exnote small muted">PDF: ' + esc(g.ruling.file) + '</span>' : '') + (g.kind === 'words' ? '<span class="exnote"><button type="button" class="quiet hfDrop">Drop this group</button></span>' : '') + '</td>' +
@@ -3214,6 +3278,8 @@
       saveSoon();
     });
     ['#hfFilter', '#hfSearch'].forEach((id) => $(id).addEventListener('input', renderHsFlags));
+    $('#hfList').addEventListener('click', (e) => { const b = e.target.closest ? e.target.closest('.enopen') : null; if (b) hfEnOpen(b); });
+    $('#enClose').addEventListener('click', () => { const d = $('#enDialog'); if (d.close) d.close(); else d.removeAttribute('open'); });
     $('#hfFilter').addEventListener('change', renderHsFlags);
     // one officer name for every card
     $('#hfOfficer').addEventListener('input', () => {
