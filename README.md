@@ -20,6 +20,18 @@ A browser-based tool for Pakistan Customs post-clearance audits. Everything runs
 2. Upload your GD data in Excel and choose the audit type.
 3. Preview the results (tabs: Summary of Audit, GD Wise Summary, Audit Working), use **Print Summary** (it prints through the importer-wise table) or **Print GD Wise Summary** (the GD-wise summary alone, A4 landscape), and download `_audit.xlsx`.
 
+## Data checks
+When a sheet is loaded, every row is checked before the audit, and step 2 opens with a **Data checks** card: repeated GD items, rows with no GD number, GD numbers written unlike the others, rows of one GD with a different date, NTN or importer, unreadable or out-of-range GD dates, invalid HS codes, blank or zero import values, negative amounts, rows with no paid amounts, Statutory that is not Paid + Exempted, and cells that are not numbers. Each problem is listed by Excel row number with its GD number, column and value, and **Download the list** saves them all as a CSV file for Excel. Your file is never changed.
+
+- **Must fix**: a tax amount or the import value that is not a number. The audit stays blocked until the file is corrected.
+- **Check**: the audit can go ahead, but the figures for those rows may be wrong.
+- **For information**: numbers typed as text in value columns, which are read as numbers.
+
+Blank tax cells are read as 0; the Checks section shows how many are blank in each column and where.
+
+## Tests
+With Node.js 18 or later installed, open a terminal in the repository folder and run `node --test`.
+
 ## What the workbook contains
 - Your original data
 - **Audit Working**: the heading row is frozen and evasion rows are highlighted

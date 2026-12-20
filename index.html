@@ -150,6 +150,14 @@
   .msg.warn { background: var(--warn-bg); color: var(--warn-ink); }
   .msg.ok-box { background: var(--ok-bg); color: var(--ok-ink); }
   .ok { color: var(--keep-ink); font-weight: 700; }
+  /* data checks */
+  .dqscroll { max-height: 420px; }
+  #dqList td { white-space: normal; }
+  #dqSumTbl td.wrap { white-space: normal; min-width: 260px; }
+  .lvl { display: inline-block; padding: 0 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+  .lvl.error { background: var(--err-bg); color: var(--err-ink); }
+  .lvl.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .lvl.info { background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
 
   /* column choosing */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px 12px; }
@@ -420,6 +428,17 @@
         </div>
 
         <div id="result" hidden>
+          <div class="card" id="dqCard">
+            <div class="card-head"><h2>Data checks</h2><span class="pill" id="dqPill"></span></div>
+            <p class="muted small">Every row of the sheet is checked before the audit. Nothing is changed in your file; the rows to look at are listed by their Excel row number.</p>
+            <div id="dqSummary"></div>
+            <details id="dqDetails">
+              <summary id="dqListTitle">Rows to look at</summary>
+              <p class="muted small" id="dqListNote"></p>
+              <div class="scroll dqscroll"><table id="dqList"></table></div>
+            </details>
+            <div class="row"><button type="button" id="dqCsv" class="quiet">Download the list (CSV, opens in Excel)</button></div>
+          </div>
           <div class="card">
             <div class="card-head"><h2>Retained data</h2><span class="pill">Preview</span></div>
             <p class="muted small">First rows of the Audit Working sheet. The yellow column is a live Excel formula.</p>
@@ -995,9 +1014,13 @@
     else checks += '<div class="msg warn">Statutory does not equal Paid + Exempted (more than Rs 1 apart) for: ' +
       bad.map((x) => esc(x.levy) + ' (' + x.mismatches + ' of ' + x.rows + ' items)').join(', ') + '.</div>';
     const f = r.filled.paid + r.filled.statutory + r.filled.exempted;
-    checks += '<p>' + fmt(f) + ' blank tax cells were filled with zero.</p>';
+    checks += '<p>' + fmt(f) + ' blank tax cells are read as zero in the audit.</p>';
+    if (f) checks += '<details><summary class="small">Where the blank tax cells are</summary><div class="scroll"><table><tr><th>Column</th><th class="num">Blank cells</th><th>First Excel rows</th></tr>' +
+      r.checks.blankTax.map((b) => '<tr><td>' + esc(b.header) + ' (' + b.col + ')</td><td class="num">' + fmt(b.count) + '</td><td>' + b.rows.join(', ') + (b.count > b.rows.length ? ', ...' : '') + '</td></tr>').join('') +
+      '</table></div></details>';
     if (r.notFound.length) checks += '<p class="muted small">Not in this file (nothing to remove): ' + esc(r.notFound.join(', ')) + '.</p>';
     $('#checks').innerHTML = checks;
+    renderDataChecks(r.checks);
 
     // totals
     const core = ['CD', 'ACD', 'RD', 'FED', 'ADD', 'ST', 'AST', 'IT', 'GST'];
@@ -1038,23 +1061,45 @@
     if (curStep === 1) goStep(2);
   }
 
-  /* ---------- audit scope ---------- */
-  function isoDay(v) {
-    if (v == null || v === '') return '';
-    if (v instanceof Date) return isNaN(v) ? '' : v.toISOString().slice(0, 10);
-    if (typeof v === 'number') return v > 20000 && v < 80000 ? new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10) : '';
-    const t = String(v).trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
-    const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-    let m = t.match(/^(\d{1,2})[-\/. ](\d{1,2}|[A-Za-z]{3})[A-Za-z]*[-\/. ,]+(\d{4})/);
-    if (m) {
-      const mo = /\d/.test(m[2]) ? Number(m[2]) : MON[m[2].toLowerCase()], d = Number(m[1]);
-      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return m[3] + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      return '';
+  /* ---------- data checks ---------- */
+  const LVL_TEXT = { error: 'Must fix', warn: 'Check', info: 'For information' };
+  function renderDataChecks(dq) {
+    const problems = dq.summary.filter((x) => x.level !== 'info');
+    const errors = dq.summary.filter((x) => x.level === 'error').reduce((a, x) => a + x.count, 0);
+    $('#dqPill').textContent = !problems.length ? 'All rows passed' : fmt(dq.rowsWithIssues) + ' row' + (dq.rowsWithIssues === 1 ? '' : 's') + ' to look at';
+    let h = '';
+    if (!dq.summary.length) h = '<p><span class="ok">No problems found.</span> GD numbers, item numbers, dates, HS codes and amounts all passed.</p>';
+    else {
+      if (errors) h += '<div class="msg err" role="alert">' + fmt(errors) + ' cell(s) must be corrected in the file before the audit can be worked out.</div>';
+      else if (problems.length) h += '<div class="msg warn">The audit can go ahead, but look at these rows first: the figures for them may be wrong.</div>';
+      h += '<div class="scroll"><table id="dqSumTbl"><tr><th>Check</th><th>Level</th><th class="num">Found</th><th>What it means</th></tr>' +
+        dq.summary.map((x) => '<tr><td>' + esc(x.label) + '</td><td><span class="lvl ' + x.level + '">' + LVL_TEXT[x.level] + '</span></td><td class="num">' + fmt(x.count) + '</td><td class="wrap">' + esc(x.means) + '</td></tr>').join('') +
+        '</table></div>';
     }
-    const d = new Date(t);
-    return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+    $('#dqSummary').innerHTML = h;
+    const shown = dq.issues.slice(0, 500);
+    $('#dqDetails').hidden = !dq.issues.length;
+    $('#dqCsv').hidden = !dq.issues.length;
+    $('#dqListTitle').textContent = 'Rows to look at (' + fmt(dq.issues.length) + (dq.truncated ? '+' : '') + ')';
+    $('#dqListNote').textContent = dq.issues.length > shown.length ? 'The first ' + shown.length + ' are shown here. Download the list to see them all.' : '';
+    $('#dqList').innerHTML = '<tr><th class="num">Excel row</th><th>GD number</th><th>Check</th><th>Column</th><th>Value</th><th>Detail</th></tr>' +
+      shown.map((i) => { const c = AuditCore.CHECKS[i.check]; return '<tr><td class="num">' + i.row + '</td><td>' + esc(i.gd) + '</td><td><span class="lvl ' + c.level + '">' + esc(c.label) + '</span></td><td>' + esc(i.column) + '</td><td>' + esc(i.value) + '</td><td>' + esc(i.note) + '</td></tr>'; }).join('');
   }
+  function downloadChecks() {
+    if (!result || !result.checks) return;
+    // the BOM lets Excel read the file as UTF-8
+    const blob = new Blob(['\ufeff' + AuditCore.checksToCsv(result.checks)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = String(fileName || 'audit').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '_data_checks.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  $('#dqCsv').addEventListener('click', downloadChecks);
+
+  /* ---------- audit scope ---------- */
+  // GD dates are read by AuditCore, so the data checks and the scope filter agree
+  function isoDay(v) { return AuditCore.isoDay(v); }
   const HEAD_SHORT = { ITAX: 'IT', ADDSALETAX: 'AST', CUSDUTY: 'CD', ADDCUSDUTY: 'ACD', SALESTAX: 'ST', REGDUTY: 'RD', FED: 'FED', FEDEXCISE: 'FED', ADD: 'ADD', ANTIDUMPING: 'ADD' };
   const nSro = (t) => String(t == null ? '' : t).toLowerCase().replace(/schedule/g, '').replace(/[^a-z0-9]/g, '');
   const nSrl = (t) => String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9]/g, '');

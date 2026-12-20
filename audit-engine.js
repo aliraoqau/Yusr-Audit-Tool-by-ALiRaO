@@ -69,7 +69,7 @@
     const errors = [], warnings = [];
     let concScopeText = 'Per item: only the items that claimed the exemption, levy by levy';
     if (clean.badCells && clean.badCells.length) {
-      return { cols: [], summary: null, anyAudit: false, warnings, errors: ['The audit cannot be built: ' + clean.badCells.length + ' cell(s) in the tax blocks are not numbers. Correct them in the file and load it again: ' +
+      return { cols: [], summary: null, anyAudit: false, warnings, errors: ['The audit cannot be built: ' + clean.badCells.length + ' cell(s) in the tax blocks or the import value column are not numbers. Correct them in the file and load it again: ' +
         clean.badCells.slice(0, 10).map((b) => b.col + b.row + ' (' + b.header + ') "' + b.value + '"').join(', ') + (clean.badCells.length > 10 ? ', ...' : '') + '.'] };
     }
     const H = clean.headers, M = clean.meta, rows = clean.rows, n = rows.length;
