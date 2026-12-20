@@ -7,7 +7,8 @@
  * nothing leaves the browser. Decisions do not change the audit figures.
  *
  * The officer's result on the conditions of each exemption claim (one per GD and claim, see
- * audit-exemptions.js) is kept here too, with its own lines in the same log.
+ * audit-exemptions.js) is kept here too, with its own lines in the same log, and so is the officer's result on
+ * each item checked against the valuation rulings (one per GD item, see audit-valuation.js).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -22,11 +23,14 @@
   // the officer's result on the conditions of an exemption claim
   const EX_RESULTS = ['open', 'met', 'notmet', 'proof'];
   const EX_LABEL = { open: 'Not recorded', met: 'Conditions met', notmet: 'Conditions not met', proof: 'Not enough proof' };
+  // the officer's result on an item checked against the valuation rulings
+  const VR_RESULTS = ['open', 'applies', 'notapply'];
+  const VR_LABEL = { open: 'Not recorded', applies: 'Ruling applies', notapply: 'Ruling does not apply' };
 
   const txt = (v) => (v == null ? '' : String(v).trim());
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-  function emptyState() { return { findings: {}, exemptions: {}, log: [] }; }
+  function emptyState() { return { findings: {}, exemptions: {}, valuation: {}, log: [] }; }
 
   // the same GD written with other spacing or case is the same finding
   function gdKey(gd) { return txt(gd).replace(/\s+/g, ' ').toUpperCase(); }
@@ -47,9 +51,16 @@
       if (!d || EX_RESULTS.indexOf(d.result) < 0) return;
       out.exemptions[k] = { gd: txt(d.gd), importer: txt(d.importer), claim: txt(d.claim), result: d.result, note: txt(d.note), by: txt(d.by), at: txt(d.at) };
     });
+    const v = s.valuation && typeof s.valuation === 'object' ? s.valuation : {};
+    Object.keys(v).forEach((k) => {
+      const d = v[k];
+      if (!d || VR_RESULTS.indexOf(d.result) < 0) return;
+      out.valuation[k] = { gd: txt(d.gd), importer: txt(d.importer), item: txt(d.item), result: d.result, row: txt(d.row), rowText: txt(d.rowText),
+        value: typeof d.value === 'number' && Number.isFinite(d.value) && d.value > 0 ? d.value : null, note: txt(d.note), by: txt(d.by), at: txt(d.at) };
+    });
     if (Array.isArray(s.log)) {
       s.log.forEach((e) => {
-        if (!e || (e.type !== 'decision' && e.type !== 'audit' && e.type !== 'exemption')) return;
+        if (!e || (e.type !== 'decision' && e.type !== 'audit' && e.type !== 'exemption' && e.type !== 'valuation')) return;
         out.log.push(Object.assign({}, e));
       });
     }
@@ -136,6 +147,32 @@
     return { ok: true, entry: entry };
   }
 
+  /* Record the officer's result on one item checked against the valuation rulings.
+   * g = { key, gd, importer, item } (item: the item in plain words); d = { to, row, rowText, value, note, by, at }.
+   * to 'applies' needs the ruling row that applies (row, rowText); value is an optional US$ value to use instead of
+   * the row's printed one (for example after an adjustment the ruling gives). Returns { ok, error, entry }. */
+  function recordValuation(state, g, d) {
+    if (!state.valuation) state.valuation = {};
+    const key = txt(g && g.key), to = d && d.to, note = txt(d && d.note), by = txt(d && d.by);
+    const row = to === 'applies' ? txt(d.row) : '', rowText = to === 'applies' ? txt(d.rowText) : '';
+    let value = to === 'applies' && d.value != null && txt(d.value) !== '' ? Number(d.value) : null;
+    if (!key) return { ok: false, error: 'This item has no key.' };
+    if (VR_RESULTS.indexOf(to) < 0) return { ok: false, error: 'Choose a result for this item.' };
+    if (to === 'applies' && !row) return { ok: false, error: 'Pick the ruling row that applies to these goods.' };
+    if (value != null && !(Number.isFinite(value) && value > 0)) return { ok: false, error: 'The value to use must be a number above 0 (US$ per unit), or left blank to use the ruling value.' };
+    if (!by) return { ok: false, error: 'Type your name first. It is written in the log with each result.' };
+    if (!note) return { ok: false, error: 'Write what you checked (for example the invoice or the goods description). It is written in the log.' };
+    const old = state.valuation[key], from = old ? old.result : 'open';
+    if (old && from === to && old.note === note && old.row === row && old.value === value) return { ok: false, error: 'Nothing has changed for this item.' };
+    if (!old && to === 'open') return { ok: false, error: 'Nothing has changed for this item.' };
+    const at = txt(d.at) || new Date().toISOString();
+    const entry = { type: 'valuation', at: at, by: by, gd: txt(g.gd), importer: txt(g.importer), item: txt(g.item), key: key, from: from, to: to,
+      row: row, rowText: rowText, value: value, oldReason: old ? old.note : '', reason: note };
+    state.valuation[key] = { gd: txt(g.gd), importer: txt(g.importer), item: txt(g.item), result: to, row: row, rowText: rowText, value: value, note: note, by: by, at: at };
+    state.log.push(entry);
+    return { ok: true, entry: entry };
+  }
+
   // small string hash, so a revision entry does not have to hold the whole setup
   function hash(s) {
     let h = 0x811c9dc5;
@@ -164,6 +201,11 @@
       return 'Audit worked out: ' + (e.aspects || 'no aspect') + (e.scope ? ', ' + e.scope : '') + ', ' + money(e.items) + ' item(s), difference Rs ' + money(e.evaded) +
         (e.prevEvaded == null ? '' : ' (before: Rs ' + money(e.prevEvaded) + ')');
     }
+    if (e.type === 'valuation') {
+      return 'GD ' + e.gd + (e.importer ? ' (' + e.importer + ')' : '') + ', valuation ruling, ' + e.item + ': ' + VR_LABEL[e.from] + ' to ' + VR_LABEL[e.to] +
+        (e.rowText ? ' (' + e.rowText + (e.value ? '; value used US$ ' + e.value : '') + ')' : '') +
+        (e.oldReason && e.oldReason !== e.reason ? ' (earlier note: ' + e.oldReason + ')' : '');
+    }
     if (e.type === 'exemption') {
       return 'GD ' + e.gd + (e.importer ? ' (' + e.importer + ')' : '') + ', exemption ' + e.claim + ': ' + EX_LABEL[e.from] + ' to ' + EX_LABEL[e.to] +
         (e.oldReason && e.oldReason !== e.reason ? ' (earlier note: ' + e.oldReason + ')' : '');
@@ -179,7 +221,10 @@
     const lines = [['Date and time', 'By', 'Type', 'GD number', 'Importer', 'From', 'To', 'Reason', 'Earlier reason', 'Difference (Rs)', 'Before (Rs)', 'Audit aspects', 'Items', 'Details'].join(',')];
     state.log.forEach((e) => {
       const at = time(e.at);
-      if (e.type === 'exemption') {
+      if (e.type === 'valuation') {
+        lines.push([at, e.by, 'Valuation ruling', e.gd, e.importer, VR_LABEL[e.from], VR_LABEL[e.to], e.reason, e.oldReason, '', '', '', '',
+          e.item + (e.rowText ? '; ' + e.rowText : '') + (e.value ? '; value used US$ ' + e.value : '')].map(q).join(','));
+      } else if (e.type === 'exemption') {
         lines.push([at, e.by, 'Exemption conditions', e.gd, e.importer, EX_LABEL[e.from], EX_LABEL[e.to], e.reason, e.oldReason, '', '', '', '', e.claim].map(q).join(','));
       } else if (e.type === 'audit') {
         lines.push([at, e.by, 'Audit worked out', '', '', '', '', '', '', Math.round(num(e.evaded)), e.prevEvaded == null ? '' : Math.round(num(e.prevEvaded)), e.aspects, e.items, e.scope].map(q).join(','));
@@ -190,5 +235,5 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  return { STATUSES, LABEL, EX_RESULTS, EX_LABEL, recordExemption, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
+  return { STATUSES, LABEL, EX_RESULTS, EX_LABEL, VR_RESULTS, VR_LABEL, recordExemption, recordValuation, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
 });
