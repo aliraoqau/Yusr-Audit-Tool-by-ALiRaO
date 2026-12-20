@@ -152,7 +152,7 @@
     const statVal = (k, i) => (lev[k] && lev[k].stat >= 0 ? num(i, lev[k].stat) : 0);
 
     const INPUT = 'input', CALC = 'calc';
-    const AMT = '#,##0.00', PCT = '0.00"%"'; // rates are kept to 4 decimals in the cells and shown to 2 decimals with a % sign
+    const AMT = '#,##0.00', PCT = '0.00"%"'; // a rate worked out from amounts is kept in full in the cell (rounding it to 4 decimals left a few rupees of false difference on big values) and shown to 2 decimals with a % sign
 
     // paid-side base used to turn an amount into a rate
     const pBaseParts = (k, r) => {
@@ -174,8 +174,8 @@
       const bParts = isPaid ? pBaseParts : sBaseParts, bVal = isPaid ? pBaseVal : sBaseVal;
       add({
         key, header, kind: CALC, fmt: PCT,
-        f: has ? (r) => 'IFERROR(ROUND(' + (isPaid ? paidRef(k, r) : statRef(k, r)) + '/(' + bParts(k, r).join('+') + ')*100,4),0)' : null,
-        v: (i) => { if (!has) return 0; const b = bVal(k, i); return b ? round((isPaid ? paidVal(k, i) : statVal(k, i)) / b * 100, 4) : 0; }
+        f: has ? (r) => 'IFERROR(' + (isPaid ? paidRef(k, r) : statRef(k, r)) + '/(' + bParts(k, r).join('+') + ')*100,0)' : null,
+        v: (i) => { if (!has) return 0; const b = bVal(k, i); return b ? (isPaid ? paidVal(k, i) : statVal(k, i)) / b * 100 : 0; }
       });
     };
 
