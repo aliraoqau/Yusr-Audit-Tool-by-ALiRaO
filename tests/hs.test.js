@@ -221,3 +221,16 @@ test('a ruling binds GDs after its year; earlier GDs are evidence only; GDs in i
   assert.strictEqual(HS.rulingTime({ day: '' }, { year: '2026' }), 'nodate');
   assert.strictEqual(HS.rulingTime({ day: '2026-01-01' }, { year: '' }), 'unknown');
 });
+
+test('with the ruling\'s issue date, GDs are before, after or on the same day; no date falls back to the year', () => {
+  const r = { year: '2026', date: '2026-04-13' };
+  assert.strictEqual(HS.rulingTime({ day: '2026-04-12' }, r), 'before');
+  assert.strictEqual(HS.rulingTime({ day: '2026-04-13' }, r), 'sameday');
+  assert.strictEqual(HS.rulingTime({ day: '2026-04-14' }, r), 'after');
+  assert.strictEqual(HS.rulingTime({ day: '2026-02-01' }, { year: '2026', date: '' }), 'year');
+  const cl = HS.prepareCl(Object.assign({}, CL, { pakistan: [Object.assign({}, CL.pakistan[0], { date: '2026-04-13', dateRead: 'handwritten' })] }));
+  const col = HS.collect(clean([row(1, { desc: 'BOILER AUXILIARIES', a: '8413.7010', day: '2026-02-10' }), row(2, { desc: 'BOILER AUXILIARIES', a: '8413.7010', day: '2026-05-10' })]));
+  const g = HS.run(col, 'assessed', [], {}, cl).groups.find((x) => x.kind === 'ruling');
+  assert.deepStrictEqual(col.items.map((it) => g.timing.get(it.key)), ['before', 'after']);
+  assert.ok(g.notes.some((n) => /The ruling is dated 13-04-2026 \(day or month written by hand in the PDF\): 1 item\(s\) after the ruling: binding; 1 item\(s\) before the ruling/.test(n)));
+});

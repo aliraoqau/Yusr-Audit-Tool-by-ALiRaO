@@ -18,8 +18,10 @@
  *     until rescinded). The officer confirms whether the ruling covers the goods; only then do items under
  *     another PCT count. A ruling whose file name gives no single 8-digit PCT is "To check": read the PDF.
  *     A ruling binds GDs cleared after its date; for GDs cleared before it, it is supporting evidence or an
- *     argument for the classification discrepancy only (Ali, 20 Dec 2026). The library keeps only the year of
- *     a ruling, so a GD in that same year is marked "date to check in the PDF", never taken as before or after.
+ *     argument for the classification discrepancy only (Ali, 20 Dec 2026). The GD date is compared with the
+ *     ruling's issue date where the library holds it; where it does not (date unclear in the PDF), only the year
+ *     is known, so a GD in that same year is marked "date to check in the PDF", never taken as before or after.
+ *     A GD dated on the ruling's own date is marked to check too.
  *     WCO classification opinions are listed for the 6-digit subheadings in the file, as reading only.
  *  3. The HS code changed at assessment: the declared and the assessed HS code of an item differ.
  *     This is shown as information only.
@@ -42,11 +44,13 @@
   const RULING_FINAL = { misclass: 'Under another PCT', flag: 'Ruling gives another PCT', check: 'To check', clear: 'No misclassification', single: 'Under the ruling\'s PCT' };
   // a GD against the date of a ruling (the library keeps the year only)
   const TIME_LABEL = { after: 'After the ruling: binding', before: 'Before the ruling: supporting evidence only', year: 'In the ruling\'s year: date to check in the PDF',
-    nodate: 'GD date not read: to check', unknown: 'Ruling year not known: to check' };
+    sameday: 'Same day as the ruling: to check', nodate: 'GD date not read: to check', unknown: 'Ruling year not known: to check' };
   function rulingTime(it, ruling) {
-    const y = /^\d{4}$/.test(txt(ruling && ruling.year)) ? txt(ruling.year) : '';
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(txt(ruling && ruling.date)) ? txt(ruling.date) : '';
+    const y = d ? d.slice(0, 4) : /^\d{4}$/.test(txt(ruling && ruling.year)) ? txt(ruling.year) : '';
     if (!y) return 'unknown';
     if (!it.day) return 'nodate';
+    if (d) return it.day < d ? 'before' : it.day > d ? 'after' : 'sameday';
     const gy = it.day.slice(0, 4);
     return gy < y ? 'before' : gy > y ? 'after' : 'year';
   }
@@ -162,8 +166,10 @@
         if (!ruling.pct) g.notes.push('The file name of the ruling gives ' + (ruling.codes.length ? 'the codes ' + ruling.codes.join(', ') + ', not one 8-digit PCT' : 'no PCT') + '. Read the PCT in the PDF (' + ruling.file + ').');
         g.timing = new Map(list.map((it) => [it.key, rulingTime(it, ruling)]));
         const tc = {}; g.timing.forEach((t) => { tc[t] = (tc[t] || 0) + 1; });
-        g.notes.push('The ruling binds GDs cleared after its date; for GDs cleared before it, it is supporting evidence only. The library keeps only the year of the ruling' +
-          (ruling.year ? ' (' + ruling.year + ')' : '') + ': ' + ['after', 'before', 'year', 'nodate', 'unknown'].filter((k) => tc[k]).map((k) => tc[k] + ' item(s) ' + TIME_LABEL[k].charAt(0).toLowerCase() + TIME_LABEL[k].slice(1)).join('; ') + '.');
+        g.notes.push('The ruling binds GDs cleared after its date; for GDs cleared before it, it is supporting evidence only. ' +
+          (ruling.date ? 'The ruling is dated ' + dmy(ruling.date) + (ruling.dateRead === 'handwritten' ? ' (day or month written by hand in the PDF)' : '') :
+            'The library keeps only the year of the ruling' + (ruling.year ? ' (' + ruling.year + ')' : '') + '; its date is unclear in the PDF') +
+          ': ' + ['after', 'before', 'sameday', 'year', 'nodate', 'unknown'].filter((k) => tc[k]).map((k) => tc[k] + ' item(s) ' + TIME_LABEL[k].charAt(0).toLowerCase() + TIME_LABEL[k].slice(1)).join('; ') + '.');
       } else if (kind === 'desc') g.notes.push('The same description is written under ' + real.length + ' PCTs: ' + real.map(pctLine).join('; ') + '.');
       else g.notes.push('Items whose description has every word "' + g.words.join('", "') + '" are under ' + (real.length === 1 ? 'one PCT: ' : real.length + ' PCTs: ') + real.map(pctLine).join('; ') + '.');
       if (pcts.some((x) => !x.pct)) g.notes.push(pcts.find((x) => !x.pct).items.length + ' item(s) have no readable ' + BASIS_LABEL[basis] + ' and are not compared.');
