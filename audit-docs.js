@@ -271,18 +271,20 @@
      the tool never puts in a C. No., date, address, phone or signer of its own. */
   const DOCS_26A = 'invoices, LC/Bank contract, Product Brochure/Catalogue and all other relevant documents';
   // the ground in the first paragraph, by case type: only the one the samples settle is filled in
-  const GROUND_26A = { classification: 'mis-classification' };
+  // (Ali, 21 December 2026; {EX_REF} is filled in and flagged yellow)
+  const GROUND_26A = { classification: 'mis-classification', valuation: 'non-application of relevant Valuation Ruling', exemption: 'inadmissible exemption of {EX_REF}' };
   const T26 = {
     p1: 'Whereas, during scrutiny of import transactions conducted in terms of section 26A & section 155M of the Customs Act, 1969 read with SRO 1655(I)/2025 dated 30-08-2025, certain import consignments cleared by your firm have been selected for post-clearance audit, prima facie, on account of {GROUND}.',
     p1one: 'Whereas, during scrutiny of import transactions conducted in terms of section 26A & section 155M of the Customs Act, 1969 read with SRO 1655(I)/2025 dated 30-08-2025, an import consignment vide no. {GD} cleared by your firm has been selected for post-clearance audit, prima facie, on account of {GROUND}.',
     p02: {
       classification: 'And whereas, scrutiny of the Goods Declarations detailed in the Annexure enclosed reveals that you imported "{GOODS}", which were declared and cleared under PCT Code {DECL_PCT} at the time of import, as reflected from the available documents and preliminary examination, prima facie appear to merit classification under PCT Code {CORRECT_PCT} other than the one declared by you, attracting higher rate of customs duties and allied taxes.',
-      valuation: 'And whereas, scrutiny of the Goods Declarations detailed in the Annexure enclosed reveals that you imported "{GOODS}", which were declared and cleared under PCT Code {DECL_PCT} without the application of the relevant Valuation Ruling No. {VR_REF}.',
+      valuation: 'And whereas, scrutiny of the Goods Declarations detailed in the Annexure enclosed reveals that you imported "{GOODS}", which were declared and cleared under PCT Code {DECL_PCT} without the application of the relevant Valuation Ruling {VR_REF}.',
       exemption: 'And whereas, scrutiny of the Goods Declarations detailed in the Annexure enclosed reveals that you imported "{GOODS}", which were declared and cleared under PCT Code {DECL_PCT} with inadmissible benefit of {EX_REF}.'
     },
     p03: {
       classification: 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the subject goods have been misclassified at the time of clearance, resulting in short payment of duty/taxes amounting to approximately Rs. {AMOUNT}/-. However, before finalization of the issue your version is to be incorporated.',
-      other: 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the clearance of the subject goods has resulted in short payment of duty/taxes amounting to approximately Rs. {AMOUNT}/-. However, before finalization of the issue your version is to be incorporated.'
+      // valuation ruling and exemption cases (Ali, 21 December 2026)
+      other: 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the clearance of the subject goods has resulted in short payment of legitimate amount of duty/taxes to the national exchequer. However, before finalization of the issue your version is to be incorporated.'
     },
     p04: 'In view of the above, you are hereby advised to share all documents pertaining to {DOC_SCOPE} including copies of {DOCS}. You are also afforded an opportunity to submit your written response along with relevant documentary evidence within seven (07) days of receipt of this notice. You may furnish any additional documents/details in favor of your claim/defense. It is further informed that in case no satisfactory response is received within the stipulated time, the department shall proceed further in accordance with law, as per available evidence/documents.'
   };
@@ -291,13 +293,12 @@
   // C. No. as typed, without a "C. No." the officer typed in front (the template prints it)
   const cnoOf = (v) => s26(v).replace(/^C\s*\.?\s*No\s*\.?\s*/i, '').trim();
 
-  // one row per GD for the Annexure: its item descriptions and assessed PCTs (each once), and its assessed import value in PKR
+  // the Annexure: one row per item, the GD number repeated for each item of a GD (Ali, 21 December 2026), with its description,
+  // assessed PCT and assessed import value in PKR
   function annexRows(data) {
-    return data.gds.map((g) => {
-      const descs = [...new Set(g.items.map((x) => s26(x.desc)).filter(Boolean))];
-      const pcts = [...new Set(g.items.map((x) => s26(x.hs)).filter(Boolean))];
-      return { gd: String(g.gd), desc: descs.join('; '), pct: pcts.join(', '), value: r0(g.value), items: g.items.length };
-    });
+    const out = [];
+    data.gds.forEach((g) => g.items.forEach((x) => out.push({ gd: String(g.gd), desc: s26(x.desc), pct: s26(x.hs), value: r0(x.value) })));
+    return out;
   }
 
   // the form's starting values for the notice, from the figures (never a C. No., date, address, phone or signer)
@@ -322,8 +323,8 @@
     const one = data.gds.length === 1;
     const ph = (label) => ({ t: '[' + label + ']', hl: true });
     const V = {
-      GROUND: s26(f.ground) || ph('ground'), GOODS: s26(f.goods) || ph('goods'), DECL_PCT: s26(f.declPct) || ph('declared PCT'),
-      CORRECT_PCT: s26(f.correctPct) || ph('PCT proposed'), VR_REF: s26(f.vrRef) || ph('ruling number and date'), EX_REF: s26(f.exRef) || ph('exemption, SRO or Schedule and serial'),
+      GROUND: ph('ground'), GOODS: s26(f.goods) || ph('goods'), DECL_PCT: s26(f.declPct) || ph('declared PCT'),
+      CORRECT_PCT: s26(f.correctPct) || ph('PCT proposed'), VR_REF: s26(f.vrRef) ? { t: s26(f.vrRef), hl: true } : ph('Valuation Ruling No. and date'), EX_REF: s26(f.exRef) ? { t: s26(f.exRef), hl: true } : ph('exemption, SRO or Schedule and serial'),
       AMOUNT: fmtAmt(data.total.ev), GD: String(data.gds[0].gd), DOC_SCOPE: one ? 'the GD No. ' + data.gds[0].gd : 'the enclosed list of GDs',
       DOCS: s26(f.docsList) || DOCS_26A
     };
@@ -334,10 +335,12 @@
         const m = part.match(/^\{([A-Z0-9_]+)\}$/);
         const v = m && Object.prototype.hasOwnProperty.call(V, m[1]) ? V[m[1]] : part;
         if (v === '') return;
-        if (typeof v === 'object') out.push(v); else out.push({ t: String(v) });
+        if (Array.isArray(v)) v.forEach((r) => out.push(r)); else if (typeof v === 'object') out.push(v); else out.push({ t: String(v) });
       });
       return out.reduce((a, r) => { const l = a[a.length - 1]; if (l && !l.hl && !r.hl) l.t += r.t; else a.push(Object.assign({}, r)); return a; }, []);
     };
+    // the ground may name {EX_REF} (exemption cases)
+    if (s26(f.ground)) V.GROUND = runs(s26(f.ground));
     const typed02 = String(f.n02 || '').trim(), typed03 = String(f.n03 || '').trim();
     const p02 = typed02 ? runs(typed02.replace(/\s*\n\s*/g, ' ')) : T26.p02[type] ? runs(T26.p02[type]) : [ph('para 02: type it in the form')];
     const p03 = typed03 ? runs(typed03.replace(/\s*\n\s*/g, ' ')) : runs(T26.p03[type === 'classification' ? 'classification' : 'other']);
@@ -405,8 +408,8 @@
       total: { value: r0(data.gds.reduce((a, g) => a + g.value, 0)), paid: data.total.paid, pay: data.total.pay, ev: data.total.ev,
         lev: heads.reduce((o, k) => { o[k] = Object.assign({}, data.total.lev[k]); return o; }, {}) },
       gds: data.gds.map((g) => {
-        const a = N.annex.find((x) => x.gd === String(g.gd)) || {};
-        return { gd: String(g.gd), date: fmtDate(g.date), desc: a.desc || '', pct: a.pct || '', items: g.items.length, value: r0(g.value), paid: g.paid, pay: g.pay, ev: g.ev,
+        const a = N.annex.filter((x) => x.gd === String(g.gd));
+        return { gd: String(g.gd), date: fmtDate(g.date), desc: [...new Set(a.map((x) => x.desc).filter(Boolean))].join('; '), pct: [...new Set(a.map((x) => x.pct).filter(Boolean))].join(', '), items: g.items.length, value: r0(g.value), paid: g.paid, pay: g.pay, ev: g.ev,
           lev: heads.reduce((o, k) => { const L = g.lev[k]; o[k] = { paid: L.paid, pay: L.pay, diff: L.diff, rate: L.prates.join('/'), auditedRate: L.arates.join('/') }; return o; }, {}) };
       }),
       text: { p1: plain(N.paras[0]), p02: plain(N.paras[1]), p03: plain(N.paras[2]) }

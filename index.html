@@ -794,11 +794,11 @@
                 <label>NTN <input type="text" id="dc_ntn" size="14"></label>
                 <label>Address (one line each) <textarea id="dc_address" rows="3" cols="40"></textarea></label>
                 <label>Issue <select id="dc_issueType"><option value="classification">Misclassification</option><option value="valuation">Valuation (ruling not applied)</option><option value="exemption">Exemption</option><option value="gst">GST (Third Schedule)</option><option value="other">Other</option></select></label>
-                <label data-doc="notice">Ground, first paragraph ("on account of ...") <input type="text" id="dc_ground" size="40"></label>
+                <label data-doc="notice">Ground, first paragraph ("on account of ..."; {EX_REF} is filled in) <input type="text" id="dc_ground" size="50"></label>
                 <label>Goods description <input type="text" id="dc_goods" size="40" placeholder="e.g. Electronic Volume Correctors (EVCs)"></label>
                 <label>Declared PCT <input type="text" id="dc_declPct" size="14"></label>
                 <label>Correct PCT <input type="text" id="dc_correctPct" size="14"></label>
-                <label data-doc="notice" data-issue="valuation">Valuation Ruling No. and date <input type="text" id="dc_vrRef" size="40" placeholder="e.g. 2035/2026 dated 05.11.2025"></label>
+                <label data-doc="notice" data-issue="valuation">Valuation Ruling No. and date <input type="text" id="dc_vrRef" size="40" placeholder="e.g. No. 2035/2026 dated 05.11.2025"></label>
                 <label data-doc="notice" data-issue="exemption">Inadmissible benefit of (exemption, SRO or Schedule and serial) <input type="text" id="dc_exRef" size="50"></label>
                 <label>Office phone <input type="text" id="dc_phone" size="16"></label>
               </fieldset>
@@ -2507,7 +2507,7 @@
     if (vrView && VR_DATA) vrView.items.forEach((g) => {
       if (g.final !== 'notapplied' || !keys.has(DEC.gdKey(g.gd))) return;
       const row = VR_DATA.byId.get(g.officerRow); if (!row) return;
-      const t = row.vr + (row.rulingDate ? ' dated ' + AuditDocs.fmtDate(row.rulingDate) : '');
+      const t = 'No. ' + row.vr + (row.rulingDate ? ' dated ' + AuditDocs.fmtDate(row.rulingDate) : '');
       if (!vr.includes(t)) vr.push(t);
     });
     if (exView) exView.groups.forEach((g) => {

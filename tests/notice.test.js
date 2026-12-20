@@ -59,7 +59,7 @@ test('the notice holds only the accepted GDs of the importer picked, with whole-
   assert.strictEqual(Docs.collect([M]).gds.length, 3);
 });
 
-test('starting values: Ali\'s documents list, the ground only for classification, never a phone, C. No., date or signer', () => {
+test('starting values: Ali\'s documents list and grounds, never a phone, C. No., date or signer', () => {
   const d = Docs.collect([M], { only, importer: ALPHA });
   const f = Docs.noticeDefaults(d);
   assert.strictEqual(f.docsList, 'invoices, LC/Bank contract, Product Brochure/Catalogue and all other relevant documents');
@@ -72,7 +72,9 @@ test('starting values: Ali\'s documents list, the ground only for classification
   ['phone', 'noticeNo', 'obsNo', 'sigDesig'].forEach((k) => assert.strictEqual(old[k], '', k));
   const v = Docs.noticeDefaults(Docs.collect([model(ITEMS, { valuation: true })], { only, importer: ALPHA }));
   assert.strictEqual(v.issueType, 'valuation');
-  assert.strictEqual(v.ground, '', 'no approved ground yet for a valuation ruling case');
+  assert.strictEqual(v.ground, 'non-application of relevant Valuation Ruling');
+  const x = Docs.noticeDefaults(Docs.collect([model(ITEMS, { exemption: true })], { only, importer: ALPHA }));
+  assert.strictEqual(x.ground, 'inadmissible exemption of {EX_REF}');
 });
 
 const FORM = {
@@ -95,11 +97,12 @@ test('classification notice: the approved paragraphs, with the total short payme
   assert.deepStrictEqual(N.address.map(text), ['Plot 1, Test Road,', 'Karachi.']);
 });
 
-test('the Annexure: one row per GD with its descriptions, the assessed PCT and the assessed import value', () => {
+test('the Annexure: one row per item, the GD number repeated, with the assessed PCT and the assessed import value', () => {
   const d = Docs.collect([M], { only, importer: ALPHA });
   assert.deepStrictEqual(Docs.annexRows(d), [
-    { gd: 'KAPE-HC-1001-10-03-2024', desc: 'TEST PUMP SET; TEST PUMP SPARES', pct: '8479.2000, 8479.9090', value: 1200000, items: 2 },
-    { gd: 'KAPE-HC-1002-12-03-2024', desc: 'TEST PUMP SET', pct: '8479.2000', value: 500000, items: 1 }
+    { gd: 'KAPE-HC-1001-10-03-2024', desc: 'TEST PUMP SET', pct: '8479.2000', value: 1000000 },
+    { gd: 'KAPE-HC-1001-10-03-2024', desc: 'TEST PUMP SPARES', pct: '8479.9090', value: 200000 },
+    { gd: 'KAPE-HC-1002-12-03-2024', desc: 'TEST PUMP SET', pct: '8479.2000', value: 500000 }
   ]);
   // the assessed PCT, not the declared one
   const M2 = model([item('KAPE-HC-2001-01-04-2024', 'ALPHA TEST TRADERS', '1234567', 'TEST ITEM', '8419.8990', '8479.2000', 100, [5, 10], [18, 19])], { classification: true });
@@ -115,16 +118,21 @@ test('a single GD: the first paragraph and para 04 name the GD', () => {
   assert.match(p[3], /pertaining to the GD No\. KAPE-HC-1002-12-03-2024 including copies of/);
 });
 
-test('valuation ruling and exemption cases: Ali\'s reason in para 02, and para 03 without "misclassified"', () => {
+test('valuation ruling and exemption cases: Ali\'s ground, reason and para 03, the ruling and exemption flagged yellow', () => {
   const d = Docs.collect([model(ITEMS, { valuation: true })], { only, importer: ALPHA });
-  const v = Docs.noticeParts(d, Object.assign({}, FORM, { issueType: 'valuation', ground: '', vrRef: '2035/2026 dated 05.11.2025' })).paras.map(text);
-  assert.match(v[0], /on account of #\[ground\]\.$/, 'the ground is the officer\'s to type for now');
-  assert.match(v[1], /declared and cleared under PCT Code 8479\.2000 without the application of the relevant Valuation Ruling No\. 2035\/2026 dated 05\.11\.2025\.$/);
-  assert.doesNotMatch(v[2], /misclassified/);
-  assert.match(v[2], /the clearance of the subject goods has resulted in short payment of duty\/taxes amounting to approximately Rs\. /);
-  const e = Docs.noticeParts(d, Object.assign({}, FORM, { issueType: 'exemption', exRef: '' })).paras.map(text);
+  const fv = Object.assign({}, FORM, Docs.noticeDefaults(d), { goods: 'Test pump sets', vrRef: 'No. 2035/2026 dated 05.11.2025' });
+  const v = Docs.noticeParts(d, fv).paras.map(text);
+  assert.match(v[0], /on account of non-application of relevant Valuation Ruling\.$/);
+  assert.match(v[1], /declared and cleared under PCT Code 8479\.2000 and 8479\.9090 without the application of the relevant Valuation Ruling #No\. 2035\/2026 dated 05\.11\.2025\.$/);
+  assert.strictEqual(v[2], 'Accordingly based on scrutiny, the Directorate of PCA-IA is of the opinion that the clearance of the subject goods has resulted in short payment of legitimate amount of duty/taxes to the national exchequer. However, before finalization of the issue your version is to be incorporated.');
+  assert.match(Docs.noticeParts(d, Object.assign({}, fv, { vrRef: '' })).paras.map(text)[1], /relevant Valuation Ruling #\[Valuation Ruling No\. and date\]\.$/);
+  const fe = Object.assign({}, FORM, { issueType: 'exemption', ground: 'inadmissible exemption of {EX_REF}', exRef: '' });
+  const e = Docs.noticeParts(d, fe).paras.map(text);
+  assert.match(e[0], /on account of inadmissible exemption of #\[exemption, SRO or Schedule and serial\]\.$/);
   assert.match(e[1], /with inadmissible benefit of #\[exemption, SRO or Schedule and serial\]\.$/);
   assert.doesNotMatch(e[2], /misclassified/);
+  const e2 = Docs.noticeParts(d, Object.assign({}, fe, { exRef: 'Sixth Schedule, serial 19' })).paras.map(text);
+  assert.match(e2[0], /on account of inadmissible exemption of #Sixth Schedule, serial 19\.$/);
   const o = Docs.noticeParts(d, Object.assign({}, FORM, { issueType: 'gst' })).paras.map(text);
   assert.strictEqual(o[1], '#[para 02: type it in the form]');
 });
