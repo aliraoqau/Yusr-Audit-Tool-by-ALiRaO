@@ -63,7 +63,7 @@ Step 4 has a **Findings and decisions** card with one line for each GD where the
 
 The **Change log** lists every decision with its date and time, your name, the old and new decision, the reason and the difference at that moment. It also gets an "Audit worked out" line whenever the audit is worked out with different settings or figures, with the difference before and after. Lines are only ever added. If a GD's difference changes after you decided it (for example after a rate change), it is marked "was ..." so you can look at it again. **Download the log** saves it as a CSV file for Excel.
 
-Decisions, exemption results and valuation ruling results do not change the figures, the workbook or the Notice and Observation. They are saved with the audit in this browser (autosave) and in the `.yusr` project file, and start empty when you upload a new file. A decision is kept per GD number, so it stays when you change the settings or move between subsets.
+Decisions, exemption results and valuation ruling results do not change the figures or the workbook. The **Notice u/s 26A** holds only the GDs marked **Accepted** (see below); the Observation is unchanged. They are saved with the audit in this browser (autosave) and in the `.yusr` project file, and start empty when you upload a new file. A decision is kept per GD number, so it stays when you change the settings or move between subsets.
 
 ## Tests
 With Node.js 18 or later installed, open a terminal in the repository folder and run `node --test`.
@@ -98,7 +98,24 @@ The **Consol. GD Wise Summary** sheet (Sr. No, GD No, Importer Name, Paid Total,
 
 ## Documents
 
-After working out the audit, the review step has **Prepare Audit Notice** and **Prepare Audit Observation** buttons. Pick one, fill in the form (it is saved in your browser only) and click its button to get an editable Word file. The figures come from the audit shown, or from the ticked subsets when you consolidate. The notice never states an amount. Check and edit the wording in Word before issuing.
+After working out the audit, the review step has **Prepare Audit Notice** and **Prepare Audit Observation** buttons. Pick one, fill in the form (it is saved in your browser only) and click its button to get an editable Word file. The figures come from the audit shown, or from the ticked subsets when you consolidate. Check and edit the wording in Word before issuing.
+
+### Notice u/s 26A
+
+The notice follows the Directorate's approved layout (the newest notices of August to October 2026 and the drafts approved on 21 December 2026), on A4:
+
+- Letterhead, `C. No. ... Dated: ...`, `M/s IMPORTER (NTN No. ...),` with the address lines, and the subject **NOTICE U/S 26A OF THE CUSTOMS ACT, 1969.**
+- First paragraph (section 26A & section 155M, SRO 1655(I)/2025), "on account of" the ground. With one GD it names the GD ("an import consignment vide no. ...").
+- Para 02 by issue: **Classification** (declared PCT, PCT proposed), **Valuation** ("without the application of the relevant Valuation Ruling No. ..."), **Exemption** ("with inadmissible benefit of ..."). For any other issue, type para 02 in the form.
+- Para 03: the total short payment, "approximately Rs. .../-". For valuation and exemption it does not say "misclassified".
+- Para 04 asks for "invoices, LC/Bank contract, Product Brochure/Catalogue and all other relevant documents" (editable), then Encl and the signer.
+- **Annexure** on its own page: Sr., GD No, Goods Description, PCT Code (the assessed PCT) and Import Value (PKR, the assessed import value), one row per GD, with the total. A GD with several items shows each description and PCT once.
+
+Which GDs: those marked **Accepted** under **Findings and decisions**, for one importer. When the accepted GDs are of more than one importer, choose the importer under **Notice for**. The short payment is the tool's own difference for those GDs (all duties and taxes).
+
+What you type: the C. No., date, address, office phone, signer's name and designation are never filled in by the tool. Whatever is left blank is printed as a yellow **[placeholder]** to fill in Word. The tool fills in the importer, NTN, declared PCT and PCT proposed from the file; the ground "mis-classification" for classification; the goods name when the GDs have one description; for valuation the ruling picked on the Valuation ruling checks card where it was not applied; and for exemption the SRO and serial (as written in the file) of the claims that do not match. Paras 02 and 03 can be typed over in the form.
+
+Each notice made is **saved with the audit** (autosave and the `.yusr` file) and listed under **Notices made in this audit**, with what the observation and contravention report reuse: C. No., date, importer, issue, the GD list and, for each GD, the paid, payable and difference of every duty and tax with the rates used. Making it again with the same C. No. replaces the saved one. Each time is a line in the change log.
 
 ## Sheet protection (for Muhammad)
 
