@@ -1,5 +1,9 @@
 # Changes
 
+## Rates worked out from the file are no longer rounded (first test on sample data)
+- The paid and statutory rate of each levy is worked out from the file's amounts (amount / its base x 100). It was rounded to 4 decimals before it was used again, so "Not allowed: statutory rate" did not give back the file's statutory amounts and "Keep as paid" did not give back the paid amounts. On a 24-GD sample (Rs 1.44 billion) the total was Rs 886 too high, with a few rupees of false difference on GDs that paid in full.
+- The rate is now kept in full in the cell (the Audit Working sheet still shows it to 2 decimals). Statutory and paid amounts now come back to the paisa. Test in `tests/engine-rates.test.js`.
+
 ## Valuation ruling checks (Yusr Audit Tool, roadmap step 5)
 - New **Valuation ruling checks** card on step 2, under Exemption checks. Each item whose HS code a ruling of the Yusr VR Library lists, with a GD date from 1 July 2022 (FY 2022-23) onwards, is compared with the rulings in force on its GD date.
 - **What each quantity unit means**: the file's quantity unit codes (Quantity_Unit_Code, for example "u" and "KG") are listed once with their count. The officer says which unit each is (Pc, Set, Kg, Sqm, L, KW, KVA, KWh, Watt, or another unit that is not compared). The tool does not read it from the letters. Remembered in the browser and saved with the audit (`unitMap` in the `.yusr` file; older files open without it).
