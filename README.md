@@ -31,7 +31,7 @@ Blank tax cells are read as 0; the Checks section shows how many are blank in ea
 
 ## Exemption checks
 Step 2 has an **Exemption checks** card when the file has exemption claim columns (SRO, serial and duty head, after the last "Item id" marker). Each claim is matched to the Fifth Schedule (Customs Act) and the Sixth and Eighth Schedules (Sales Tax Act) as held in Yusr Duty/Tax Calculator V4, for the financial year of the GD date.
-1. **What each SRO value in your file means**: pick the schedule for each SRO value the file uses (or "Another SRO", which is not checked here). This is done once; the choice is remembered in this browser.
+1. **What each SRO value in your file means**: pick the schedule for each SRO value the file uses (or "Another SRO", which is not checked here). This is done once; the choice is remembered in this browser. PRAL writes, for example, "5th Schedule(Customs Duty)- Part III", "6th Schedule (Sales Tax)" or "8th Schedule (Sales Tax)". When a Fifth Schedule value names its part, only that part is looked at.
 2. **Claims**: one line per GD and claim, with what the tool found:
    - the serial is in that schedule for that year (with the part or table and page of the calculator's copy);
    - the item's HS code is listed under that serial, or which serial lists it instead;
