@@ -17,6 +17,9 @@
  *     The ruling's PCT is the one in its file name (Ali, 20 Dec 2026: the PCT the Committee decided, binding
  *     until rescinded). The officer confirms whether the ruling covers the goods; only then do items under
  *     another PCT count. A ruling whose file name gives no single 8-digit PCT is "To check": read the PDF.
+ *     A ruling binds GDs cleared after its date; for GDs cleared before it, it is supporting evidence or an
+ *     argument for the classification discrepancy only (Ali, 20 Dec 2026). The library keeps only the year of
+ *     a ruling, so a GD in that same year is marked "date to check in the PDF", never taken as before or after.
  *     WCO classification opinions are listed for the 6-digit subheadings in the file, as reading only.
  *  3. The HS code changed at assessment: the declared and the assessed HS code of an item differ.
  *     This is shown as information only.
@@ -37,6 +40,16 @@
   const RULING_LABEL = { open: 'Not recorded', same: 'The ruling covers these goods', different: 'The ruling does not cover these goods' };
   const FINAL_LABEL = { misclass: 'Under another PCT', flag: 'Different PCTs', clear: 'No misclassification', single: 'One PCT only' };
   const RULING_FINAL = { misclass: 'Under another PCT', flag: 'Ruling gives another PCT', check: 'To check', clear: 'No misclassification', single: 'Under the ruling\'s PCT' };
+  // a GD against the date of a ruling (the library keeps the year only)
+  const TIME_LABEL = { after: 'After the ruling: binding', before: 'Before the ruling: supporting evidence only', year: 'In the ruling\'s year: date to check in the PDF',
+    nodate: 'GD date not read: to check', unknown: 'Ruling year not known: to check' };
+  function rulingTime(it, ruling) {
+    const y = /^\d{4}$/.test(txt(ruling && ruling.year)) ? txt(ruling.year) : '';
+    if (!y) return 'unknown';
+    if (!it.day) return 'nodate';
+    const gy = it.day.slice(0, 4);
+    return gy < y ? 'before' : gy > y ? 'after' : 'year';
+  }
   // joining words a ruling's title may have that an item description need not
   const JOINING = ['AND', 'OF', 'FOR', 'WITH', 'THE', 'IN', 'ON', 'TO', 'BY', 'OR'];
   const MIN_WORD = 2;
@@ -142,12 +155,15 @@
       const o = (officer && officer[id]) || null;
       const g = { id: id, kind: kind, label: label, words: words || [], items: list, pcts: pcts, notes: [], ruling: ruling || null,
         officer: o ? o.result : 'open', officerPct: o ? o.pct : '', officerNote: o ? o.note : '', officerBy: o ? o.by : '', officerAt: o ? o.at : '', officerBasis: o ? o.basis : '',
-        mis: [] };
+        mis: [], timing: null };
       if (kind === 'ruling') {
         g.notes.push('The ruling names "' + ruling.goods + '"' + (ruling.pct ? ' and puts the goods under ' + ruling.pct : '') + '. These items have every word of it' +
           (real.length ? ' and are under ' + real.map(pctLine).join('; ') : '') + '.');
         if (!ruling.pct) g.notes.push('The file name of the ruling gives ' + (ruling.codes.length ? 'the codes ' + ruling.codes.join(', ') + ', not one 8-digit PCT' : 'no PCT') + '. Read the PCT in the PDF (' + ruling.file + ').');
-        g.notes.push('The library keeps only the year of the ruling' + (ruling.year ? ' (' + ruling.year + ')' : '') + '. Whether it covers a GD cleared before it is yours to judge.');
+        g.timing = new Map(list.map((it) => [it.key, rulingTime(it, ruling)]));
+        const tc = {}; g.timing.forEach((t) => { tc[t] = (tc[t] || 0) + 1; });
+        g.notes.push('The ruling binds GDs cleared after its date; for GDs cleared before it, it is supporting evidence only. The library keeps only the year of the ruling' +
+          (ruling.year ? ' (' + ruling.year + ')' : '') + ': ' + ['after', 'before', 'year', 'nodate', 'unknown'].filter((k) => tc[k]).map((k) => tc[k] + ' item(s) ' + TIME_LABEL[k].charAt(0).toLowerCase() + TIME_LABEL[k].slice(1)).join('; ') + '.');
       } else if (kind === 'desc') g.notes.push('The same description is written under ' + real.length + ' PCTs: ' + real.map(pctLine).join('; ') + '.');
       else g.notes.push('Items whose description has every word "' + g.words.join('", "') + '" are under ' + (real.length === 1 ? 'one PCT: ' : real.length + ' PCTs: ') + real.map(pctLine).join('; ') + '.');
       if (pcts.some((x) => !x.pct)) g.notes.push(pcts.find((x) => !x.pct).items.length + ' item(s) have no readable ' + BASIS_LABEL[basis] + ' and are not compared.');
@@ -198,10 +214,14 @@
     const changed = [...pairs.values()].sort((a, b) => b.items.length - a.items.length);
     // what each item is part of
     const per = new Map();
-    const at = (it) => { let x = per.get(it.key); if (!x) { x = { it: it, groups: [], mis: false, open: false, changed: false }; per.set(it.key, x); } return x; };
+    const at = (it) => { let x = per.get(it.key); if (!x) { x = { it: it, groups: [], mis: false, misFull: false, misTimes: new Set(), open: false, changed: false }; per.set(it.key, x); } return x; };
     groups.forEach((g) => {
       g.items.forEach((it) => { const x = at(it); x.groups.push(g.id); if (g.final === 'flag' || (g.final === 'check' && it.hs[basis])) x.open = true; });
-      g.mis.forEach((it) => { at(it).mis = true; });
+      g.mis.forEach((it) => {
+        const x = at(it), t = g.timing ? g.timing.get(it.key) : 'after';
+        x.mis = true;
+        if (t === 'after') x.misFull = true; else x.misTimes.add(t);
+      });
     });
     changed.forEach((c) => c.items.forEach((it) => { at(it).changed = true; }));
     const counts = { groups: groups.length, flag: 0, check: 0, misclass: 0, clear: 0, single: 0, rulings: groups.filter((g) => g.kind === 'ruling').length, misItems: 0, openItems: 0, changedItems: 0, items: collected.items.length, before: collected.before };
@@ -235,8 +255,11 @@
   function byGd(view) {
     const m = new Map();
     view.items.forEach((x) => {
-      const g = m.get(x.it.gdKey) || { mis: 0, open: 0, changed: 0 };
-      if (x.mis) g.mis++; else if (x.open) g.open++;
+      const g = m.get(x.it.gdKey) || { mis: 0, misEvidence: 0, misDate: 0, open: 0, changed: 0 };
+      if (x.misFull) g.mis++;
+      else if (x.mis && x.misTimes.has('before') && x.misTimes.size === 1) g.misEvidence++;
+      else if (x.mis) g.misDate++;
+      else if (x.open) g.open++;
       if (x.changed) g.changed++;
       m.set(x.it.gdKey, g);
     });
@@ -246,6 +269,8 @@
     if (!x) return '';
     const p = [];
     if (x.mis) p.push(x.mis + ' item(s) under another PCT than the one you set');
+    if (x.misEvidence) p.push(x.misEvidence + ' item(s) under another PCT, ruling as supporting evidence only (GD before the ruling)');
+    if (x.misDate) p.push(x.misDate + ' item(s) under another PCT, GD in the ruling\'s year (date to check in the PDF)');
     if (x.open) p.push(x.open + ' item(s) flagged, to check');
     if (x.changed) p.push(x.changed + ' item(s) changed at assessment');
     return p.join(', ');
@@ -256,25 +281,26 @@
     const q = (v) => { const t = String(v == null ? '' : v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const b = view.basis;
     const lines = [['Flag', 'Group', 'Group result', 'Your result', 'Correct PCT you set', 'Your note', 'Recorded by', 'Excel row', 'GD number', 'GD date', 'Importer', 'Item',
-      'Declared HS code', 'Assessed HS code', 'PCT compared (' + (BASIS_LABEL[b] || '') + ')', 'Item description', 'Item result'].join(',')];
+      'Declared HS code', 'Assessed HS code', 'PCT compared (' + (BASIS_LABEL[b] || '') + ')', 'Item description', 'Item result', 'GD against the ruling date'].join(',')];
     const hsCell = (it, k) => (k in it.hs ? it.hs[k] : '');
     view.groups.forEach((g) => {
       g.items.forEach((it) => {
         const res = g.officer === 'same' ? (it.hs[b] ? (it.hs[b] === g.officerPct ? 'Under the correct PCT' : 'Under another PCT') : 'No readable PCT') : '';
         lines.push([g.kind === 'desc' ? 'Same description, different PCTs' : g.kind === 'ruling' ? 'Classification ruling' + (g.ruling.pct ? ' (' + g.ruling.pct + ')' : '') : 'Your word group', g.label,
           (g.kind === 'ruling' ? RULING_FINAL : FINAL_LABEL)[g.final], (g.kind === 'ruling' ? RULING_LABEL : OFFICER_LABEL)[g.officer], g.officerPct, g.officerNote, g.officerBy,
-          it.row, it.gd, dmy(it.day), it.importer, it.item, hsCell(it, 'declared'), hsCell(it, 'assessed') || hsCell(it, 'hs'), it.hs[b] || '', it.desc, res].map(q).join(','));
+          it.row, it.gd, dmy(it.day), it.importer, it.item, hsCell(it, 'declared'), hsCell(it, 'assessed') || hsCell(it, 'hs'), it.hs[b] || '', it.desc, res,
+          g.timing ? TIME_LABEL[g.timing.get(it.key)] : ''].map(q).join(','));
       });
     });
     view.changed.forEach((c) => {
       c.items.forEach((it) => {
         lines.push(['HS code changed at assessment', c.from + ' to ' + c.to, '', '', '', '', '', it.row, it.gd, dmy(it.day), it.importer, it.item,
-          it.hs.declared, it.hs.assessed, it.hs[b] || '', it.desc, ''].map(q).join(','));
+          it.hs.declared, it.hs.assessed, it.hs[b] || '', it.desc, '', ''].map(q).join(','));
       });
     });
     return lines.join('\r\n') + '\r\n';
   }
 
-  return { FROM_DAY, BASIS_LABEL, OFFICER, OFFICER_LABEL, RULING_LABEL, FINAL_LABEL, RULING_FINAL, JOINING, MIN_WORD, descKey, wordsOf, hasWords, wordsId, isPct, dmy, prepareCl, rulingName,
+  return { FROM_DAY, TIME_LABEL, rulingTime, BASIS_LABEL, OFFICER, OFFICER_LABEL, RULING_LABEL, FINAL_LABEL, RULING_FINAL, JOINING, MIN_WORD, descKey, wordsOf, hasWords, wordsId, isPct, dmy, prepareCl, rulingName,
     colsOf, basesOf, collect, run, preview, wcoFor, byGd, gdSummary, toCsv };
 });

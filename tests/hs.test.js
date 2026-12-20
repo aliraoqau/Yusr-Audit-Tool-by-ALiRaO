@@ -195,3 +195,29 @@ test('without the library data no ruling group is made', () => {
   const v = HS.run(HS.collect(clean([row(1)])), 'assessed', [], {}, null);
   assert.strictEqual(v.counts.rulings, 0);
 });
+
+test('a ruling binds GDs after its year; earlier GDs are evidence only; GDs in its year need the date checked', () => {
+  const cl = HS.prepareCl(CL);
+  const r = clean([
+    row(1, { desc: 'BOILER AUXILIARIES', a: '8413.7010', day: '2025-11-03' }),
+    row(2, { desc: 'BOILER AUXILIARIES', a: '8413.7010', day: '2026-02-10' }),
+    row(3, { desc: 'BOILER AUXILIARIES', a: '8413.7010', day: '2027-01-15' }),
+    row(4, { desc: 'BOILER AUXILIARIES', a: '8404.1000', day: '2025-10-01' })
+  ]);
+  const col = HS.collect(r), st = D.emptyState();
+  let v = HS.run(col, 'assessed', [], st.hs, cl);
+  let g = v.groups.find((x) => x.id === 'ruling:pk-a');
+  assert.deepStrictEqual(col.items.map((it) => g.timing.get(it.key)), ['before', 'year', 'after', 'before']);
+  assert.ok(g.notes.some((n) => /binds GDs cleared after its date.*1 item\(s\) after the ruling: binding; 2 item\(s\) before the ruling: supporting evidence only; 1 item\(s\) in the ruling's year: date to check in the PDF/.test(n)));
+  D.recordHs(st, { id: g.id, label: g.label, kind: g.kind }, { to: 'same', pct: '8404.1000', note: 'covered', by: 'Ali' });
+  v = HS.run(col, 'assessed', [], st.hs, cl);
+  const m = HS.byGd(v), sum = (i) => HS.gdSummary(m.get(col.items[i].gdKey));
+  assert.strictEqual(sum(0), '1 item(s) under another PCT, ruling as supporting evidence only (GD before the ruling)');
+  assert.strictEqual(sum(1), '1 item(s) under another PCT, GD in the ruling\'s year (date to check in the PDF)');
+  assert.strictEqual(sum(2), '1 item(s) under another PCT than the one you set');
+  assert.strictEqual(sum(3), '1 item(s) flagged, to check', 'still in the open same-description group');
+  assert.strictEqual(v.counts.misItems, 3);
+  assert.match(HS.toCsv(v), /Before the ruling: supporting evidence only/);
+  assert.strictEqual(HS.rulingTime({ day: '' }, { year: '2026' }), 'nodate');
+  assert.strictEqual(HS.rulingTime({ day: '2026-01-01' }, { year: '' }), 'unknown');
+});

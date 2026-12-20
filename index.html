@@ -519,7 +519,7 @@
           <div class="card" id="hfCard" hidden>
             <div class="card-head"><h2>HS flags</h2><span class="pill" id="hfPill"></span></div>
             <p class="muted small">Items that look like the same goods but were cleared under different PCTs, so a likely misclassification shows up without searching (GDs from 1 July 2022, FY 2022-23, onwards). Items are put together when their descriptions are the same word for word (case, spaces and punctuation set aside), or by words you type below. Whether they really are the same goods, and which PCT is right, is yours to say: the tool never picks a PCT. Record the correct PCT for a group and every item of it under another PCT is counted on the findings card. Nothing is changed in your file.</p>
-            <p class="muted small">Classification Committee rulings of the Yusr Classification Library are shown beside the items whose description has every word of the ruling's title (joining words such as <i>and</i>, <i>of</i>, <i>for</i>, <i>with</i> are not needed). The ruling's PCT is the one in its file name. Whether the ruling covers the goods is yours to confirm. WCO classification opinions are listed for the subheadings in your file, as reading only.</p>
+            <p class="muted small">Classification Committee rulings of the Yusr Classification Library are shown beside the items whose description has every word of the ruling's title (joining words such as <i>and</i>, <i>of</i>, <i>for</i>, <i>with</i> are not needed). The ruling's PCT is the one in its file name. Whether the ruling covers the goods is yours to confirm. A ruling binds GDs cleared after its date; for GDs cleared before it, it is supporting evidence only. The library keeps only the year of each ruling, so a GD in that year is marked for you to check the date in the PDF. WCO classification opinions are listed for the subheadings in your file, as reading only.</p>
             <p class="small muted" id="hfSource"></p>
             <div class="decbar">
               <label>Compare by <select id="hfBasis"></select></label>
@@ -3003,7 +3003,7 @@
   const hfSay = (text, kind) => { $('#hfMsg').innerHTML = text ? '<div class="msg ' + (kind || 'warn') + '">' + esc(text) + '</div>' : ''; };
   const HF_CLS = { misclass: 'error', flag: 'warn', check: 'warn', clear: 'info', single: 'info' };
   const hfPill = (g) => '<span class="' + (g.final === 'clear' ? 'dec accepted' : 'lvl ' + HF_CLS[g.final]) + '">' + esc((g.kind === 'ruling' ? HFM.RULING_FINAL : HFM.FINAL_LABEL)[g.final]) + '</span>';
-  const hfItemLine = (it, b) => esc(it.gd) + (it.item ? ', item ' + esc(it.item) : '') + ' &middot; ' + esc(it.importer || '-') + ' &middot; ' + esc(it.hs[b] || 'no PCT') +
+  const hfItemLine = (it, b, t) => (t ? '<span class="lvl ' + (t === 'after' ? 'error' : t === 'before' ? 'info' : 'warn') + '">' + esc(HFM.TIME_LABEL[t]) + '</span> ' : '') + esc(it.gd) + (it.item ? ', item ' + esc(it.item) : '') + ' &middot; ' + esc(it.importer || '-') + ' &middot; ' + esc(it.hs[b] || 'no PCT') +
     (b !== 'declared' && it.hs.declared && it.hs.declared !== it.hs[b] ? ' (declared ' + esc(it.hs.declared) + ')' : '') + ' &middot; <span class="muted">' + esc(it.desc.slice(0, 140)) + '</span>';
 
   // worked out again when a file is read, the basis changes, a word group is kept or the officer records a result
@@ -3057,7 +3057,7 @@
           fmt(x.items.length) + ' item(s), ' + fmt(x.gds.size) + ' GD(s), ' + fmt(x.importers.size) + ' importer(s)</div>').join('');
         const found = g.notes.map((t) => '<span class="exnote">' + esc(t) + '</span>').join('') +
           (g.final === 'misclass' ? '<span class="exnote fail">' + fmt(g.mis.length) + ' item(s) in ' + fmt(new Set(g.mis.map((it) => it.gdKey)).size) + ' GD(s) are under another PCT than ' + esc(g.officerPct) + '.</span>' : '') +
-          '<details><summary>Items (' + fmt(g.items.length) + ')</summary>' + g.items.slice(0, 150).map((it) => '<div class="extext small">' + hfItemLine(it, hfBasis) + '</div>').join('') +
+          '<details><summary>Items (' + fmt(g.items.length) + ')</summary>' + g.items.slice(0, 150).map((it) => '<div class="extext small">' + hfItemLine(it, hfBasis, g.timing && g.timing.get(it.key)) + '</div>').join('') +
           (g.items.length > 150 ? '<div class="small muted">... and ' + fmt(g.items.length - 150) + ' more (in the CSV)</div>' : '') + '</details>';
         const pctOpts = [...new Set((g.ruling ? g.ruling.codes.filter(HFM.isPct) : []).concat(g.pcts.map((x) => x.pct)).filter(Boolean))].map((p) => '<option value="' + esc(p) + '">');
         return '<tr data-key="' + esc(g.id) + '"><td>' + hfPill(g) + '<span class="exnote small muted">' + (g.kind === 'words' ? 'Your word group' : g.kind === 'ruling' ? 'Classification ruling' : 'Same description') + '</span></td>' +
