@@ -12,6 +12,8 @@
  *
  * The HS flags (see audit-hs.js) keep the officer's result on each group of items with different PCTs (hs, by group id),
  * with the correct PCT the officer set, and the word groups the officer kept (hsWords).
+ * Each Notice u/s 26A made is kept here too (notices), with what the later stages reuse: C. No., date, GD list and the
+ * paid, payable and difference of every duty and tax per GD (see AuditDocs.noticeRecord).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -39,7 +41,7 @@
   const txt = (v) => (v == null ? '' : String(v).trim());
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-  function emptyState() { return { findings: {}, exemptions: {}, valuation: {}, hs: {}, hsWords: [], log: [] }; }
+  function emptyState() { return { findings: {}, exemptions: {}, valuation: {}, hs: {}, hsWords: [], notices: [], log: [] }; }
 
   // the same GD written with other spacing or case is the same finding
   function gdKey(gd) { return txt(gd).replace(/\s+/g, ' ').toUpperCase(); }
@@ -79,9 +81,15 @@
         out.hsWords.push({ id: txt(w.id), words: w.words.map(txt).filter(Boolean), by: txt(w.by), at: txt(w.at) });
       });
     }
+    if (Array.isArray(s.notices)) {
+      s.notices.forEach((n) => {
+        if (!n || typeof n !== 'object' || !Array.isArray(n.gds)) return;
+        out.notices.push(JSON.parse(JSON.stringify(n)));
+      });
+    }
     if (Array.isArray(s.log)) {
       s.log.forEach((e) => {
-        if (!e || (e.type !== 'decision' && e.type !== 'audit' && e.type !== 'exemption' && e.type !== 'valuation' && e.type !== 'hs' && e.type !== 'hsgroup')) return;
+        if (!e || (e.type !== 'decision' && e.type !== 'audit' && e.type !== 'exemption' && e.type !== 'valuation' && e.type !== 'hs' && e.type !== 'hsgroup' && e.type !== 'notice')) return;
         out.log.push(Object.assign({}, e));
       });
     }
@@ -239,6 +247,23 @@
     return { ok: true, entry: entry };
   }
 
+  /* Keep a Notice u/s 26A that was made (rec from AuditDocs.noticeRecord) for the later stages, and write a log line.
+   * A notice made again with the same C. No. and importer replaces the earlier one (a notice with no C. No. yet
+   * replaces the earlier one of that importer with no C. No.); the log keeps every line. Returns { ok, entry, replaced }. */
+  function recordNotice(state, rec, d) {
+    if (!state.notices) state.notices = [];
+    if (!rec || !Array.isArray(rec.gds) || !rec.gds.length) return { ok: false, error: 'The notice has no GD.' };
+    const by = txt(d && d.by), at = txt(rec.at) || txt(d && d.at) || new Date().toISOString();
+    const same = (n) => txt(n.cno).toUpperCase() === txt(rec.cno).toUpperCase() && (txt(n.ntn) || txt(n.importer)).toUpperCase() === (txt(rec.ntn) || txt(rec.importer)).toUpperCase();
+    const i = state.notices.findIndex(same);
+    const keep = JSON.parse(JSON.stringify(Object.assign({}, rec, { at: at, by: by })));
+    if (i >= 0) state.notices[i] = keep; else state.notices.push(keep);
+    const entry = { type: 'notice', at: at, by: by, gd: rec.gds.length === 1 ? txt(rec.gds[0].gd) : '', importer: txt(rec.importer), cno: txt(rec.cno), date: txt(rec.date),
+      gds: rec.gds.length, ev: num(rec.total && rec.total.ev), kind: txt(rec.type), replaced: i >= 0 };
+    state.log.push(entry);
+    return { ok: true, entry: entry, replaced: i >= 0 };
+  }
+
   // small string hash, so a revision entry does not have to hold the whole setup
   function hash(s) {
     let h = 0x811c9dc5;
@@ -263,6 +288,10 @@
 
   // one line of plain words for a log entry
   function describe(e) {
+    if (e.type === 'notice') {
+      return 'Notice u/s 26A ' + (e.replaced ? 'made again' : 'made') + ': ' + (e.cno ? 'C. No. ' + e.cno : 'no C. No. yet') + (e.date ? ' dated ' + e.date : '') +
+        (e.importer ? ', ' + e.importer : '') + ', ' + money(e.gds) + ' GD(s), short payment Rs ' + money(e.ev);
+    }
     if (e.type === 'audit') {
       return 'Audit worked out: ' + (e.aspects || 'no aspect') + (e.scope ? ', ' + e.scope : '') + ', ' + money(e.items) + ' item(s), difference Rs ' + money(e.evaded) +
         (e.prevEvaded == null ? '' : ' (before: Rs ' + money(e.prevEvaded) + ')');
@@ -296,6 +325,8 @@
         lines.push([at, e.by, 'HS flags', '', '', hsLabel(e)[e.from] + (e.oldPct ? ' (' + e.oldPct + ')' : ''), hsLabel(e)[e.to] + (e.pct ? ' (' + e.pct + ')' : ''), e.reason, e.oldReason, '', '', '', '', (e.kind === 'ruling' ? '' : 'Group: ') + e.group].map(q).join(','));
       } else if (e.type === 'hsgroup') {
         lines.push([at, e.by, 'HS flags', '', '', '', '', '', '', '', '', '', '', describe(e)].map(q).join(','));
+      } else if (e.type === 'notice') {
+        lines.push([at, e.by, 'Notice u/s 26A', e.gd, e.importer, '', '', '', '', Math.round(num(e.ev)), '', e.kind, e.gds, describe(e)].map(q).join(','));
       } else if (e.type === 'valuation') {
         lines.push([at, e.by, 'Valuation ruling', e.gd, e.importer, VR_LABEL[e.from], VR_LABEL[e.to], e.reason, e.oldReason, '', '', '', '',
           e.item + (e.rowText ? '; ' + e.rowText : '') + (e.value ? '; value used US$ ' + e.value : '')].map(q).join(','));
@@ -310,5 +341,5 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  return { STATUSES, LABEL, EX_RESULTS, EX_LABEL, VR_RESULTS, VR_LABEL, HS_RESULTS, HS_LABEL, recordExemption, recordValuation, recordHs, addHsWords, dropHsWords, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
+  return { STATUSES, LABEL, EX_RESULTS, EX_LABEL, VR_RESULTS, VR_LABEL, HS_RESULTS, HS_LABEL, recordExemption, recordValuation, recordHs, addHsWords, dropHsWords, recordNotice, emptyState, gdKey, normalize, findingsFromModel, statusOf, decide, decideMany, view, noteRevision, describe, logToCsv, hash };
 });
