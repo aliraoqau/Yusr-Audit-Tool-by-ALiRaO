@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var _t=localStorage.getItem("yusrTheme");document.documentElement.setAttribute("data-theme",_t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
-<title>Yusr Audit Tool by Muhammad Ali Rao</title>
+<title>Yusr Audit Tool by MuhammadAliRao</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -332,7 +332,7 @@
     <div class="brandrow">
       <span class="logo" aria-hidden="true">Y</span>
       <span class="brand">Yusr Audit Tool</span>
-      <span class="by">by <strong>Muhammad Ali</strong><span class="rao">Rao</span></span>
+      <span class="by">by <strong>MuhammadAli</strong><span class="rao">Rao</span></span>
     </div>
     <div class="savebar">
       <span id="saveState" class="muted small" role="status" aria-live="polite"></span>
@@ -768,7 +768,7 @@
         </div>
       </section>
 
-      <footer class="foot">Yusr Audit Tool by Muhammad Ali<span class="rao">Rao</span><br>Appraising Officer (muhammadalicustoms@gmail.com)</footer>
+      <footer class="foot">Yusr Audit Tool by MuhammadAli<span class="rao">Rao</span><br>Appraising Officer (muhammadalicustoms@gmail.com)</footer>
     </main>
   </div>
 </div>
@@ -1839,7 +1839,7 @@
   }
   function sumCol(ws, j, a, z) { let t = 0; for (let r = a; r <= z; r++) { const v = ws.getRow(r).getCell(j).value; const x = v && typeof v === 'object' ? v.result : v; if (typeof x === 'number') t += x; } return t; }
 
-  // Excel page footer: "Yusr Audit Tool by Muhammad Ali Rao | file | Page x of y | printed date time", Rao bold blue
+  // Excel page footer: "Yusr Audit Tool by MuhammadAliRao | file | Page x of y | printed date time", Rao bold blue
   // sheet protection: only the brand row and the Prepared By row are locked
   const SHEET_PW = 'YusrAliRao';
   const PREP_TEXT = () => { const P = AuditEngine.PREP; return P.pre + P.box + P.post; };
@@ -1866,7 +1866,7 @@
   }
   function brandFooter() {
     const B = AuditEngine.BRAND, f = String(fileName || '').replace(/&/g, '&&').slice(0, 80);
-    return '&C&"-,Regular"&9' + B.text + ' &"-,Bold"&K' + B.bg.slice(2) + B.box + '&"-,Regular"&K000000 | ' + f + ' | Page &P of &N | printed &D &T';
+    return '&C&"-,Regular"&9' + B.text + '&"-,Bold"&K' + B.bg.slice(2) + B.box + '&"-,Regular"&K000000 | ' + f + ' | Page &P of &N | printed &D &T';
   }
   // writes one Audit Working sheet (and its Summary sheet) for a worked-out model
   const SUM_W = [34, 12, 20, 20, 20];
@@ -2197,7 +2197,7 @@
       html += '</tbody></table></section><table><tbody>';
     }
     const B = AuditEngine.BRAND;
-    html += '</tbody></table></div><div class="pfoot">' + esc(B.text) + ' <span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:0">' + esc(B.box) + '</span> | ' + esc(fileName || '') + ' | printed ' + esc(new Date().toLocaleString()) + '</div>';
+    html += '</tbody></table></div><div class="pfoot">' + esc(B.text) + '<span class="rao" style="background:#1F4E79;color:#fff;font-weight:700;padding:0 4px;border-radius:2px;margin-left:0">' + esc(B.box) + '</span> | ' + esc(fileName || '') + ' | printed ' + esc(new Date().toLocaleString()) + '</div>';
     return { html: html, landscape: false };
   }
 
@@ -2220,8 +2220,8 @@
     if (!P || !P.model.summary) return;
     const B = AuditEngine.BRAND;
     $('#printArea').innerHTML = '<div class="pbody gdonly">' + gdSummaryHtml(P.model, consIncluded(), 'pGdOnly').replace('gdland gdsec', 'gdsec') + '</div>';
-    const foot = B.text + ' ' + B.box + ' | ' + (fileName || '') + ' | printed ' + new Date().toLocaleString();
-    $('#pageStyle').textContent = '@page { size: landscape; margin: 12mm 10mm 18mm 10mm; @top-right { content: ' + JSON.stringify(B.text + ' ' + B.box) + '; font: bold 8pt Arial, Helvetica, sans-serif; color: #1F4E79; } @bottom-center { content: ' + JSON.stringify(foot + '\n' + PREP_TEXT()).replace('\\n', '\\A ') + '; white-space: pre; font: 7.5pt/1.4 Arial, Helvetica, sans-serif; color: #222; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Arial, Helvetica, sans-serif; color: #222; } } } #printArea .gdonly { padding-bottom: 0; } ' + GDW_CSS;
+    const foot = B.text + B.box + ' | ' + (fileName || '') + ' | printed ' + new Date().toLocaleString();
+    $('#pageStyle').textContent = '@page { size: landscape; margin: 12mm 10mm 18mm 10mm; @top-right { content: ' + JSON.stringify(B.text + B.box) + '; font: bold 8pt Arial, Helvetica, sans-serif; color: #1F4E79; } @bottom-center { content: ' + JSON.stringify(foot + '\n' + PREP_TEXT()).replace('\\n', '\\A ') + '; white-space: pre; font: 7.5pt/1.4 Arial, Helvetica, sans-serif; color: #222; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Arial, Helvetica, sans-serif; color: #222; } } } #printArea .gdonly { padding-bottom: 0; } ' + GDW_CSS;
     document.body.classList.add('printing');
     window.print();
   }
