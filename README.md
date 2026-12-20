@@ -2,7 +2,7 @@
 
 A browser-based tool for Pakistan Customs post-clearance audits, built from a copy of the Yusr Audit Workbench as the first part of Yusr AI tools for Customs. Everything runs in your browser. Your data is never uploaded anywhere.
 
-To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-engine.js`, `audit-docs.js` and `audit-decisions.js` beside it, and an internet connection the first time to load the Excel library).
+To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-engine.js`, `audit-docs.js`, `audit-decisions.js`, `schedule-data.js` and `audit-exemptions.js` beside it, and an internet connection the first time to load the Excel library).
 
 ## Audits supported
 - **Valuation**: duty and tax difference on a revised assessed value
@@ -16,7 +16,7 @@ To use it, open `index.html` from this folder (it needs `audit-core.js`, `audit-
 - ADD is left out of the ST, IT and GST bases
 
 ## How to use
-1. Open `index.html`, with `audit-core.js`, `audit-engine.js`, `audit-docs.js` and `audit-decisions.js` in the same folder.
+1. Open `index.html`, with `audit-core.js`, `audit-engine.js`, `audit-docs.js`, `audit-decisions.js`, `schedule-data.js` and `audit-exemptions.js` in the same folder.
 2. Upload your GD data in Excel and choose the audit type.
 3. Preview the results (tabs: Summary of Audit, GD Wise Summary, Audit Working), use **Print Summary** (it prints through the importer-wise table) or **Print GD Wise Summary** (the GD-wise summary alone, A4 landscape), and download `_audit.xlsx`.
 
@@ -28,6 +28,19 @@ When a sheet is loaded, every row is checked before the audit, and step 2 opens 
 - **For information**: numbers typed as text in value columns, which are read as numbers.
 
 Blank tax cells are read as 0; the Checks section shows how many are blank in each column and where.
+
+## Exemption checks
+Step 2 has an **Exemption checks** card when the file has exemption claim columns (SRO, serial and duty head, after the last "Item id" marker). Each claim is matched to the Fifth Schedule (Customs Act) and the Sixth and Eighth Schedules (Sales Tax Act) as held in Yusr Duty/Tax Calculator V4, for the financial year of the GD date.
+1. **What each SRO value in your file means**: pick the schedule for each SRO value the file uses (or "Another SRO", which is not checked here). This is done once; the choice is remembered in this browser.
+2. **Claims**: one line per GD and claim, with what the tool found:
+   - the serial is in that schedule for that year (with the part or table and page of the calculator's copy);
+   - the item's HS code is listed under that serial, or which serial lists it instead;
+   - for CD, ACD and RD, the levy named by the claim's duty head was not paid below the serial's rate on the assessed import value.
+3. Check the conditions shown (the calculator's condition text and the words printed at that serial), choose **Conditions met**, **Conditions not met** or **Not enough proof**, write what you checked and click **Record**. Each result goes into the change log with your name and time.
+
+Result: **Does not match** when a check fails or you record conditions not met, **Passed** when every check matches and you record conditions met, otherwise **To check**, with the reason. Anything the data cannot settle stays To check: the tool never fills a gap from another year or guesses a rate. Sales tax rates are not compared; the Sixth Schedule has no rate to compare. The Findings and decisions card shows a short summary per GD, and **Download the checks** saves one CSV line per item and claim.
+
+The schedule data is `schedule-data.js`. To rebuild it after the calculator's data changes, put a copy of the Yusr-Duty-Taxes-and-Tariff-V4 repository beside this one and run `node tools/build-schedule-data.js ..\Yusr-Duty-Taxes-and-Tariff-V4` in this folder.
 
 ## Findings and decisions
 Step 4 has a **Findings and decisions** card with one line for each GD where the audit found a difference (the same GDs as the GD-wise tables).
