@@ -1,5 +1,9 @@
 # Changes
 
+## Saved audits buttons in one even row
+- The **Open**, **Rename** and **Delete** buttons beside each saved audit are now the same width and height and sit side by side in one row, instead of stacking with different widths (Ali, 21 Dec 2026). The audit name column wraps a little more to make room. If a window is too narrow for the row, the table scrolls sideways inside its box.
+- Layout only; the buttons do the same as before.
+
 ## Saved audits table fits its box
 - On **Load your file**, the **Saved audits in this browser** table no longer runs past the right edge of its box. Long audit names and file names now wrap onto a second line; the period and the **Last saved** date stay on one line, and the Open, Rename and Delete buttons stack if space is short. On a very narrow window the table scrolls sideways inside its box instead of being cut off.
 - Layout only (CSS for `#savedList`); no saved data or other screen changed.

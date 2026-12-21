@@ -150,7 +150,10 @@
   #savedList td, #savedList th { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
   #savedList td:nth-child(1) { min-width: 180px; }
   #savedList td:nth-child(2), #savedList th:nth-child(2), #savedList td:nth-child(4), #savedList th:nth-child(4) { white-space: nowrap; overflow-wrap: normal; }
-  #savedList td:nth-child(5) button { white-space: nowrap; margin: 0 4px 4px 0; }
+  /* Open, Rename, Delete: one row of equal buttons; the table scrolls inside its box if a window is too narrow for them */
+  #savedList td:nth-child(5) { width: 1%; white-space: nowrap; }
+  #savedList .svActs { display: flex; gap: 6px; }
+  #savedList .svActs button { box-sizing: border-box; width: 78px; padding: 5px 0; font-size: 0.85rem; line-height: 1.3; text-align: center; white-space: nowrap; }
   .msg { padding: 10px 14px; border-radius: 10px; margin: 8px 0; }
   .msg.err { background: var(--err-bg); color: var(--err-ink); }
   .msg.warn { background: var(--warn-bg); color: var(--warn-ink); }
@@ -3432,8 +3435,8 @@
     recs.sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
     $('#savedBox').hidden = !recs.length;
     $('#savedList').innerHTML = recs.length ? '<table class="small"><tr><th>Audit</th><th>Period</th><th>File</th><th>Last saved</th><th></th></tr>' + recs.map((r) =>
-      '<tr><td>' + esc(recTitle(r)) + '</td><td>' + esc(r.period || '-') + '</td><td>' + esc(r.fileName) + '</td><td>' + esc(when(r.savedAt)) + '</td><td>' +
-      '<button type="button" class="quiet svOpen" data-id="' + esc(r.id) + '">Open</button> <button type="button" class="quiet svRen" data-id="' + esc(r.id) + '">Rename</button> <button type="button" class="quiet svDel" data-id="' + esc(r.id) + '">Delete</button></td></tr>').join('') + '</table>' : '';
+      '<tr><td>' + esc(recTitle(r)) + '</td><td>' + esc(r.period || '-') + '</td><td>' + esc(r.fileName) + '</td><td>' + esc(when(r.savedAt)) + '</td><td><div class="svActs">' +
+      '<button type="button" class="quiet svOpen" data-id="' + esc(r.id) + '">Open</button> <button type="button" class="quiet svRen" data-id="' + esc(r.id) + '">Rename</button> <button type="button" class="quiet svDel" data-id="' + esc(r.id) + '">Delete</button></div></td></tr>').join('') + '</table>' : '';
     return recs;
   }
   async function openSaved(id) {
