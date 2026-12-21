@@ -4,6 +4,11 @@
 - `en-data.js` rebuilt from the notes repository with the new pages for chapters 1 to 27 (pull request "Add pages for chapters 1 to 27" in HS-Code-Pakistan-Explanatory-Notes): 42 chapters, 632 headings (11 deleted), 8 Section boxes, about 3.7 MB.
 - Sections III, IV and V have no Section Notes file, so their box names the Section and its chapters only (Ali, 21 Dec 2026). Heading 15.21 is the copy Ali chose ("or melted, pressed or refined").
 
+## WCO opinions completed from the Janron Consult page
+- `cl-data.js` rebuilt from the Yusr Classification Library's `data.json` after its PR #3: 1,064 WCO opinions, up from 1,061. 14 opinions that stopped short now have their closing lines and adoption year, and 3 more joined records are one opinion each.
+- The added text comes from the Janron Consult WCO opinions page and is not checked against an official WCO copy; the library notes this on each of those opinions.
+- No code changed. Pakistan rulings are unchanged.
+
 ## WCO opinions corrected in the classification data
 - `cl-data.js` rebuilt from the Yusr Classification Library's corrected `data.json` (its PR #2): 1,061 WCO opinions, up from 1,048. 11 records that held two or more opinions are now one opinion each, with their own year.
 - The fabric opinions of chapters 50 to 55 no longer show beside items under 4911.99, 5208.51, 5305.00 or 5407.20; they are chapter-level opinions and are listed for no 6-digit subheading. Four chocolate opinions moved from 1806.32 to 1806.90 and the bone graft substitute from 3003.90 to 3004.20.
