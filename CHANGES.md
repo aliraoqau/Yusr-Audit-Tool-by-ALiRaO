@@ -1,8 +1,8 @@
 # Changes
 
 ## Explanatory Notes for chapters 1 to 27
-- `en-data.js` rebuilt from the notes repository with the new pages for chapters 1 to 27 (pull request "Add pages for chapters 1 to 27" in HS-Code-Pakistan-Explanatory-Notes): 42 chapters, 623 headings (11 deleted), 5 Section Notes, about 3.7 MB.
-- Chapter 23 has its Chapter Notes only for now, so its headings show "No note yet" until its heading notes are added and `en-data.js` is built again. Sections III, IV and V have no Section Notes yet.
+- `en-data.js` rebuilt from the notes repository with the new pages for chapters 1 to 27 (pull request "Add pages for chapters 1 to 27" in HS-Code-Pakistan-Explanatory-Notes): 42 chapters, 632 headings (11 deleted), 5 Section Notes, about 3.7 MB.
+- Sections III, IV and V have no Section Notes yet.
 
 ## WCO opinions corrected in the classification data
 - `cl-data.js` rebuilt from the Yusr Classification Library's corrected `data.json` (its PR #2): 1,061 WCO opinions, up from 1,048. 11 records that held two or more opinions are now one opinion each, with their own year.
