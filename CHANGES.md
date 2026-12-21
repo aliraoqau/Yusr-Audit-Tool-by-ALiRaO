@@ -1,5 +1,9 @@
 # Changes
 
+## Saved audits table fits its box
+- On **Load your file**, the **Saved audits in this browser** table no longer runs past the right edge of its box. Long audit names and file names now wrap onto a second line; the period and the **Last saved** date stay on one line, and the Open, Rename and Delete buttons stack if space is short. On a very narrow window the table scrolls sideways inside its box instead of being cut off.
+- Layout only (CSS for `#savedList`); no saved data or other screen changed.
+
 ## Explanatory Notes for chapters 1 to 27
 - `en-data.js` rebuilt from the notes repository with the new pages for chapters 1 to 27 (pull request "Add pages for chapters 1 to 27" in HS-Code-Pakistan-Explanatory-Notes): 42 chapters, 632 headings (11 deleted), 8 Section boxes, about 3.7 MB.
 - Sections III, IV and V have no Section Notes file, so their box names the Section and its chapters only (Ali, 21 Dec 2026). Heading 15.21 is the copy Ali chose ("or melted, pressed or refined").
