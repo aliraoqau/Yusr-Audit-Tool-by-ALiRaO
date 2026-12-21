@@ -144,7 +144,13 @@
   .savebar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-left:auto; margin-right:8px; }
   .savebar .small { font-size: 12px; }
   #resumeBox, #savedBox { margin: 10px 0; }
-  #savedList table { width:100%; }
+  /* saved audits: long audit and file names wrap so the table stays inside its box; dates stay on one line; scroll only as a last resort */
+  #savedList { max-width: 100%; overflow-x: auto; }
+  #savedList table { width:100%; table-layout: auto; }
+  #savedList td, #savedList th { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+  #savedList td:nth-child(1) { min-width: 180px; }
+  #savedList td:nth-child(2), #savedList th:nth-child(2), #savedList td:nth-child(4), #savedList th:nth-child(4) { white-space: nowrap; overflow-wrap: normal; }
+  #savedList td:nth-child(5) button { white-space: nowrap; margin: 0 4px 4px 0; }
   .msg { padding: 10px 14px; border-radius: 10px; margin: 8px 0; }
   .msg.err { background: var(--err-bg); color: var(--err-ink); }
   .msg.warn { background: var(--warn-bg); color: var(--warn-ink); }
