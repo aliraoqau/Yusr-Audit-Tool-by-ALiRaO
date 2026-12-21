@@ -70,7 +70,7 @@ The Findings and decisions card shows an **HS flags** column per GD (items under
 
 The classification data is `cl-data.js`. To rebuild it after the Classification Library changes, put a copy of the Yusr-classification-library repository beside this one and run `node tools/build-cl-data.js ..\Yusr-classification-library` in this folder.
 
-The Explanatory Notes are `en-data.js` (chapters 28 to 40, 84 and 85 as of 20 December 2026). When you add chapters to the HS-Code-Pakistan-Explanatory-Notes repository, put a copy of it beside this one and run `node tools/build-en-data.js ..\HS-Code-Pakistan-Explanatory-Notes` in this folder; the new chapters are picked up and the tool shows them after a reload. Keep `en-data.js` beside `index.html`.
+The Explanatory Notes are `en-data.js` (chapters 1 to 22, 24 to 40, 84 and 85, and the Chapter Notes of chapter 23, as of 21 December 2026). When you add chapters to the HS-Code-Pakistan-Explanatory-Notes repository, put a copy of it beside this one and run `node tools/build-en-data.js ..\HS-Code-Pakistan-Explanatory-Notes` in this folder; the new chapters are picked up and the tool shows them after a reload. Keep `en-data.js` beside `index.html`.
 
 ## Findings and decisions
 Step 4 has a **Findings and decisions** card with one line for each GD where the audit found a difference (the same GDs as the GD-wise tables).
