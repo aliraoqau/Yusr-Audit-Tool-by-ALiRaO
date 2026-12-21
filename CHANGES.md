@@ -1,5 +1,10 @@
 # Changes
 
+## WCO opinions corrected in the classification data
+- `cl-data.js` rebuilt from the Yusr Classification Library's corrected `data.json` (its PR #2): 1,061 WCO opinions, up from 1,048. 11 records that held two or more opinions are now one opinion each, with their own year.
+- The fabric opinions of chapters 50 to 55 no longer show beside items under 4911.99, 5208.51, 5305.00 or 5407.20; they are chapter-level opinions and are listed for no 6-digit subheading. Four chocolate opinions moved from 1806.32 to 1806.90 and the bone graft substitute from 3003.90 to 3004.20.
+- No code changed. Pakistan rulings are unchanged.
+
 ## Explanatory Notes beside the HS flags
 - Each group on the **HS flags** card now shows Ali's Explanatory Notes for the heading of each PCT in the group, the ruling's PCT and the correct PCT recorded (a PCT is linked to its 4-digit heading: 8419.8990 -> 84.19). A click opens the note in a reading window with the Section Notes and Chapter Notes above it.
 - Reading only: no item is flagged from the notes, and nothing is guessed. A heading whose chapter is not in the notes yet shows "No note yet"; a deleted heading shows "Deleted heading".
